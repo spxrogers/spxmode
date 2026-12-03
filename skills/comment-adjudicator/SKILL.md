@@ -1,12 +1,12 @@
 ---
 name: comment-adjudicator
-description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check), history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves only comments and strings changed and gets an independent review. Invoke explicitly, for example "trim the comments in X"; never as a side effect of other work.
+description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check), history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves that nothing changed except comments and string literals, lists the strings, and gets an independent review. Invoke explicitly, for example "trim the comments in X"; never as a side effect of other work.
 disable-model-invocation: true
 ---
 
 # comment-adjudicator
 
-The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in comments. A rule a test or lint enforces is not restated in prose, and the check's failure message carries the reason. The pass edits comments and the strings of failure messages, never code, and proves it.
+The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in comments. A rule a test or lint enforces is not restated in prose, and the check's failure message carries the reason. The pass edits comments and the strings of failure messages, never code, and proves that nothing changed except comments and string literals.
 
 **House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/comment-adjudicator.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
 
