@@ -1,5 +1,6 @@
 ---
 name: configure
+disable-model-invocation: true
 description: Use to set a repo up for spxmode or change its settings later: creates spxmode/, converts a .reviewlooprc, walks the settings one question at a time, and writes only the values that differ from the defaults. Takes an optional section name, e.g. /spx:configure maestro.
 ---
 

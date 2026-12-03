@@ -1,5 +1,6 @@
 ---
 name: lead-plan
+disable-model-invocation: true
 description: Use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". Use before any implementation code is written.
 ---
 

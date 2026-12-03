@@ -488,7 +488,7 @@ converged — carries no weight.
    its replacement; the other showed it was not, by mutating the
    behaviour and watching the suite stay green). Verified facts beat
    reviewer confidence, and beat vote counts.
-   When a finding or a claim needs a live check and the repo has a verification asset that covers it, run /spx:verify for that asset.
+   When a finding or a claim needs a live check and the repo has a verification asset that covers it, run /spx:verify for that asset; if the skill cannot be invoked, read its `SKILL.md` under this plugin's `skills/` folder and follow it.
 
    **Accepting a finding takes evidence too.** Overruling costs a
    line in the final report and accepting costs nothing, so the

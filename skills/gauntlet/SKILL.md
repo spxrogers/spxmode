@@ -1,5 +1,6 @@
 ---
 name: gauntlet
+disable-model-invocation: true
 description: Use to take a change (a pull request, a branch or the current diff) through every check the repo has, one stage after another, and end in a verdict (GO, HOLD or NO-GO, or a partial GO or HOLD when a stage was skipped) on a named commit. Its stages are other spx skills (comment-adjudicator, review-loop, the two maintain-verification skills, verify) between the repo's fast and full check commands. Use when the owner says "run this through the gauntlet", optionally "merge on GO" or "without <stage>", or when a maestro's reviewer brief says to run /spx:gauntlet.
 ---
 

@@ -46,11 +46,11 @@ Stop and message <parent> before going on if:
 <How "done" is proven:>
 - each new test seen to fail by a one-line break of the code it proves, then the break undone;
 - use it through its real entry point; if the repo has verification assets that cover the change,
-  run /spx:verify;
+  run /spx:verify (if the skill cannot be invoked, read its `SKILL.md` under this plugin's `skills/` folder and follow it);
 - the repo's full check on the PR's head commit, with its result and that commit in the PR body;
 - anything you could not verify, named as unverified in the PR body.
-<For a planner: the plan written with /spx:lead-plan (or by reading that skill's files and
-following them), reviewed as it says, the review recorded in the plan, and its
+<For a planner: the plan written with /spx:lead-plan (or, if the skill cannot be invoked, by reading its
+`SKILL.md` under this plugin's `skills/` folder and following it), reviewed as it says, the review recorded in the plan, and its
 "Under a maestro" block filled in with <parent> as the parent.>
 
 ## Prohibitions

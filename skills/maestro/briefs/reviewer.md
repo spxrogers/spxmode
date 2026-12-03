@@ -25,8 +25,9 @@ not a finding.>
 ## What to run
 <One of:>
 - One review pass: read the whole diff against the item and the repo's rules; report findings.
-- /spx:gauntlet on this PR, to its verdict. You are under a maestro: do not merge, whatever
-  the repo's gauntlet settings say. Report its verdict line exactly as it prints it:
+- /spx:gauntlet on this PR, to its verdict (if the skill cannot be invoked, read its `SKILL.md`
+  under this plugin's `skills/` folder and follow it). You are under a maestro: do not merge,
+  whatever the repo's gauntlet settings say. Report its verdict line exactly as it prints it:
   GAUNTLET <GO|HOLD|NO-GO> <full head SHA>.
 
 ## Claims to verify
