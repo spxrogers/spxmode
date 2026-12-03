@@ -16,6 +16,6 @@ Finds the mistakes agents keep repeating and makes each impossible. It runs in t
 
 - **First dispatch:** say this is the finding pass. The worker returns the mistake classes with evidence and a proposed fix for each, and changes no file.
 - Any corrections the user made in the current conversation. The worker cannot see it, and each correction is evidence of a class.
-- **Second dispatch:** the classes the user chose, with the fix proposed for each.
+- **Second dispatch:** the classes the user chose, each with the evidence from the first pass (the commits, reverts or corrections that showed the mistake) and the fix proposed for it.
 
 Between the passes, show the user the classes and proposed fixes and ask which to fix. Dispatch the second pass only with their answer. Relay each class, the level picked, and why a higher level did not work.
