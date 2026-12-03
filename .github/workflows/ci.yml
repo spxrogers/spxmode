@@ -36,6 +36,14 @@ jobs:
       - name: Test the statechart driver
         working-directory: skills/statechart/scripts
         run: npm ci && npm test
+      - name: Run the driver on its default tool lookup, outside the repo
+        run: |
+          cd "$RUNNER_TEMP"
+          env -u JAVA -u TLA2TOOLS -u SPX_TOOLS node --disable-warning=ExperimentalWarning \
+            "$GITHUB_WORKSPACE/skills/statechart/scripts/statechart.ts" \
+            "$GITHUB_WORKSPACE/skills/statechart/scripts/test/corpus/MediaPlayerFixed/MediaPlayerFixed.tla" \
+            --out "$RUNNER_TEMP/default-lookup"
+          test -s "$RUNNER_TEMP/default-lookup/report.md"
 
   go:
     runs-on: ubuntu-latest

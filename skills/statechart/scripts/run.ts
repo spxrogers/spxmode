@@ -206,11 +206,18 @@ function toolSources(value: string | undefined): { java: Source; tlc: Source } {
 
 const isMiseShim = (file: string) => /^mise(\.exe)?$/.test(path.basename(fs.realpathSync(file)));
 
-const isJar = (file: string) => {
-  const fd = fs.openSync(file, "r");
+export const isJar = (file: string) => {
+  let fd: number;
+  try {
+    fd = fs.openSync(file, "r");
+  } catch {
+    return false;
+  }
   try {
     const head = Buffer.alloc(2);
     return fs.readSync(fd, head, 0, 2, 0) === 2 && head.toString("latin1") === "PK";
+  } catch {
+    return false;
   } finally {
     fs.closeSync(fd);
   }
@@ -226,7 +233,7 @@ const onPath = (name: string, accept: (file: string) => boolean) => {
   return undefined;
 };
 
-async function findTlc() {
+export async function findTlc() {
   const { TLA2TOOLS, JAVA, SPX_TOOLS } = process.env;
   const sources = toolSources(SPX_TOOLS);
   const found = { jar: TLA2TOOLS || undefined, java: JAVA || undefined };
@@ -260,6 +267,7 @@ async function findTlc() {
   if (!found.java) wanted.push(JAVA_TOOL);
   if (!found.jar) wanted.push(TLC_TOOL);
   if (!wanted.length) return { jar: found.jar!, java: found.java! };
+  const missing = `Cannot find ${[!found.jar && "TLC", !found.java && "Java"].filter(Boolean).join(" and ")}`;
   const config = path.join(TOOLS_DIR, "mise.toml");
   const pinned = (...args: string[]) =>
     mise(
@@ -279,19 +287,19 @@ async function findTlc() {
   let located = await where();
   if (located.some(noMise))
     throw new Error(
-      `Cannot find TLC and Java: mise is not on PATH, so spxmode cannot install its pinned tools from ${config}. Install mise (https://mise.jdx.dev), or ${SET_THEM}.`,
+      `${missing}: mise is not on PATH, so spxmode cannot install its pinned tools from ${config}. Install mise (https://mise.jdx.dev), or ${SET_THEM}.`,
     );
   if (located.some((r) => r.status !== 0)) {
     const r = await pinned("install", ...wanted);
     if (r.status !== 0)
       throw new Error(
-        `Cannot find TLC: mise install of ${wanted.join(" and ")} from ${config} failed: ${r.error?.message ?? r.stderr.trim()}\nOr ${SET_THEM}.`,
+        `${missing}: mise install of ${wanted.join(" and ")} from ${config} failed: ${r.error?.message ?? r.stderr.trim()}\nOr ${SET_THEM}.`,
       );
     located = await where();
     const failed = located.find((r) => r.status !== 0);
     if (failed)
       throw new Error(
-        `Cannot find TLC: mise installed ${wanted.join(" and ")} but cannot locate them: ${failed.stderr.trim()}\nOr ${SET_THEM}.`,
+        `${missing}: mise installed ${wanted.join(" and ")} but cannot locate them: ${failed.stderr.trim()}\nOr ${SET_THEM}.`,
       );
   }
   for (const [i, tool] of wanted.entries()) {

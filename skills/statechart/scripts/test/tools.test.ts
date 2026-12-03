@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { check } from "../run.ts";
+import { check, findTlc, isJar } from "../run.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const login = path.join(here, "corpus", "Login");
@@ -88,4 +88,70 @@ test("with SPX_TOOLS=repo a mise shim named tla2tools.jar on PATH is not taken f
   } finally {
     process.env = saved;
   }
+});
+
+const withEnv = async (env: NodeJS.ProcessEnv, body: () => Promise<void>) => {
+  const saved = process.env;
+  process.env = { ...withoutTools(saved), ...env };
+  try {
+    await body();
+  } finally {
+    process.env = saved;
+  }
+};
+
+test("with no mise on PATH and JAVA set, the error names only TLC as missing", async () => {
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-nomise-"));
+  await withEnv({ PATH: empty, JAVA: "java" }, () =>
+    assert.rejects(findTlc(), (e) => {
+      assert.match((e as Error).message, /^Cannot find TLC: mise is not on PATH/);
+      return true;
+    }),
+  );
+});
+
+test("with no mise on PATH and TLA2TOOLS set, the error names only Java as missing", async () => {
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-nomise-"));
+  await withEnv({ PATH: empty, TLA2TOOLS: "tla2tools.jar" }, () =>
+    assert.rejects(findTlc(), (e) => {
+      assert.match((e as Error).message, /^Cannot find Java: mise is not on PATH/);
+      return true;
+    }),
+  );
+});
+
+test("TLA2TOOLS wins over a tla2tools.jar on PATH, even with SPX_TOOLS=repo", async () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-jar-"));
+  fs.writeFileSync(path.join(bin, "tla2tools.jar"), "PK\x03\x04");
+  const chosen = path.join(bin, "chosen.jar");
+  await withEnv({ PATH: bin, SPX_TOOLS: "repo", TLA2TOOLS: chosen, JAVA: "java" }, async () => {
+    assert.deepEqual(await findTlc(), { jar: chosen, java: "java" });
+  });
+});
+
+test("SPX_TOOLS=java=repo takes java from PATH and TLC from spxmode's pins", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-split-"));
+  const bin = path.join(tmp, "bin");
+  const pins = path.join(tmp, "pins");
+  fs.mkdirSync(bin);
+  fs.mkdirSync(pins);
+  const miseLog = path.join(tmp, "mise.log");
+  script(path.join(bin, "java"), "exit 0");
+  script(
+    path.join(bin, "mise"),
+    `echo "$PWD $@" >> '${miseLog}'\nif [ "$1 $2" = "where http:tla2tools" ]; then echo '${pins}'; exit 0; fi\nexit 1`,
+  );
+  await withEnv({ PATH: bin, SPX_TOOLS: "java=repo" }, async () => {
+    assert.deepEqual(await findTlc(), { jar: path.join(pins, "tla2tools.jar"), java: path.join(bin, "java") });
+  });
+  const calls = fs.readFileSync(miseLog, "utf8");
+  assert.match(calls, /\/tools where http:tla2tools$/m, "TLC comes from spxmode's pins in tools/");
+  assert.doesNotMatch(calls, /\bwhich java\b/);
+  assert.doesNotMatch(calls, /\binstall\b/);
+});
+
+test("isJar skips a file it cannot read instead of throwing", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-isjar-"));
+  assert.equal(isJar(path.join(tmp, "missing.jar")), false);
+  assert.equal(isJar(tmp), false);
 });
