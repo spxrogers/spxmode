@@ -176,10 +176,15 @@ mandate signal), ASK before kicking off the loop. The cost is real.
 
 ### The repo's `spxmode/review-loop.md`
 
-This skill names no repository. What a repo adds to it lives in one
-file at the repo's root, `spxmode/review-loop.md`. **If it exists, read it
-before anything else, in full; if it does not, run on what this
-skill says.** If the repo has a .reviewlooprc and no spxmode/review-loop.md, say so before round 1: the file is retired and is not read, and /spx:configure converts it. Then continue on the defaults. The file is prose under these headings, each optional, and
+This skill names no repository. What a repo adds to it lives in two
+files under the repo's root: its settings (`review-loop.rounds`) in
+`spxmode/spxmode.md`, and its instructions in `spxmode/review-loop.md`.
+**If either exists, read it before anything else, in full; if neither
+does, run on what this skill says.**
+
+If the repo has a .reviewlooprc and no spxmode/review-loop.md, say so before round 1: the file is retired and is not read, and /spx:configure converts it. Then continue on the defaults.
+
+`spxmode/review-loop.md` is prose under these headings, each optional, and
 each applies at one place:
 
 | Its section | Applies at |
@@ -841,8 +846,9 @@ rounds rarely buy what they promise: late rounds mostly review the
 previous round's fixes (see Lessons from the field). Step 6 exists
 to stop and ask *why* before spending more rounds.
 
-If the user set a budget, the round gate in Step 6 fires when that
-budget runs out instead of after round 3.
+The budget is `review-loop.rounds`: a value the user gives at
+invocation, else the repo's `spxmode/spxmode.md`, else 3. The round
+gate in Step 6 fires when the budget in force runs out.
 
 ## Step 6: the round gate — post-mortem, then judge or owner
 
