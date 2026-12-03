@@ -141,7 +141,9 @@ session's call, at the owner's ask for the most agent-efficient form; the owner 
 everything inside the folder):
 
 - **`spxmode/spxmode.md`**: short. A block of settings, one `key: value` per line under a heading
-  per skill, and a line pointing at each instruction file below. Every spx skill reads this file,
+  per skill, and nothing else. It holds settings only: a skill finds its instruction file below by
+  its name, so no line points at one (2026-12-03). With every setting at its default there is no
+  `spxmode/spxmode.md`, whether or not instruction files exist. Every spx skill reads this file,
   so it stays small.
 - **`spxmode/<skill>.md`**: optional, one file per skill, holding that skill's longer
   repo-specific instructions (`spxmode/review-loop.md`, `spxmode/maestro.md`). A skill reads only
@@ -181,14 +183,16 @@ defaults included.
 One skill for a repo's first setup and for every later change (owner, 2026-12-02; it replaces the
 earlier `setup`).
 
-- **First run in a repo:** creates `spxmode/`, converts an existing `.reviewlooprc` into
-  `spxmode/review-loop.md`, then walks the options.
+- **First run in a repo:** creates `spxmode/`, then walks the options. On any run, first or later,
+  an existing `.reviewlooprc` is converted into `spxmode/review-loop.md` (2026-12-03).
 - **Later runs:** shows the current values and changes only what the owner picks.
   `/spx:configure maestro` walks one section.
 - **The walk:** one question at a time through the question dialog. Each shows the default first,
-  marked as recommended, then the other choices with a line on what each means. An "accept the
-  defaults for the rest" choice ends the walk early.
-- **At the end:** shows the full result once, then writes `spxmode/spxmode.md`.
+  marked as recommended, then the other choices with a line on what each means. A "keep the rest
+  as they are" choice ends the walk early: the settings not yet asked keep their current values,
+  the defaults on a first run (2026-12-03).
+- **At the end:** shows the full result once, then writes `spxmode/spxmode.md`, or deletes it when
+  nothing differs from the defaults.
 
 ## maestro
 

@@ -23,13 +23,13 @@ Every setting of every skill resolves in this order:
 1. **Read `settings.md`** in this skill's folder. It is the catalog: every section, key, default and allowed value. Nothing outside it is a setting.
 2. **Read the repo's `spxmode/spxmode.md`** if present. Its format is a `## <section>` heading, then one `key: value` per line, a list comma-separated on one line. Nothing else in the file is read.
    - Name any unknown key or invalid value found there, and ask the owner whether to drop it or fix it.
-3. **First run** (no `spxmode/` folder): create `spxmode/`. If `.reviewlooprc` exists at the repo root, move its content to `spxmode/review-loop.md`, show the owner the new file, and delete `.reviewlooprc` only after the owner has seen it.
+3. **First run** (no `spxmode/` folder): create `spxmode/`. **On every run**, first or later, if `.reviewlooprc` exists at the repo root, move its content to `spxmode/review-loop.md` (creating `spxmode/` if needed), show the owner the new file, and delete `.reviewlooprc` only after the owner has seen it.
 4. **Walk the settings**, one question at a time, through `AskUserQuestion` (plain text when that tool is absent).
    - Show the current value. Put the default first, marked recommended, then each other choice with a line on what it means. Free-text and list settings take a typed answer.
-   - Include an "accept the defaults for the rest" choice. Taking it ends the walk early, and every setting not yet asked keeps its current value.
+   - Include a "keep the rest as they are" choice. Taking it ends the walk early, and every setting not yet asked keeps its current value: on a first run that is its default, on a later run whatever the repo's file already says.
    - With a `[section]` argument, such as `/spx:configure maestro`, walk only that section.
    - Later runs show the current values and change only what the owner picks.
 5. **Show the full effective settings once**, defaults included, so the owner sees the whole picture.
-6. **Write only what differs.** `spxmode/spxmode.md` holds only the keys whose value differs from the default in `settings.md`, each under its `## <section>` heading, plus a line pointing at each `spxmode/<skill>.md` instruction file that exists. A default that changes in spxmode then reaches every repo without an edit. If no key differs and no instruction files exist, delete `spxmode/spxmode.md` rather than leaving it empty.
+6. **Write only what differs.** `spxmode/spxmode.md` holds only the keys whose value differs from the default in `settings.md`, each under its `## <section>` heading, and nothing else: it holds settings only. A skill finds its own instruction file, `spxmode/<skill>.md`, by that name, so `spxmode/spxmode.md` never points at one. A default that changes in spxmode then reaches every repo without an edit. If no key differs, write no `spxmode/spxmode.md`, and delete an existing one that has nothing left in it, whether or not instruction files exist.
 
 Any `model_*` value may be a comma-separated list of `<model> <effort>` choices, most preferred first; the first the session can use wins.

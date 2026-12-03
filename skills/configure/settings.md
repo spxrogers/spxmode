@@ -23,7 +23,7 @@ Any `model_*` value may be a comma-separated list of `<model> <effort>` choices,
 | `trusted_computers` | *(none)* | list of computer names | The computers where the maestro may raise the trust prompt for `direct`. |
 | `spend_ceiling` | `ask` | `ask`, `none`, or an amount | What the maestro may spend on a run: ask first, no ceiling, or a fixed amount. |
 | `small_fix_lines` | `10` | integer | The size in changed lines at or under which a fix counts as small, for review depth. |
-| `checkin_minutes` | `60` | integer, `0` turns it off | How often the maestro checks in with the owner during a long run. |
+| `checkin_minutes` | `60` | integer, `0` turns it off | How often the maestro, as a fallback while children are running, sweeps their status (a scheduled reminder to itself). It is not a check-in with the owner. |
 | `model_maestro` | `session` | `session`, or `<model> <effort>` | The model and effort the maestro itself runs on; `session` keeps the current session's. |
 | `model_builder` | `opus medium` | `<model> <effort>`, or a list | The model and effort for workers that build. |
 | `model_reviewer` | `sonnet high` | `<model> <effort>`, or a list | The model and effort for workers that review. |
@@ -50,7 +50,7 @@ Any `model_*` value may be a comma-separated list of `<model> <effort>` choices,
 | key | default | allowed | meaning |
 |---|---|---|---|
 | `java` | `spxmode` | `spxmode`, `repo` | Whether formal verification uses spxmode's Java or the repo's own pinned one. |
-| `tlc` | `spxmode` | `spxmode`, `repo` | Whether formal verification uses spxmode's TLC or the repo's own pinned one. |
+| `tlc` | `spxmode` | `spxmode`, `repo` | Whether formal verification uses spxmode's TLC or the repo's own pinned one. With `repo`, a repo that pins the jar through mise must name the tool `http:tla2tools`; otherwise put `tla2tools.jar` in a folder on PATH, or set `TLA2TOOLS` to its path. |
 
 ## records
 
