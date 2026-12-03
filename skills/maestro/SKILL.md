@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # maestro
 
-**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/maestro.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/maestro.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
 
 **Unproven:** this skill codifies patterns from real runs but has not been run end to end in this form.
 
@@ -28,7 +28,7 @@ The files beside this one hold the detail:
 
 ## Kickoff
 
-1. **Read** `CLAUDE.md`, `spxmode/spxmode.md` and `spxmode/maestro.md` (as the house-rules paragraph says), the repo's merge settings (allowed merge methods, branch protection, required checks), and the work source named by `maestro.source`, narrowed by `maestro.source_filter`. Read each candidate item in full, comments included.
+1. **Read** `CLAUDE.md`, `spxmode/spxmode.md` and `spxmode/maestro.md` (as the house-rules paragraph says), the settings catalog `skills/configure/settings.md` (every default the run card shows, the `gauntlet` section included, so every row has a value), the repo's merge settings (allowed merge methods, branch protection, required checks), and the work source named by `maestro.source`, narrowed by `maestro.source_filter`. Read each candidate item in full, comments included.
 2. **Work out the environment.** Say whether this is a cloud session (child sessions available) or not (sub-agents only, below). Say whether this session can read its children's spend (see *Spend*). Say whether any item needs the owner's computer ([device.md](device.md)). Check that squash merging is allowed; if it is not, ask the owner before planning anything that depends on a merge method, and before planning stacked PRs.
 3. **Show a triage list.** Number each item. For each: one line on the outcome; its route, `builder` or `lead-plan`, with the reason in a few words (see *Large items*); its review depth (see *Review depth*); whether it needs the device; and the files it will touch. Group items by the files they touch, not by theme, so parallel builders cannot collide. Pull out, as a separate list, items that need an owner decision before anyone can build them, and items that are deferred or blocked.
 4. **Show the run card** ([run-card.md](run-card.md)): every `maestro.*` setting with the value in force and where it came from.
