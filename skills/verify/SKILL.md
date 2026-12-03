@@ -18,7 +18,7 @@ Put these in the brief, resolved, so the worker reads nothing under `spxmode/` i
 - **What to run.** The asset names exactly as given, split on commas. With no names: "the current diff against `<base branch>`", naming the branch: the base of the current branch's open pull request if it has one, else the repo's default branch. Say that uncommitted and untracked changes count.
 - **`verification.dir`**, resolved, as a repo-relative path.
 - **`verification.existing_harnesses`**, resolved: the list, or "none".
-- **For a TLA+ model.** The absolute path of the statechart worker file and of the statechart skill folder (its scripts live there), and the resolved `tools.tlc` and `tools.java`. The harness gives this skill its base directory when it loads; the plugin root is two levels above it, so the worker file is `<plugin root>/agents/statechart-worker.md` and the skill folder is `<plugin root>/skills/statechart`.
+- **For a TLA+ model.** The absolute path of the statechart worker file and of the statechart skill folder (its scripts live there), the resolved `tools.tlc` and `tools.java`, each `spxmode` or `repo`, and the repo root as an absolute path (the statechart worker runs from it when either tool is `repo`). The harness gives this skill its base directory when it loads; the plugin root is two levels above it, so the worker file is `<plugin root>/agents/statechart-worker.md` and the skill folder is `<plugin root>/skills/statechart`.
 - **This skill's folder**, as an absolute path (the folder holding this file), so the worker can read `asset-format.md` there.
 - Anything from the conversation that bears on the run: a feature the user cares about, a port or account they said to use, a step they said not to take.
 
