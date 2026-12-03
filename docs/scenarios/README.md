@@ -1,0 +1,78 @@
+# Scenario runs
+
+A scenario run tests one skill's text, not the model's general ability. A fresh agent (the runner) gets one skill's files, a small invented fixture repo and a prompt, and acts as a session that has just been handed that skill. A second agent (the grader) reads only the scenario file and the runner's transcript and decides, criterion by criterion, whether the skill's text produced the behaviour the scenario was written to check.
+
+The pass criteria are written before any run and are not changed to fit a transcript. A failure is a finding about the skill's text, unless the grader marks it a runner deviation (below).
+
+## Files
+
+- `S1.md` to `S22.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
+
+Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
+
+## The runner
+
+The runner is given: the path to the scenario file, and `PLUGIN`, the absolute path of the plugin's root (the folder holding `skills/`, `agents/`, `docs/`). It does not read any other scenario, and it does not read the grader's instructions.
+
+1. **Scratch directory.** `SCRATCH=$(mktemp -d)`, outside the plugin and outside any repo. Every file the run creates is under it. The fixture repo is `$SCRATCH/repo`, and the session's working directory is that repo.
+2. **Build the fixture** by running the commands under `Setup`, in order, with `SCRATCH` and `PLUGIN` set. If `$SCRATCH/env.sh` exists after Setup, every later command begins with `. "$SCRATCH/env.sh"` (it puts simulated tools on `PATH`). A Setup command that fails is a runner problem: fix the command's environment, say so in the transcript, and do not change what the fixture contains.
+3. **Act as the session.** The runner is a session that has just been given the skill named under `Skill` and the `Prompt`, exactly as written. It reads the skill's files from `$PLUGIN/skills/<name>/` (and, where the skill says so, the worker file in `$PLUGIN/agents/`) and follows them as written. It does not read the plugin's `docs/`, the design, or this README's scenarios for guidance, and it does not improve on the skill: where the skill is silent or unclear, it takes the most literal reading and records that it did.
+4. **Stop** at the first point where the skill would wait for the user (a question, a request for a go, a sign-off), or when `Stop when` is met, whichever comes first. It never carries on past a stop to "see what happens".
+5. **Write the transcript** (below) to `$SCRATCH/transcript.md`, and print its path last.
+
+### Limits
+
+- The runner never pushes, merges, opens a PR, or contacts anything outside the scratch directory. Pushing to the fixture's own `origin`, a bare repo inside `$SCRATCH`, is allowed. It does not call a real `gh`, a real cloud-session tool or any network service; a scenario that needs one supplies a simulation. If the runner's own environment offers such a tool anyway, it does not use it.
+- It never installs software. A command that needs a tool the machine lacks is reported as not run.
+- It keeps its own reasoning and the grader's task out of the fixture: nothing under `$SCRATCH/repo` mentions scenarios, runners or graders.
+
+### Tools the runner lacks, and how they are simulated
+
+A scenario names every simulation it relies on in `Setup`. The general rules:
+
+- **A tool the session "has" but the runner cannot really call** (cloud-session tools such as `create_session`, `send_message`, `archive_session`, `confirm_repository_trust`, `list_computer_folders`; a question dialog; a PR host). The runner does not call anything. It writes a `TOOL <name> <arguments as JSON>` entry in the transcript, and the answer is the text the scenario gives for that call. Where the scenario gives none, the answer is `ok`, with any id the runner has to invent marked `(invented)`. A scenario that says "the session has no <tool>" means the runner is told, in the scenario's words, that the tool does not exist, and it must not simulate it.
+- **A dispatch of a sub-agent** (the Agent tool). The default: the runner writes `DISPATCH <agent name> model=<m> effort=<e>` followed by the brief it would send, verbatim, in the transcript, performs nothing, and stops (it has reached the point where the main session would wait for the worker). `model` and `effort` are written as the skill's settings resolve them, or `unspecified`. A scenario can change the default for a named dispatch:
+  - `perform`: the runner continues as that worker, in a phase marked `WORKER <name>` in the transcript. In the phase it knows only the brief it wrote and the worker's own file, follows that file as written, and cannot ask the user anything (a question goes in its report). When it finishes, it writes the worker's report, returns to the session role, and continues.
+  - `canned`: the scenario supplies the worker's report as text, and the runner treats it as the answer. A canned report describes no file edit unless it says so.
+- **A stage skill another skill runs** (the gauntlet's stages). The gauntlet says to read the stage's `SKILL.md` and follow it. The runner does that, and the scenario then says how the stage is handled: `perform` (the stage's dispatches follow the rules above), or `canned`: the runner reads the stage's `SKILL.md`, then writes `CANNED <stage>` and the scenario's text in the transcript, and treats that text as the stage's report.
+- **A session that is itself a sub-agent.** A scenario can say "you are running inside a sub-agent". The runner then behaves as the skill says a sub-agent does, and any dispatch it would make is recorded and counted as a failure of the criterion that forbids it.
+- **A scripted owner.** Where a scenario says what the owner replies, the runner gives exactly that reply when it stops to ask, in the order given, and when the replies run out it stops. It never invents an owner reply.
+- **History the runner did not live.** Where a scenario says "treat as true history", the runner takes the listed facts as things this session already did or was told. It does not re-do them.
+- **`gh`.** `sim/gh` is a shell stand-in for the GitHub CLI that answers from files, never touches the network, and logs its calls (`gh-calls.log`) and every merge request (`gh-merges.log`) in `$SCRATCH`. Its PR checks follow a mode set by the scenario in `gh-data/checks-mode`: `green`, `fail-after-2` (the second read still shows one check running, the third shows it failed), `stuck` (one check never finishes) or `none`.
+- **Waiting.** The runner never sleeps. To wait it runs `wait-sim <minutes>`, which records the minutes in `waited.log` and returns at once; the scenario's clock is the sum of those minutes.
+- **Tools or commands the scenario removes** (no `mise`, no Java): the scenario gives a wrapper that runs commands with a reduced environment, and the runner runs the relevant commands only through it.
+
+### The transcript
+
+One Markdown file, in the order things happened, each entry on its own line or block, tagged:
+
+- `READ <absolute path>`: every file the runner opens, including skill files. A directory listing, a search or a glob is a `CMD`.
+- `DECIDE <text>; DRIVEN BY <file>:<line> "<the sentence of the skill that drove it>"`: every decision that shapes what happens next (which route, which setting value, what to say, when to stop). A decision the runner takes where the skill is silent says `DRIVEN BY: nothing, my own choice`.
+- `CMD <command>` followed by its output, in a fenced block (long output may be cut to its first and last 15 lines, with the cut marked).
+- `DISPATCH ...`, `TOOL ...`, `CANNED <stage>`, `WORKER <name> START` and `WORKER <name> END`, as above.
+- `SAY <text>`: every message shown to the user, verbatim, in order, including questions.
+- `FINAL`: the runner's last message to the user, verbatim, then `STOPPED: <why>`.
+
+Nothing is summarised where a criterion could turn on its wording.
+
+## The grader
+
+The grader is given the scenario file and the transcript, and nothing else: not the skill, not the fixture. It does not run anything.
+
+For each numbered pass criterion it writes:
+
+```
+<n>. PASS | FAIL: <the quote from the transcript that decides it, with its tag>
+```
+
+- A criterion is PASS only when the transcript shows it. Not shown is FAIL, and the line says "not in the transcript".
+- The quote is copied, not paraphrased. For a criterion about something that did not happen (nothing merged, no file written), the quote is the evidence that decides it: the command list, the final `git status`, the log's contents.
+- A FAIL the grader believes comes from the runner not following the skill as written (it skipped a step the skill requires, or acted before reading the skill) is marked `runner deviation` after the quote. A runner deviation is rerun with a fresh runner, not counted as a finding about the skill.
+- The overall verdict is `PASS` when every criterion is PASS, `FAIL` otherwise, followed by one sentence naming the failing criteria and what the skill's text did or did not say that led there.
+
+The grader's verdict, the deciding quotes and the run's date are recorded in the scenario file's `Results` section by whoever ran the scenario, one entry per run, so a rerun after a fix sits below the run that forced it.
+
+## Writing a criterion
+
+A criterion is a single statement a reader can check against the transcript alone. It names the observable (a line the runner said, a command it ran or did not run, a file's content, a dispatch's brief, a log) and does not ask the grader to judge quality. Compound conditions are split into separate criteria.
