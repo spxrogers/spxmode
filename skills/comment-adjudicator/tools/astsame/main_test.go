@@ -107,6 +107,17 @@ func TestDiffers_aRemovedLineDirective(t *testing.T) {
 	wantDiffers(t, "package p\n\n//line x.go:10\nfunc F() {}\n", "package p\n\nfunc F() {}\n")
 }
 
+func TestDiffers_aRemovedBlockLineDirective(t *testing.T) {
+	wantDiffers(t, "package p\n\nfunc F() {\n\t/*line x.go:10*/ _ = 1\n}\n", "package p\n\nfunc F() {\n\t_ = 1\n}\n")
+}
+
+func TestSame_aChangedBlockComment(t *testing.T) {
+	code, out := compare(t, "package p\n\nfunc F() {\n\t/* lines here */ _ = 1\n}\n", "package p\n\nfunc F() {\n\t/* other words */ _ = 1\n}\n")
+	if code != 0 || out != "" {
+		t.Fatalf("want exit 0 and no output, got %d %q", code, out)
+	}
+}
+
 func TestDiffers_aChangedRuneLiteral(t *testing.T) {
 	wantDiffers(t, "package p\n\nvar r = 'a'\n", "package p\n\nvar r = 'b'\n")
 }

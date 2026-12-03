@@ -6,7 +6,7 @@
 // The files are compared as syntax trees with comments dropped and every
 // string literal blanked, except two kinds of string that are code: import
 // paths and struct tags. Comments the toolchain acts on are compared as text
-// (//go: lines, // +build, //line, //export, and the C preamble above
+// (//go: lines, // +build, //line and /*line*/, //export, and the C preamble above
 // import "C"). A changed rune or number literal is a difference.
 //
 // Exit 0 and no output: nothing but comments and string literals changed.
@@ -109,7 +109,7 @@ func parse(path string, src []byte) (*parsed, error) {
 	}
 	for _, g := range cf.Comments {
 		for _, c := range g.List {
-			if strings.HasPrefix(c.Text, "//") && isDirective(c.Text) {
+			if (strings.HasPrefix(c.Text, "//") && isDirective(c.Text)) || strings.HasPrefix(c.Text, "/*line ") {
 				p.directives = append(p.directives, c.Text)
 			}
 		}
