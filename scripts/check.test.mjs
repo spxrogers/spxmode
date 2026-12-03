@@ -125,3 +125,16 @@ test("asset: a quoted use_when that starts with > or | is one line, not a block 
   });
   assert.deepEqual(check(root), []);
 });
+
+test("settings: keys and sections with underscores are checked too", async () => {
+  const root = await variant({
+    "skills/configure/settings.md": (t) => `${t}\n## maestro\n\n- \`checkin_minutes\`: x.\n\n## my_tools\n\n- \`a_key\`: y.\n`,
+    "skills/hello/SKILL.md": (t) => `${t}\nUses \`maestro.checkin_minutes\`, \`maestro.no_such_key\`, \`my_tools.a_key\` and \`my_tools.missing_key\`.\n`,
+  });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["settings"]);
+  assert.deepEqual(found.map((v) => v.message).sort(), [
+    "maestro.no_such_key is not in skills/configure/settings.md",
+    "my_tools.missing_key is not in skills/configure/settings.md",
+  ]);
+});
