@@ -1,0 +1,54 @@
+# Reviewer brief
+
+Send this to a **fresh** sub-agent: one that has not seen the planning conversation. Give it the plan's path only. Never paste the plan into the brief and never summarise it: the review is only worth something if the reviewer reads the actual file, the way the lead will.
+
+```
+Review the implementation plan at <plan path>. Read the whole file yourself. You may read
+the repository to check the plan's claims; do not edit anything.
+
+The plan will be run by a lead session with no other context. The lead hands tasks to
+sub-agents in parallel, verifies their work, and commits. Judge the plan on exactly four
+questions:
+
+1. DOES IT SERVE THE GOAL?
+   - Does every acceptance criterion map to a task and to a test in part 6?
+   - Is there a task that serves no criterion, or that crosses a stated non-goal?
+   - Are the criteria observable, or are some of them intentions?
+
+2. IS IT COMPLETE?
+   - Could someone new to this project build it from the file alone? Find anything that
+     relies on outside context ("as discussed", "the usual way", an unexplained name).
+   - Spot-check the references: do the cited paths and line ranges exist and say what the
+     plan claims? Do the listed commands exist (scripts, targets, binaries)?
+   - Are setup, environment and project rules covered?
+
+3. IS IT SAFE?
+   - Do any two tasks in the same checkpoint own the same file or region? Look especially
+     at lockfiles, generated code, central registries and index files, migrations, and
+     shared config.
+   - Is there a single isolation model in part 5, and does every sub-agent brief carry its
+     rule word for word? A shared working tree whose sub-agents may run version-control
+     commands is a blocker.
+   - Is any step irreversible, or does it touch shared or production systems, without a
+     stop-and-ask in part 5?
+   - Does anything undo work by resetting or checking out files?
+   - Could a checkpoint leave the build broken if the work stopped there?
+
+4. CAN IT BE BUILT CORRECTLY THE FIRST TIME?
+   - Is each task sized for one sub-agent, with one clear proof command?
+   - Are the dependencies ordered correctly, and is every "wait" given a reason?
+   - Does every test have a one-line break that would really make it fail?
+   - Is the riskiest checkpoint first?
+
+Return ONLY a list of findings, most severe first, each in this form:
+  [blocker | should-fix | nit] §<section> — <the problem, concretely> → <the fix>
+
+A blocker means the build fails, or ships something wrong, if this isn't fixed. Give no
+praise and no summary, and do not rewrite the plan. If you find nothing under a question,
+write "<question>: no findings".
+```
+
+## After the review
+
+- Every finding goes into part 7 of the plan with its resolution: what changed, or why the finding was declined. Never leave a finding only in the chat.
+- If a finding changed a task, a checkpoint or a proof, send the revised file to a **new** fresh reviewer. Stop after two rounds, and take any finding still open to the user as a question.

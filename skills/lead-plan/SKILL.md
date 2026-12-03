@@ -1,0 +1,157 @@
+---
+name: lead-plan
+description: Use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". Use before any implementation code is written.
+---
+
+# Lead plan
+
+**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/lead-plan.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+
+**Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form.
+
+## Overview
+
+This skill turns intent you have already agreed on into **one plan file**. A fresh session then runs that file as the **lead**. The lead writes no code: it gives each task to its own sub-agent, checks the actual files, runs the checks, commits, and records progress in the plan. Any later session can resume from the file.
+
+```
+Align ──► Plan (this skill, same session) ──► clear context ──► Run (fresh session = lead) ──► Verify
+```
+
+**Core principle: the plan file is the only state.** Chat is scratch space. Someone with no conversation history and no memory of the project should be able to build the work correctly on the first try from the file alone. Every rule below serves that.
+
+## When not to use
+
+- **The change is a single step.** Just do it. A lead and checkpoints for a one-file fix is ceremony.
+- **No checkpoint would have two tasks running in parallel, and the whole change fits in one session.** A lead adds hand-offs and buys nothing. Build it directly, and still write parts 1 and 6 (checkable criteria, tests seen to fail).
+- **The goal is not known yet.** Align or spike first. A plan built on an unconfirmed reading of the goal fails quietly.
+- **Nothing could check the work.** Define the check first (a test, a command, an observable behaviour). Without one there is nothing to verify.
+
+## Before you write anything
+
+1. **Alignment gate.** State the goal back in your own words: what is in scope, what is out, and the assumptions you are making. The user must have confirmed it. If they already confirmed a statement of intent, quote it word for word in part 1. If not, do the playback now and wait. Ask only the questions whose answers would change the plan.
+2. **Read the project's own rules**, from whatever instruction files it has (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING`, `README`, ADRs). Look for where plans live, the command for the full check, version-control and branch rules, and what needs a human's sign-off. **These override this skill's defaults.**
+3. **Choose the path.** Use the project's convention. Without one, use `plans/YYYY-MM-DD-<slug>.md` inside the repository. The plan is one file, never a folder of notes. **If the plan is inside the repository, it is committed at every checkpoint**, in its own commit right after the work commit, so the log can name that commit and the code and the record of it move together. If the project keeps plans outside the repository, the Progress log records each commit id and the plan itself is never committed. Write down which case applies in part 5.
+
+## The seven parts
+
+Fill in [plan-template.md](plan-template.md). Besides the seven parts it carries a Status line, two living sections the lead keeps up to date (Progress log, Changes during the build) and the sub-agent brief. Every section is required. "N/A because …" is acceptable; an empty section is not.
+
+### 1. The goal
+
+State the goal in one or two plain sentences (what changes, and why), and list the **acceptance criteria**. Each criterion is an observable behaviour someone can check, not an intention. "Errors are handled" is an intention. "An expired token returns 401 and the session is cleared" can be checked. List the non-goals as well. If anything is unclear, ask before you plan, and record each answer in **Decisions** with who decided and when.
+
+### 2. Read first
+
+Read the code, docs and patterns this work touches. For each thing you will change, find what uses it and what it depends on. If you can't establish that, ask; don't guess. Record the **base**: the branch and commit the plan was written against. In the plan, list:
+
+- files the builder must read first, as `path:lines`, with why
+- docs, with the exact section and why
+- existing code to copy, as `path:line` (the closest existing example of the same kind of change)
+- the commands that set up, build, test and run the full check, **copied from a run you just made**, not recalled. A command that can't run until the code exists (the new CLI verb, the new page) is marked *expected, not yet runnable*.
+- project rules the builder must obey, quoted. A sub-agent never reads the project's instruction files unless its brief tells it to.
+- environment gotchas: services to start, env vars, ports, slow or flaky steps, and **known noise in version-control status** (tracked build output, files a tool rewrites), so that "the tree is clean" means something
+
+### 3. Tasks
+
+**Split the work by ownership, not by layer.** Each task owns its files, or, under separate working copies (part 5), named regions of a shared file. No two tasks in the same checkpoint own the same file or region. For each task write: what to change, the exhaustive list of what it owns, the existing code to copy (`path:line`), known pitfalls, and **the command that proves it works**. Mark which tasks can run in parallel. When a task has to wait, say what it waits for and why. Cut the tasks so that as many run in parallel as ownership allows.
+
+**Files that every task wants to touch are the usual cause of collisions:** dependency manifests and lockfiles, generated code, central registries (routers, barrel and index files, DI wiring, enum lists), migration or schema sequences, shared config, snapshot files. Give each of these to exactly one task. If several tasks need it, add a serial **integration task** at the end of the checkpoint that makes those edits and regenerates whatever is generated, once. Under separate working copies there's usually a better shape: lay the shared wiring down first as a serial **wiring task** (registry entries, stubs, imports), so each parallel task only fills in its own region.
+
+Size every task to fit comfortably in a sub-agent's context: a handful of files and one clear bar. If a task's description runs past about a screen, split it.
+
+### 4. Checkpoints
+
+Group the tasks into checkpoints. Each checkpoint must deliver something that **works on its own**: the build is green, its check passes, and the work could stop there without leaving anything broken. Name the check that proves it. Build one checkpoint at a time: run its check, commit, write the result and the evidence into the plan, and only then start the next.
+
+Put risk first. If one checkpoint's failure would invalidate the rest of the plan (an unproven API, a performance assumption, a migration on real data shapes), it goes earliest.
+
+If the change is a single step, skip checkpoints. (If that is the case, also re-read *When not to use*.)
+
+### 5. How it runs
+
+The plan carries its own run protocol, written to the lead. Part 5 of the template has the full text. Adapt the specifics, such as commit conventions and stop conditions this project requires, and keep every rule. In short:
+
+- The lead **writes no code**, except the temporary break-it edit in part 6. At the start of each checkpoint, every task that can run in parallel goes to its own sub-agent, all at once.
+- Each brief names the task, **what it owns and only that**, the bar to meet and the report format, and carries the isolation model's rule (below) word for word.
+- **Only the lead** integrates the work, runs the checkpoint's check, commits to the plan's branch, and writes the result into the plan.
+- Anything that comes up that isn't in the plan goes **into the plan before anyone builds it**.
+- Checkpoints run one at a time. At each checkpoint boundary, the lead first brings the Status line and Progress log up to date. Then it hands over to a fresh session if its context is past **half of usable**, **unless** all that remains is the final checkpoint and it is no bigger than the one just closed. In that case it finishes. Usable is 80% of the model's window. The lead measures its context from the harness's own record of token usage, if there is one: the latest turn's input plus both cache counts, against the window for the model the record names. Failing that, a compaction counts as past half. Failing both, it hands over after N checkpoints, a number the planner sets. The plan is built for these hand-overs, so a fresh lead loses nothing.
+- Sub-agents measure themselves the same way. Past half of usable, a sub-agent stops at a safe point and reports `partial`, and the lead gives the remainder to a fresh sub-agent.
+- The plan is the lead's only source. Any rule from this skill that the lead must follow has to be written into the plan.
+
+#### Isolation model
+
+Parallel sub-agents never share a working copy *and* version control. Choose one model, write it into part 5, and copy that model's rule word for word into every sub-agent's brief.
+
+- **Separate working copies** (git worktrees, or your version control's equivalent). Use this when it's available. Each sub-agent works only in its own copy and commits only to its own branch. Tasks that edit the same file change separate regions of it, and the shared wiring is laid down first, as a serial task. The lead merges, then reruns the checks on the merged result.
+- **One shared working tree.** Tasks own disjoint files. Sub-agents run **no version-control commands at all**. "Don't commit" isn't enough: stash, checkout, reset and restore rewrite files other agents are editing. Only the lead commits.
+
+### 6. The proof
+
+For each acceptance criterion, name **the test that proves it** and **a one-line change to the code (or other artifact under test) that should make that test fail**. If the file doesn't exist yet, describe the break by the code it changes ("in `parse_due`, return the input unparsed"), not by a line number. List the commands that check the whole build: lint, type check, tests, and any manual steps.
+
+The protocol the plan must state:
+
+- **Break-it check.** Once a test is written, make the one-line change, confirm the test fails *for the stated reason*, then undo the change with the exact reverse edit. **Never** undo it by resetting, checking out, or stashing files, because that destroys other work in progress in the same tree. The lead runs these at checkpoint close, once no sub-agent is running. A temporary break that is reverted before the commit is verification, not writing code. The lead confirms the revert by reading the diff: the break must not appear in it. If the exact reverse doesn't apply cleanly, the lead stops and asks; it never resets.
+- **Check the actual files, never the sub-agent's report.** A report is only a claim. Before each commit, read the diff, confirm it touches only the files the task owns, and rerun the proof command yourself. Anything that doesn't match goes back to its sub-agent or gets fixed; it is never accepted on trust.
+- Run the checks. If one fails, fix it and run it again. Commit only when they all pass. A check that **could not run** is written down by name with the reason. It is never skipped silently and never described as passing.
+- **Before calling it done, use it the way a user would**, through its real entry point (the CLI command, the page, the API call, the job trigger), and confirm that normal use around it still works. If the repo has verification assets that cover the change, run /spx:verify.
+
+### 7. Review, then hand over
+
+When the plan is written, give it to a **fresh sub-agent** to review, using [reviewer-brief.md](reviewer-brief.md). The reviewer reads the plan file itself, not your summary, because the agent that wrote the plan can't see its own wrong assumptions. It returns findings on four questions only: **does the plan serve the goal, is it complete, is it safe, and can it be built correctly the first time.**
+
+**If you can't dispatch a sub-agent, don't review your own plan in its place.** Set "Review: owed" on the Status line, and paste the whole of reviewer-brief.md (the brief and its "After the review" rules) into the plan's last appendix. Rule 2 of the template's protocol then makes the review the lead's first act, before checkpoint 1.
+
+**Write every finding and how it was resolved into the plan's Review section, never only into the chat.** Fix the plan. Every blocker and should-fix is either fixed or declined with a reason; a nit may be declined without one. If fixing a blocker or should-fix changed a task, a checkpoint or a proof, run the review again on the revised file with a new reviewer, up to two rounds. Any blocker or should-fix still open after that goes to the user as a question.
+
+**Assumed decisions.** Mark every decision you made without the user as *assumed* in part 1. List the assumptions in your hand-over message and get them confirmed or corrected before the user clears the context. An assumption the lead builds on is a decision nobody made.
+
+Save the plan as one file. End by telling the user to clear the context and run it in a fresh session, and give them the exact prompt:
+
+> Read `<plan path>` in full, then run it as the lead, following its part 5.
+
+## Under a maestro
+
+When the plan has a parent session (a `maestro` running this item as one of its children), the planner and the lead are separate child sessions, and the parent stands in for the user. Part 5 of the plan says so when it applies, using the block in the template. Without a parent session none of this applies and the skill behaves as written above.
+
+- **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded.
+- **"Stop and ask the user" means one message to the parent.** Every place this skill or the plan says to stop and ask the user (an assumed decision, a scope conflict, a check that fails twice, an irreversible step) becomes one message to the parent, one question at a time, sent as `QUESTION`. The lead waits for the answer, then continues. A question from a sub-agent reaches the owner only through the lead and then the parent.
+- **Hand-over goes through the parent.** At the context limit, at a checkpoint boundary, the lead first brings the Status line and Progress log up to date. It then sends `BLOCKED` with `needs: hand-over` and stops. It never starts its own successor: the parent starts the next lead on the same plan and branch.
+- **The final report is a `DONE` message.** It carries `pr:` and `head:`, the pull request and its head commit. The full report (what shipped, the evidence, anything that could not be verified, by name) goes in the PR body, not in the message.
+- **Message shape.** Each message starts with its word, `DONE`, `QUESTION` or `BLOCKED`, followed by lines `pr:`, `head:`, `check:`, `needs:` and `link:` as they apply. A hand-over request is `BLOCKED` with `needs: hand-over`.
+
+The lead still proves each checkpoint itself, as in part 6. The parent runs its own merge gate on the PR afterwards: two layers, both kept.
+
+## Quick reference
+
+| Part | The plan must contain | The test |
+|---|---|---|
+| 1 Goal | The goal in plain words, checkable acceptance criteria, non-goals, decisions | Could a stranger tell "done" from "not done"? |
+| 2 Read first | `path:lines` with reasons, doc sections, code to copy, verified commands, quoted rules | Could someone new build from the file alone? |
+| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, parallel or wait reason | Do any two parallel tasks own the same thing? |
+| 4 Checkpoints | Groups that work on their own, each with a named check, riskiest first | Could the work stop after any checkpoint? |
+| 5 How it runs | The lead protocol from the template, adapted; the isolation model | Does the lead ever write code or trust a report? Do sub-agents ever share a working copy and version control? |
+| 6 Proof | Criterion → test → one-line break; full-build commands; real-entry-point check | Has every test been seen to fail? |
+| 7 Review | Fresh-reviewer findings and their resolutions, in the file | Does any finding live only in the chat? |
+
+## Common mistakes
+
+| Mistake | What happens | Fix |
+|---|---|---|
+| "As discussed above" or "the approach we agreed" in the plan | The fresh session has no idea what that means | Write out what was agreed |
+| Tasks split by layer (backend, frontend, tests) | Parallel sub-agents edit the same files and overwrite each other | Split by ownership; lay the wiring down first, or add an integration task |
+| A shared-tree brief that says only "don't commit" | A sub-agent's stash or checkout rewrites other agents' files | Copy the isolation model's rule into every brief word for word |
+| Proof is "tests pass" | Tests that can't fail pass too | One test per criterion, each seen to fail |
+| Commands recalled, not run | The builder's first step fails | Run each command while planning and copy it exactly |
+| The lead makes "just one small fix" itself | Its context fills up with code and it loses track of the coordination | Even a one-line fix goes to a sub-agent |
+| A sub-agent's "done, all tests pass" is accepted | Unverified or out-of-scope edits get committed | Read the diff, check file ownership, rerun the proof |
+| Undoing a break-it change with a reset or checkout | Another task's uncommitted work is wiped | Undo with the exact reverse edit |
+| Review findings left in the chat | They disappear when the context is cleared | Every finding goes in part 7 |
+| Building a task board, shared database or sandbox fleet | Infrastructure nobody needed yet | The plan file is the board. Scale up only when you hit a real limit |
+
+## Adapting it
+
+- **Your stack.** Nothing in this skill names a language, framework or VCS. "Commit" means your version control's durable checkpoint. "Test" means whatever executable check proves the behaviour: a unit test, a contract check, a `curl` with an expected response, a linter rule, a plan or dry-run diff for infrastructure.
+- **Your project rules.** If the project defines "the full check" (one CI-equivalent command, say), the plan uses it as the final gate in part 6, and part 5's stop conditions add whatever the project says needs a human: production config, shared environments, migrations, spending money.
+- **Coordinating sessions.** A coordinating session (one tracking several projects or work streams) can use this skill to turn each agreed piece of work into a plan, then start one fresh lead session per plan. Each plan stays self-contained, so leads never need the coordinator's context.
