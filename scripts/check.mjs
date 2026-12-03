@@ -11,8 +11,8 @@ const SKILLS = [
   "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
   "maintain-verification", "review-loop", "statechart", "verify", "why",
 ];
-// Skills only the owner may start; every other skill in SKILLS must not set the flag.
-const OWNER_ONLY = ["maestro", "gauntlet", "lead-plan", "review-loop", "configure", "correct", "comment-adjudicator"];
+// Skills that are costly or change things: each carries the Start check paragraph, byte for byte.
+const GUARDED = ["maestro", "gauntlet", "lead-plan", "review-loop", "configure", "correct", "comment-adjudicator"];
 // A backticked `<section>.md` names a file (each section's instruction file is spxmode/<section>.md), not a setting.
 const FILE_EXTENSIONS = ["md"];
 const WORKER_SKILLS = [
@@ -142,11 +142,11 @@ export function check(root, { partial = false } = {}) {
     if (fm.name !== n) add("frontmatter", f, `name "${fm.name ?? ""}" must equal the folder name "${n}"`);
     if (!fm.description) add("frontmatter", f, "description is missing or empty");
     if (fm.context === "fork") add("worker", f, "SKILL.md must not set context: fork");
-    if (OWNER_ONLY.includes(n) && fm["disable-model-invocation"] !== "true") {
-      add("invocation", f, `${n} must set disable-model-invocation: true; only the owner starts it`);
+    if (SKILLS.includes(n) && Object.hasOwn(fm, "disable-model-invocation")) {
+      add("invocation", f, `${n} must not set disable-model-invocation: a plain-words ask must be able to start it, and the Start check paragraph is the guard`);
     }
-    if (SKILLS.includes(n) && !OWNER_ONLY.includes(n) && Object.hasOwn(fm, "disable-model-invocation")) {
-      add("invocation", f, `${n} must not set disable-model-invocation; the model may start it`);
+    if (GUARDED.includes(n) && !read(f).includes(startCheck(n))) {
+      add("start-check", f, `${n} must carry the Start check paragraph byte for byte (startCheck() in scripts/check.mjs)`);
     }
   }
 
@@ -342,4 +342,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const v of found) console.log(`${v.rule} ${v.path}: ${v.message}`);
     process.exit(1);
   }
+}
+
+export function startCheck(n) {
+  return `**Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as \`/spx:${n}\` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.`;
 }

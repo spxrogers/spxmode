@@ -1,7 +1,6 @@
 ---
 name: comment-adjudicator
-description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check), history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves that nothing changed except comments and string literals, lists the strings, and gets an independent review. Invoke explicitly, for example "trim the comments in X"; never as a side effect of other work.
-disable-model-invocation: true
+description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check), history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves that nothing changed except comments and string literals, lists the strings, and gets an independent review. Start it when asked, for example "trim the comments in X"; never as a side effect of other work.
 ---
 
 # comment-adjudicator
@@ -9,6 +8,10 @@ disable-model-invocation: true
 The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in comments. A rule a test or lint enforces is not restated in prose, and the check's failure message carries the reason. The pass edits comments and the strings of failure messages, never code, and proves that nothing changed except comments and string literals.
 
 **House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/comment-adjudicator.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+
+**Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:comment-adjudicator` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
+
+**Usual asks.** "Trim the comments in X", "run the comment adjudicator on this package", "adjudicate the comments in this diff", a gauntlet's stage 2. In doubt: comments noticed while doing other work. That is never an ask: mention them and carry on.
 
 **How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:comment-adjudicator-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read the worker file and follow it here. The worker file is `agents/comment-adjudicator-worker.md` under this plugin's root, which is two levels above this skill's base directory.
 

@@ -134,11 +134,17 @@ ask the owner a question before it dispatches.
   inside a subagent runs the method inline, by reading the worker's file, and does not dispatch.
   It finds that file under the plugin's root, two levels above its own base directory, never in
   the repo it works on (2026-12-03).
-- **Who may start a skill** (2026-12-03). Skills that orchestrate or change the repo are started
-  by the owner only: `maestro`, `gauntlet`, `lead-plan`, `review-loop`, `configure`, `correct` and
-  `comment-adjudicator` set `disable-model-invocation`. Skills whose product is a report or an
-  asset (`how`, `why`, `blast-radius`, `verify`, `statechart` and the four verification skills)
-  may be started by the model. A skill that runs another and cannot invoke it reads that skill's
+- **Who may start a skill** (2026-12-03, revised the same day). No skill sets
+  `disable-model-invocation`: the flag made a session answer "run review loop" with "you must
+  type the command", and it cannot tell a plain-words ask from the model's own idea. Skills that
+  orchestrate or change the repo (`maestro`, `gauntlet`, `lead-plan`, `review-loop`, `configure`,
+  `correct` and `comment-adjudicator`) carry a fixed *Start check* paragraph instead, held byte
+  for byte by the check script, and a line of their usual asks. They start on a clear ask (the
+  owner by name in plain words or as the command, a parent session's brief, another spx skill's
+  step); in doubt, the session asks the operator once, naming the cheaper option, and waits. The
+  operator is the owner, or the parent session when there is one. Skills whose product is a
+  report or an asset (`how`, `why`, `blast-radius`, `verify`, `statechart` and the four
+  verification skills) start whenever the request fits. A skill that runs another and cannot invoke it reads that skill's
   `SKILL.md` under the plugin's `skills/` folder and follows it. A brief or plan that goes to
   another session names the plugin, `spx`, and gives the sender's plugin root as an absolute path,
   falling back to the installed spx plugin's `skills/<name>/SKILL.md` where that path is absent;

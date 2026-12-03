@@ -1,12 +1,15 @@
 ---
 name: lead-plan
-disable-model-invocation: true
 description: Use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". Use before any implementation code is written.
 ---
 
 # Lead plan
 
 **House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/lead-plan.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+
+**Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:lead-plan` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
+
+**Usual asks.** "Write the plan", "lead-plan this", "plan this for a fresh session", "make this runnable", "hand this off", a maestro's planner brief. In doubt: work small enough to finish in this conversation, or an intent that has not been agreed yet. For those, ask, and offer to build it here, or to settle the intent first.
 
 **Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form.
 

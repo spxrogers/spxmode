@@ -10,15 +10,18 @@ description: 'Multi-round adversarial code review loop — four specialized agen
   AND polish. Heavy: 3 rounds × 4 agents = 12 sub-invocations, up to 21 with the
   judge and the extension, so not for tiny
   bug fixes, WIP sketches, doc-only or other non-code PRs (skills, prompts, rules, process
-  docs, specs, plans, design docs). Invoke explicitly; do not auto-trigger
-  from a generic "review this" request unless the user names the high-bar mandate.'
-disable-model-invocation: true
+  docs, specs, plans, design docs). Start it when the user asks for the review loop by name,
+  in plain words or as the command; for a generic "review this", ask first.'
 name: review-loop
 ---
 
 # Review loop
 
 **House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/review-loop.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+
+**Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:review-loop` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
+
+**Usual asks.** "Run review loop", "review-loop this PR", "loop on it until it converges", a gauntlet's stage 3, a maestro brief that names the loop. In doubt: "review this" with no word about the loop or the bar, or a change that is tiny, docs-only or otherwise not code. For those, ask, and offer a single review pass as the cheaper option.
 
 A four-lens adversarial review pattern, iterated until a round converges
 or a budgeted number of rounds elapses. Use it when the user wants the bar set
@@ -169,8 +172,10 @@ Don't use it for:
 - PRs where the user wants a quick sanity check, not a thorough
   review — use a single review agent instead.
 
-An explicit invocation of this skill, with or without a round count,
-is the mandate: start the loop, and do not ask. A gauntlet run, or a
+An explicit ask for this skill, as the command or in plain words
+("run review loop"), with or without a round count, is the mandate:
+start the loop, and do not ask, except to make the one offer above
+when the change is tiny, docs-only or otherwise not code. A gauntlet run, or a
 brief from a coordinating session that names the review loop, counts
 as the explicit invocation: start without asking and without the
 offers above, and take the mandate it passes. ASK before kicking
