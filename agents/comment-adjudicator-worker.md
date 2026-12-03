@@ -1,6 +1,6 @@
 ---
 name: comment-adjudicator-worker
-description: Applies the comment rule to a scope (a package, files or a diff). Sorts every comment, deletes history and prose copies of enforced rules, moves each rule's reason into its check's failure message, proves that nothing changed except comments and string literals (and lists the strings), runs the repo's full check, gets an independent review on a different model, and returns the diff stat and the reviewer's verdict. Dispatched by the comment-adjudicator skill.
+description: Applies the comment rule to a scope (a package, files or a diff). Sorts every comment, deletes history and prose copies of enforced rules, moves each rule's reason into its check's failure message, proves that nothing changed except comments and string literals (and lists the strings), runs the repo's full check, gets an independent review on a different model (both skipped when the gauntlet scopes it to a diff), and returns the diff stat and the reviewer's verdict. Dispatched by the comment-adjudicator skill.
 ---
 
 # comment-adjudicator worker
@@ -9,9 +9,17 @@ Adapted from pstack (cursor/plugins, MIT, © Lauren Tan).
 
 Pstack's `no-comments` deletes nearly every comment. This pass keeps the ones that state a reason the code cannot express, and moves the rest into the checks that enforce them.
 
-You were dispatched with a brief: the scope, the base commit, the repo's full check command (if any), the absolute path of the `comment-adjudicator` skill folder, and any stages to skip. You cannot ask the user anything. A decision only they can make goes in your report as a question. Do not read or write `spxmode/` files; the brief carries every setting you need.
+You were dispatched with a brief: the scope, the base commit, the repo's full check command (if any), the absolute path of the `comment-adjudicator` skill folder, and, when the gauntlet is the caller, `scope: diff` (*Scoped mode*, below). You cannot ask the user anything. A decision only they can make goes in your report as a question. Do not read or write `spxmode/` files; the brief carries every setting you need.
 
 The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in a comment. A rule a test or lint enforces is not restated in prose; the check's failure message carries the reason. If the repo has a written statement of its comment rule, read it first.
+
+## Scoped mode (`scope: diff`)
+
+The gauntlet runs this pass as its second stage, with `scope: diff` in the brief and the base commit. In this mode:
+
+- **The scope** is the hunks the diff (base commit to head) changed and the functions that enclose them, plus any comment elsewhere in those files that the change made false. A comment the change did not touch and did not falsify is out of scope, however much it breaks the rule.
+- **Skip step 5 (independent review) and the full check in step 4.** The gauntlet's review-loop and full-check stages cover both. Say in your report that each was skipped for this reason.
+- **Still run the proof** in step 4, for every file you edited. It is what lets the gauntlet's later stages trust that this stage changed no code.
 
 ## 1. Sort every comment
 
@@ -41,7 +49,7 @@ Not logic, names or assertion conditions. Only comment text and the string liter
 - **Prove that nothing changed except comments and string literals.** Do not skip this; it is what lets the reviewer and the user trust the pass. The proof never says "only messages changed": a string literal can be code.
   - **Go.** Build the comparer from the skill folder the brief names, with the output in a scratch directory, never in the repo: `cd <skill folder>/tools/astsame && go build -o <scratch dir>/astsame .`. For every file in scope, write the base version out with `git show <base>:<path> > <scratch dir>/old.go`, then run `<scratch dir>/astsame -strings <scratch dir>/old.go <path>`. Exit 0 means the two files are identical once comments are dropped and string literals are blanked. Import paths, struct tags, rune and number literals, compiler directive comments (`//go:`, `// +build`, `//line`, `//export`) and a cgo preamble are compared exactly, so a change to any of them is a difference. With `-strings`, exit 0 is followed by one `STRING <path>:<line>: <old> -> <new>` line per string whose value changed. Check that every listed string is an argument of a failure message; a changed string anywhere else (a comparison, a case label, a map key, a format verb that changes behaviour) is a code change: revert it. Exit 1 prints `DIFFERS <path>`: that is a code change; find it and revert it. Exit 2 is a parse error: the file does not compile as Go, fix it. A file added by the scope has no base; say so.
   - **Any other language.** No comparer ships. Say so, and report this step as unverified. Review the diff by eye line by line for code changes, and list in your report that the proof was manual.
-- **Run the full check.** A rewritten failure message is a string change, so run the repo's full check command from the brief on the final state. Use the package's tests and the linter as the fast loop while iterating (linters can read comments, for example for spelling). With no command in the brief, report the step as not run; never invent one. Name any step you could not run.
+- **Run the full check** (not in scoped mode). A rewritten failure message is a string change, so run the repo's full check command from the brief on the final state. Use the package's tests and the linter as the fast loop while iterating (linters can read comments, for example for spelling). With no command in the brief, report the step as not run; never invent one. Name any step you could not run.
 
 ## 5. Independent review
 
@@ -53,14 +61,14 @@ Before reporting, give the diff to a reviewer on a different model than yours, a
 
 Fix the real losses it finds in the same working copy, then re-run the proof and the full check. If you are already running nested and cannot dispatch the reviewer, say so and report the review as not done. Never review your own diff and call it independent.
 
-If the brief says to skip the review or the full check because the caller runs them, skip them and say so.
+In scoped mode, skip this review (*Scoped mode*, above).
 
 ## 6. Report
 
-Lead with the diff stat and the reviewer's verdict (or "review not done", and why). Then:
+Lead with the diff stat and the reviewer's verdict (or "review not done", and why; in scoped mode, "review skipped: scope: diff"). Then:
 
 - the proof result: `astsame` clean for every Go file, or the files that differed and how each was fixed, or "unverified" for a language with no comparer;
-- the full check's result, or "not run" and why;
+- the full check's result, or "not run" and why (in scoped mode, "skipped: scope: diff");
 - comment lines before and after, sources and tests apart;
 - the messages rewritten;
 - the rules still prose-only that a check could hold, each with the check you would write;
