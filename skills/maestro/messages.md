@@ -44,7 +44,7 @@ A reply to a worker starts with the answer. It says whether it is the owner's ru
 
 ## Duplicates
 
-A report can arrive twice: a child resends, or a background job inside it reports again. Each incoming message is matched against the child's ledger line ([ledger.md](ledger.md)). A message with the same word, `pr:` and `head:` as what the line already records is a duplicate and is ignored. A new head, a new question or a new word is not.
+A report can arrive twice: a child resends, or a background job inside it reports again. Each incoming message is matched against the `last message` the child's ledger line records ([ledger.md](ledger.md)). A message with the same word, `pr:`, `head:`, `check:` and, for a `QUESTION`, the same question text is a duplicate and is ignored. Anything that differs in one of those (a new head, a new check result, a new question, a new word) is not, and becomes the new `last message`.
 
 ## Rules for every message
 

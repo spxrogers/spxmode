@@ -14,11 +14,11 @@ The same fields in every backend, in this order.
 |---|---|---|---|---|---|
 | the session's id or name (for a sub-agent, its label) | `builder`, `reviewer`, `investigator`, `planner`, `lead`, `device` | the item's number and outcome in a few words | the PR, or `none` | the full head SHA last checked, or `none` | one state, below |
 
-States: `briefed`, `building`, `in review`, `asking` (a question is open), `blocked`, `at gate`, `held` (waiting on the owner's sign-off), `merged`, `relayed` (a report-only item, delivered), `archived`. The line also says, while true, `owns branch`: the session that is the branch's one writer right now. A lead replaced at hand-over keeps the line; only `session` changes.
+States: `briefed`, `building`, `in review`, `asking` (a question is open), `blocked`, `at gate`, `held` (waiting on the owner's sign-off), `merged`, `relayed` (a report-only item, delivered), `archived`. The line also says, while true, `owns branch`: the session that is the branch's one writer right now. The line also keeps `last message`: the last message taken from that session, as its word, `pr:`, `head:`, `check:` and, for a `QUESTION`, the question text, so a duplicate can be told from news ([messages.md](messages.md)). A lead replaced at hand-over keeps the line; only `session` changes, and `last message` is cleared.
 
 **Open questions for the owner:** each question not yet answered, one per line, with the item it blocks.
 
-**Rulings:** the owner's words, verbatim, each dated, with what they rule on. Typed words and picked options are kept apart ("picked: *Squash in order* (recommended)"; "typed: 'merge them, any order'"). A ruling that relaxes a hard rule for this run says so.
+**Rulings:** the owner's words, verbatim, each dated, with what they rule on. Typed words and picked options are kept apart ("picked: *Squash in order* (recommended)"; "typed: 'land the docs fix first, the rest can wait'"). A ruling that relaxes a hard rule for this run says so.
 
 **Spend:** spend so far against `maestro.spend_ceiling`, as read, with when it was read; or `not readable: the owner is monitoring`.
 
@@ -30,7 +30,7 @@ For a run that should leave no trace. A Markdown file in the session's scratchpa
 
 ### `issue`
 
-For a quick look from a phone. One issue per run, titled `maestro ledger: <run id>`, pinned where the session can pin it; otherwise the maestro gives the owner its link at kickoff and in the first update. The body is the whole ledger, rewritten whole on each change, never appended to, so the issue always reads as the current state. Comments are not used.
+For a quick look from a phone. One pinned issue per run, titled `maestro ledger: <run id>`. Where the session cannot pin an issue, the fallback is to give the owner its link at kickoff and in the first update. The body is the whole ledger, rewritten whole on each change, never appended to, so the issue always reads as the current state. Comments are not used.
 
 On a public repo the issue is public, Rulings included. The maestro says so at kickoff and, if the owner still wants it, keeps anything private out of it.
 

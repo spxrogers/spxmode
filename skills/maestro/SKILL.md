@@ -60,6 +60,10 @@ A model setting may list several choices; the first one the session can use wins
 
 **One writer per branch.** The maestro always knows which session owns each branch, and says so when the owner asks or a device window opens. A builder owns its branch until its PR opens; then the reviewer owns it until it reports; then the builder again for any further fix. It never starts work on a branch another session owns: when another session is building there, the work goes to that session.
 
+**One working copy per writing sub-agent.** In-session sub-agents share the maestro's working copy unless told otherwise, so two of them on different branches would switch branches under each other and overwrite files. Every sub-agent that writes (a builder, a reviewer that fixes, a lead) gets its own working copy: a git worktree, or the agent tool's isolation option where the session has one. It never touches the maestro's checkout, and its brief says so. A read-only sub-agent may read the maestro's checkout but changes nothing in it.
+
+**Who runs `/spx:gauntlet`.** It is a main-session skill that orchestrates its own stages, so it runs in a cloud child session where the session has them, and outside a cloud session in a sub-agent with its own working copy. That worker owns the branch while the gauntlet runs.
+
 ## The loop
 
 For each item started:
@@ -71,7 +75,7 @@ For each item started:
 5. **Report** to the owner (*Async updates*).
 6. **Archive** the child once its PR merges or its report is relayed, and only after it confirms it has nothing left to push (in Claude Code, `archive_session`). Outside a cloud session, skip this.
 
-**Pacing.** Children message the parent, which wakes the maestro; no timer is needed while they can. As a fallback, while children are running, sweep every `maestro.checkin_minutes` (a scheduled reminder to this session): look at each running child's status, and nudge any that has gone quiet. Stop the sweep when no child is running.
+**Pacing.** Children message the parent, which wakes the maestro; no timer is needed while they can. As a fallback, while children are running, sweep every `maestro.checkin_minutes` (a scheduled reminder to this session): look at each running child's status, and nudge any that has gone quiet. Stop the sweep when no child is running. With `maestro.checkin_minutes` set to `0` there is no sweep.
 
 **Defects found outside a PR.** A defect that is well-defined and isolated is fixed: it becomes a new item with its own builder, reported as a judgement call in the next update. Anything else is listed for the owner.
 
@@ -87,7 +91,12 @@ The maestro is the only merger. It merges a PR only when all of these hold, in o
 
 A head that moves, even by a merge of main after another PR lands, needs the whole gate again on the new head. The worker that owns the branch merges main (never a rebase) and reruns its checks; the maestro does not.
 
-For the two light review tiers (below) there is no gauntlet run: the light review's clean result on the exact head stands in for condition 1, and conditions 2 to 5 apply unchanged.
+For the two light review tiers (below) there is no gauntlet run: the light review's clean result on the exact head stands in for condition 1, and conditions 2 to 5 apply unchanged. A clean result is one of these, and nothing else:
+
+- **One reviewer pass:** the reviewer's `DONE` message whose `head:` equals the PR's current head, with no open findings. A finding is open until it is fixed on that head, or declined with a reason the maestro accepts and records on the item's ledger line.
+- **A small fix the maestro checks itself:** the check recorded on the item's ledger line, with the full SHA of the head it read.
+
+A head that moves after either needs the review again on the new head.
 
 ## Review depth
 
@@ -111,7 +120,7 @@ An item that needs two or more checkpoints, or tasks that can run in parallel, g
 - **The route is shown at triage, and the owner can change it.** Each item is marked `builder` or `lead-plan`, with the reason in a few words. The owner can flip either way per item ("run 4 as a plain builder", "use a lead for 2"), and his choice wins over the threshold.
 - **A planner child writes the plan; a fresh lead child runs it.** The maestro does not write plans. It starts a planner child with a builder brief whose goal is the plan only, telling it to use `/spx:lead-plan` (or to read that skill's files and follow them, where it cannot invoke a skill) and to fill in the plan's "Under a maestro" block with this session as the parent. When the planner sends `DONE`, the maestro checks that the plan's review is recorded in the plan file, then relays the plan's assumed decisions to the owner, one question at a time, and records his answers. Only after they are confirmed does it start a fresh lead child, with the hand-over prompt the plan gives ("Read `<plan path>` in full, then run it as the lead, following its part 5"), on the plan's branch. The planner is archived.
 - **The lead hands over through the maestro.** A `BLOCKED` with `needs: hand-over` is answered by starting a successor lead with the same prompt, on the same plan and branch, replacing the session on the item's ledger line, and archiving the old lead.
-- **The lead's "user" is the maestro.** The lead's `QUESTION`s come to the maestro, which answers or relays them like any other. Its final report is a `DONE` with `pr:` and `head:`; the full report is in the PR body.
+- **The lead's "user" is the maestro.** The lead's `QUESTION`s come to the maestro, which answers or relays them like any other. Its final report is a `DONE` with `pr:` and `head:`; the full report is in the PR body. A sub-agent's question reaches the owner only through the lead and then the maestro.
 
 The lead still proves each checkpoint, and the maestro still runs its own merge gate on the PR: two layers, both kept.
 

@@ -40,6 +40,8 @@ of a changed field.>
 ## File scope
 Merge the current main into the branch first, and review from there. Fixes stay inside
 <scope>.
+<For a sub-agent:> Work only in your own working copy, <the worktree path, or the agent
+tool's isolated copy>. Never touch <parent>'s checkout or switch its branch.
 
 ## Ruled out
 <What is out of scope for this review, and decisions already taken that it should not reopen.>

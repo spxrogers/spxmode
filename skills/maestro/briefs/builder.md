@@ -24,6 +24,8 @@ This is a starting point, not a fact. Check it against the code before you rely 
 ## File scope
 <The files or areas this work may change. Anything else is out of scope.>
 Start from main at <full SHA of main's head now>. Work only on branch <branch>.
+<For a sub-agent:> Work only in your own working copy, <the worktree path, or the agent
+tool's isolated copy>. Never touch <parent>'s checkout or switch its branch.
 
 ## Ruled out
 <Approaches, scope or changes already decided against, and by whom.>
