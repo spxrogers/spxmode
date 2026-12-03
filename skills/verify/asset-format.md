@@ -18,7 +18,7 @@ Every asset starts with YAML front matter holding exactly these six fields, and 
 |---|---|
 | `name` | The asset's name, equal to its folder's name. |
 | `kind` | `drive`: walks the real app the way a user does. `formal`: a model or property checked by a tool. |
-| `covers` | A list of repo-relative paths or globs: the code this asset verifies. A change to any of them is a reason to run it. |
+| `covers` | A list of repo-relative paths or globs: the code this asset verifies. A file path matches itself, a directory (`src/jobs`) covers every file under it, `*` matches within one path segment and `**` any number of segments. A change to any of them is a reason to run it. |
 | `use_when` | One line: the change or doubt that should make someone run it. |
 | `confirmed_at` | When it was last confirmed to describe the code: a UTC timestamp in ISO 8601 with a `Z`, such as `2026-12-03T14:05:00Z`. |
 | `confirmed_at_hash` | The full 40-character SHA of the commit it was confirmed against. |
@@ -59,7 +59,7 @@ Six sections, each a `##` heading with this exact text:
 
 - **Property.** The promise, in one plain sentence, and the code it points to.
 - **Harm.** What a user suffers if the promise breaks, in one plain sentence.
-- **Tool and bounds.** The tool and its pinned version, why it fits the question, the bounds (workers, steps, input sizes), and the assumptions. For a TLA+ model, the run goes through `/spx:statechart`, which reads each violation as its shortest path and draws the chart on a pass.
+- **Tool and bounds.** The tool, and the version the asset was last confirmed with. A version is recorded, not enforced: for TLC and its Java, the version a run uses is whatever `tools.tlc` and `tools.java` resolve to, so a run on another version is noted in its report, not refused. Then why the tool fits the question, the bounds (workers, steps, input sizes), and the assumptions. For a TLA+ model, the run goes through `/spx:statechart`, which reads each violation as its shortest path and draws the chart on a pass.
 - **Run.** The one command, or the one skill, that runs the check, and how long it takes. Copy no command of `/spx:statechart` here: name it, and it supplies its own.
 - **Seen to fail.** The broken variant the check was seen to catch: the scratch change to the real code (a removed check, a reordered step) and the counterexample, told as steps in the code's own words.
 - **Not covered.** What the check leaves out: code outside the model, behaviour beyond the bounds, assumptions taken on trust. A pass covers the model or the bound, not the whole system.

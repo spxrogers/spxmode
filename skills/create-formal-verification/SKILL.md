@@ -20,6 +20,7 @@ Put these in the brief, resolved, so the worker reads nothing under `spxmode/` i
 - **What to verify.** The area, bug or promise the user named, or "choose the target from the code" if they named none; a name for the asset if they gave one.
 - **`verification.dir`**, resolved, as a repo-relative path.
 - **`verification.existing_harnesses`**, resolved: the list, or "none".
+- **For a TLA+ model.** The absolute path of the statechart worker file and of the statechart skill folder (its scripts live there), and the resolved `tools.tlc` and `tools.java`. The harness gives this skill its base directory when it loads; the plugin root is two levels above it, so the worker file is `<plugin root>/agents/statechart-worker.md` and the skill folder is `<plugin root>/skills/statechart`.
 - **The format.** The absolute path of the `verify` skill's folder (the sibling `verify/` of this skill's folder), so the worker reads `asset-format.md` there.
 - From the conversation: the doubt or incident that prompted this, a tool the user prefers or cannot install, and whether product code may change (by default it may not).
 

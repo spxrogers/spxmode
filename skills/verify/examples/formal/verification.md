@@ -23,7 +23,7 @@ If two workers hold the lease at once, the nightly batch runs twice and every cu
 
 ## Tool and bounds
 
-TLA+, checked with TLC, because the question is whether the three operations can interleave in a bad order, not whether one function computes the right value. Each SQL statement is one atomic step in the model, as it is one statement in the database; the worker's local belief ("I hold it until T") is a separate variable, because the worker acts on it after the statement returns.
+TLA+, checked with TLC, last confirmed with TLC 2.19 on Java 21 (whichever `tools.tlc` and `tools.java` resolve to is what a run uses; another version is noted, not refused). TLA+ because the question is whether the three operations can interleave in a bad order, not whether one function computes the right value. The model's `Take`, `Renew` and `Release` actions are `take()`, `renew()` and `release()` in `src/jobs/lease.ts`. Each SQL statement is one atomic step in the model, as it is one statement in the database; the worker's local belief ("I hold it until T") is a separate variable, because the worker acts on it after the statement returns.
 
 Bounds: two workers, a clock of up to 6 ticks, a lease length of 2 ticks, and a worker that may pause for up to 3 ticks between any two steps (a long garbage-collection pause or a slow network). Assumption taken on trust: the database's clock is the only clock, and both workers read it through `now()` in the statement.
 

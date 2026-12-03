@@ -17,7 +17,7 @@ This maintains `drive` assets in the format `/spx:verify` runs, and repairs `<ve
 
 Put these in the brief, resolved, so the worker reads nothing under `spxmode/` itself:
 
-- **Which assets.** The names the user gave, or "every `drive` asset whose `covers` changed since its `confirmed_at_hash`".
+- **Which assets.** The names the user gave, "all" if they asked for every one, or "every `drive` asset whose `covers` changed since its `confirmed_at_hash`". A named asset, or "all", gets a full pass whatever its `covers`.
 - **`verification.dir`**, resolved, as a repo-relative path.
 - **`verification.existing_harnesses`**, resolved: the list, or "none".
 - **The format.** The absolute path of the `verify` skill's folder (the sibling `verify/` of this skill's folder), so the worker reads `asset-format.md` there.
@@ -26,4 +26,4 @@ Put these in the brief, resolved, so the worker reads nothing under `spxmode/` i
 
 ## Relaying the report
 
-Relay the outcome per asset (`clean`, `changed` or `blocked`), the index repairs, the coverage (features driven, unreachable ones with their prerequisite), whether the change tracking fell back from `confirmed_at_hash` to `confirmed_at`, and, for each failure, whether the asset drifted or the code has a bug. A product bug is reported to the user, never fixed by this skill.
+Relay the outcome per asset (`clean`, `changed`, `blocked` or *not checked*), the index repairs, the coverage (features driven, unreachable ones with their prerequisite), whether the change tracking fell back from `confirmed_at_hash` to `confirmed_at`, and, for each failure, whether the asset drifted or the code has a bug. A product bug is reported to the user, never fixed by this skill.

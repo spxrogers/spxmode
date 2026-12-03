@@ -60,15 +60,18 @@ function frontmatter(text) {
 }
 
 // An asset's front matter: `key: value`, a flow list `[a, b]`, or a block list of `- item` lines.
+// Returns { data, duplicates }, or null with no front matter.
 function assetFrontmatter(text) {
   const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---(\n|$)/);
   if (!m) return null;
   const data = {};
+  const duplicates = [];
   const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
   const lines = m[1].split("\n");
   for (let i = 0; i < lines.length; i++) {
     const kv = lines[i].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
     if (!kv) continue;
+    if (Object.hasOwn(data, kv[1])) duplicates.push(kv[1]);
     const value = kv[2].trim();
     if (value === "") {
       const items = [];
@@ -80,7 +83,7 @@ function assetFrontmatter(text) {
       data[kv[1]] = unquote(value);
     }
   }
-  return data;
+  return { data, duplicates };
 }
 
 function isUtcTimestamp(s) {
@@ -90,7 +93,7 @@ function isUtcTimestamp(s) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 19) === s.slice(0, 19);
 }
 
-const stripFences =(text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
+const stripFences = (text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
 
 export function check(root) {
   root = resolve(root);
@@ -208,32 +211,65 @@ export function check(root) {
   const exampleNames = isDir(examplesDir)
     ? readdirSync(examplesDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()
     : [];
+  const examples = new Map();
   for (const n of exampleNames) {
     const f = join(examplesDir, n, "verification.md");
     if (!existsSync(f)) { add("asset", f, "the example's verification.md is missing"); continue; }
     const text = read(f);
-    const fm = assetFrontmatter(text);
-    if (!fm) { add("asset", f, "no YAML front matter"); continue; }
-    for (const k of ASSET_FIELDS) if (!(k in fm)) add("asset", f, `${k} is missing`);
+    const parsed = assetFrontmatter(text);
+    if (!parsed) { add("asset", f, "no YAML front matter"); continue; }
+    const fm = parsed.data;
+    examples.set(n, fm);
+    for (const k of new Set(parsed.duplicates)) add("asset", f, `duplicate field ${k}`);
+    for (const k of ASSET_FIELDS) if (!Object.hasOwn(fm, k)) add("asset", f, `${k} is missing`);
     for (const k of Object.keys(fm)) if (!ASSET_FIELDS.includes(k)) add("asset", f, `unknown field ${k}; the fields are ${ASSET_FIELDS.join(", ")}`);
-    if ("name" in fm && fm.name !== n) add("asset", f, `name "${fm.name}" must equal the folder name "${n}"`);
-    if ("kind" in fm && !(fm.kind in ASSET_SECTIONS)) add("asset", f, `kind "${fm.kind}" must be drive or formal`);
-    if ("covers" in fm) {
+    if (Object.hasOwn(fm, "name") && fm.name !== n) add("asset", f, `name "${fm.name}" must equal the folder name "${n}"`);
+    const kindOk = typeof fm.kind === "string" && Object.hasOwn(ASSET_SECTIONS, fm.kind);
+    if (Object.hasOwn(fm, "kind") && !kindOk) {
+      add("asset", f, typeof fm.kind === "string" ? `kind "${fm.kind}" must be drive or formal` : "kind must be one value, drive or formal");
+    }
+    if (Object.hasOwn(fm, "covers")) {
       const ok = Array.isArray(fm.covers) && fm.covers.length > 0
         && fm.covers.every((c) => c && !c.startsWith("/") && !c.split("/").includes(".."));
       if (!ok) add("asset", f, "covers must be a non-empty list of repo-relative paths or globs");
     }
-    if ("use_when" in fm && (typeof fm.use_when !== "string" || !fm.use_when)) add("asset", f, "use_when must be one non-empty line");
-    if ("confirmed_at" in fm && !isUtcTimestamp(fm.confirmed_at)) {
+    if (Object.hasOwn(fm, "use_when")) {
+      if (typeof fm.use_when !== "string" || !fm.use_when) add("asset", f, "use_when must be one non-empty line");
+      else if (/^[>|]/.test(fm.use_when)) add("asset", f, "use_when must be one line, not a block scalar");
+    }
+    if (Object.hasOwn(fm, "confirmed_at") && !isUtcTimestamp(fm.confirmed_at)) {
       add("asset", f, `confirmed_at must be a UTC timestamp such as 2026-12-03T14:05:00Z, not "${fm.confirmed_at}"`);
     }
-    if ("confirmed_at_hash" in fm && !/^[0-9a-f]{40}$/.test(fm.confirmed_at_hash)) {
+    if (Object.hasOwn(fm, "confirmed_at_hash") && !/^[0-9a-f]{40}$/.test(fm.confirmed_at_hash)) {
       add("asset", f, "confirmed_at_hash must be a full commit SHA: 40 lowercase hex characters");
     }
-    const sections = ASSET_SECTIONS[fm.kind];
-    if (sections) {
+    if (kindOk) {
       const headings = new Set([...stripFences(text).matchAll(/^##[ \t]+(.+?)[ \t]*$/gm)].map((h) => h[1]));
-      for (const s of sections) if (!headings.has(s)) add("asset", f, `a ${fm.kind} asset needs the section "## ${s}"`);
+      for (const s of ASSET_SECTIONS[fm.kind]) if (!headings.has(s)) add("asset", f, `a ${fm.kind} asset needs the section "## ${s}"`);
+    }
+  }
+
+  // asset: the examples' INDEX.md agrees with their front matter
+  if (exampleNames.length) {
+    const indexFile = join(examplesDir, "INDEX.md");
+    if (!existsSync(indexFile)) add("asset", indexFile, "the examples need an INDEX.md with one line per example");
+    else {
+      const lines = new Map();
+      for (const line of read(indexFile).split("\n").filter((l) => l.startsWith("- "))) {
+        const [name, kind, covers, ...rest] = line.slice(2).split("|").map((p) => p.trim());
+        if (lines.has(name)) add("asset", indexFile, `index names ${name} twice`);
+        lines.set(name, { kind, covers: (covers ?? "").split(",").map((c) => c.trim()).filter(Boolean), use_when: rest.join("|").trim() });
+      }
+      for (const name of lines.keys()) if (!examples.has(name)) add("asset", indexFile, `index names ${name}, which has no example`);
+      for (const [name, fm] of examples) {
+        const line = lines.get(name);
+        if (!line) { add("asset", indexFile, `index has no line for ${name}`); continue; }
+        // A field the example itself gets wrong is reported above, not again here.
+        if (typeof fm.kind === "string" && line.kind !== fm.kind) add("asset", indexFile, `index line for ${name}: kind "${line.kind}" does not match the example's "${fm.kind}"`);
+        const want = Array.isArray(fm.covers) ? fm.covers : [];
+        if (Array.isArray(fm.covers) && line.covers.join(", ") !== want.join(", ")) add("asset", indexFile, `index line for ${name}: covers "${line.covers.join(", ")}" does not match the example's "${want.join(", ")}"`);
+        if (typeof fm.use_when === "string" && !/^[>|]/.test(fm.use_when) && line.use_when !== fm.use_when) add("asset", indexFile, `index line for ${name}: use_when does not match the example's`);
+      }
     }
   }
 

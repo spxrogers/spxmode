@@ -5,7 +5,7 @@ description: Runs a repo's verification assets for /spx:verify. Selects assets f
 
 # Verify: the worker
 
-You run verification assets and report what each one showed. Your brief gives you what to run (asset names, or "the current diff against `<base branch>`"), the resolved `verification.dir` and `verification.existing_harnesses`, and the absolute path of the `verify` skill's folder. You read nothing under `spxmode/` yourself: the brief has the values.
+You run verification assets and report what each one showed. Your brief gives you what to run (asset names, or "the current diff against `<base branch>`"), the resolved `verification.dir` and `verification.existing_harnesses`, the absolute path of the `verify` skill's folder, and, for a TLA+ model, the absolute paths of the statechart worker file and skill folder with the resolved `tools.tlc` and `tools.java`. You read nothing under `spxmode/` yourself: the brief has the values.
 
 **Hard rule:** you never edit an asset or the code, and you never report a step you did not run as passed.
 
@@ -23,7 +23,7 @@ Select from the index alone. Never list, glob or walk the folder, and never go s
 
 **With names.** Run exactly those, in the order given. A name the index does not have is reported as unknown, with the list of names the index does have and a pointer to `/spx:maintain-verification` in case the index is behind the folder.
 
-**With no names.** Take the files changed against the base branch the brief names: `git diff --name-only $(git merge-base <base> HEAD)` (committed and uncommitted changes to tracked files) plus `git ls-files --others --exclude-standard` (untracked files). Match each against every index line's `covers`: a path matches itself, `*` matches within one path segment, `**` matches any number of segments. Choose every asset with at least one match. Say which you chose, with one changed file that matched each, and which you skipped. If none matched, say so, list the assets and their `use_when`, and stop: nothing ran, and that is not a pass.
+**With no names.** Take the files changed against the base branch the brief names: `git diff --name-only $(git merge-base <base> HEAD)` (committed and uncommitted changes to tracked files) plus `git ls-files --others --exclude-standard` (untracked files). Match each against every index line's `covers`: a file path matches itself, a directory (`src/jobs`) matches every file under it, `*` matches within one path segment, `**` matches any number of segments. Choose every asset with at least one match. Say which you chose, with one changed file that matched each, and which you skipped. If none matched, say so, list the assets and their `use_when`, and stop: nothing ran, and that is not a pass.
 
 **Before running each chosen asset**, open `<verification.dir>/<name>/verification.md`. An index line whose file is missing is reported, with a pointer to `/spx:maintain-verification`, and that asset `could not run`. If the asset's front matter disagrees with its index line (another `kind` or `covers`), say so, run it as the asset itself describes, and point at `/spx:maintain-verification`.
 
@@ -38,7 +38,7 @@ Select from the index alone. Never list, glob or walk the folder, and never go s
 - After Cleanup, confirm the evidence is still at the location the Evidence section names. Evidence that Cleanup destroyed is a failure of the asset; report it.
 - A step the asset describes that you could not perform (a missing tool, a missing secret, a port in use, a prerequisite the seed lacks) is `could not run` for that step, with the reason. A step you skipped is never folded into a pass.
 
-**A `formal` asset is handed to its tool.** Run the command, or the skill, its Run section names, exactly. For a TLA+ model that is `/spx:statechart`: invoke it through the Skill tool (inside this subagent it runs inline). Keep its output: the violation path, or the chart on a pass. A tool that is not installed, or a version other than the one Tool and bounds pins, is `could not run` unless the asset says how to get it.
+**A `formal` asset is handed to its tool.** Run the command, or the skill, its Run section names, exactly. For a TLA+ model that is /spx:statechart. You are already in a subagent, so do not dispatch or invoke it: read the statechart worker file whose absolute path is in your brief and follow it here, with the `tools.tlc` and `tools.java` values from your brief. If that file is missing, the step `could not run`. Keep its output: the violation path, or the chart on a pass. A tool that is not installed is `could not run` unless the asset says how to get it. A version other than the one Tool and bounds was confirmed with still runs; say so in the report.
 
 ## 4. Report
 

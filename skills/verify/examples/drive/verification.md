@@ -21,13 +21,13 @@ Two instances can run side by side: each takes its own port and data file. Never
 ```sh
 export RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
 export LIST_DATA=/tmp/lists-verify-$RUN_ID.sqlite PORT=4310
-npm ci
+npm ci && npm run build
 npm run db:migrate && npm run db:seed      # seeds user ada@example.test, password "verify-only", and the list "Weekend"
-npm run start > /tmp/lists-verify-$RUN_ID.log 2>&1 &
+node dist/server.js > /tmp/lists-verify-$RUN_ID.log 2>&1 &   # node itself, not `npm run start`, so $! is the listener
 echo $! > /tmp/lists-verify-$RUN_ID.pid
 ```
 
-Ready means usable: wait until the log has `listening on :4310` **and** `GET /healthz` returns `{"db":"ok","migrations":"current"}`. The port answering alone is not ready; migrations run after the listener opens.
+Ready means usable: wait until the log has `listening on :4310` **and** `GET /healthz` returns `"db":"ok"`. The port answering alone is not ready: the server opens its listener before its database pool has connected, and `/healthz` reports `"db":"starting"` until it has.
 
 ## Doctor
 
@@ -35,18 +35,20 @@ Read-only. Run it before the first drive and after anything surprising.
 
 ```sh
 curl -fsS http://127.0.0.1:4310/healthz
-lsof -ti tcp:4310 | grep -qx "$(cat /tmp/lists-verify-$RUN_ID.pid)"
+lsof -ti tcp:4310 -sTCP:LISTEN | grep -qx "$(cat /tmp/lists-verify-$RUN_ID.pid)"
 ```
 
-Healthy: the health body above, a `build` field equal to `git rev-parse --short HEAD`, and the port owned by the PID this run wrote. Anything else: do not drive; relaunch.
+Healthy: a body of `{"db":"ok","migrations":"current","build":"<sha>"}` whose `build` equals `git rev-parse --short HEAD` (the server reads it from `dist/BUILD`, written by `npm run build`), and the port's listener is the PID this run wrote. Anything else: do not drive; relaunch.
 
 ## Drive
 
 Playwright, through the repo's config so the browser version is the pinned one:
 
 ```sh
-BASE_URL=http://127.0.0.1:4310 npx playwright test --config e2e/playwright.config.ts --project chromium <spec>
+BASE_URL=http://127.0.0.1:4310 npx playwright test --config e2e/playwright.config.ts --project chromium e2e/lists.spec.ts --grep "<feature>"
 ```
+
+where `<feature>` is the feature's name as Features gives it (`Add an item`, `Tick an item off`, `Share a list`); each has a `test()` of that title in `e2e/lists.spec.ts`.
 
 For a feature with no spec yet, use `npx playwright codegen http://127.0.0.1:4310` only to find handles, then write the steps against them. Handles, in order of preference: ARIA role and name (`getByRole('button', { name: 'Add item' })`), then `data-testid`, then a route path. Never coordinates or tab order. Sign in once per run with `e2e/helpers/sign-in.ts` and reuse its storage state.
 
