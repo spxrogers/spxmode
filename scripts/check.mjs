@@ -14,6 +14,11 @@ const CREDIT_LINE = "Adapted from pstack (cursor/plugins, MIT, © Lauren Tan).";
 const BANNED_SKILLS = ["mode", "setup"];
 const STALE = ["poteto", "/pstack:", ".cursor/", "the **arena** skill", "the **unslop** skill", "the **architect** skill", "the **in-your-own-words** skill"];
 const MAX_WORKER_SKILL_LINES = 60;
+const ASSET_FIELDS = ["name", "kind", "covers", "use_when", "confirmed_at", "confirmed_at_hash"];
+const ASSET_SECTIONS = {
+  drive: ["Launch", "Doctor", "Drive", "Evidence", "Cleanup", "Features"],
+  formal: ["Property", "Harm", "Tool and bounds", "Run", "Seen to fail", "Not covered"],
+};
 
 const houseRules = (skill) =>
   `**House rules.** If the repo has \`spxmode/spxmode.md\`, read it, and read \`spxmode/${skill}.md\` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.`;
@@ -54,7 +59,38 @@ function frontmatter(text) {
   return data;
 }
 
-const stripFences = (text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
+// An asset's front matter: `key: value`, a flow list `[a, b]`, or a block list of `- item` lines.
+function assetFrontmatter(text) {
+  const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---(\n|$)/);
+  if (!m) return null;
+  const data = {};
+  const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
+  const lines = m[1].split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const kv = lines[i].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (!kv) continue;
+    const value = kv[2].trim();
+    if (value === "") {
+      const items = [];
+      while (i + 1 < lines.length && /^\s*-\s/.test(lines[i + 1])) items.push(unquote(lines[++i].replace(/^\s*-\s/, "")));
+      data[kv[1]] = items.length ? items : "";
+    } else if (/^\[.*\]$/.test(value)) {
+      data[kv[1]] = value.slice(1, -1).split(",").map(unquote).filter(Boolean);
+    } else {
+      data[kv[1]] = unquote(value);
+    }
+  }
+  return data;
+}
+
+function isUtcTimestamp(s) {
+  const m = typeof s === "string" && s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?Z$/);
+  if (!m) return false;
+  const d = new Date(s);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 19) === s.slice(0, 19);
+}
+
+const stripFences =(text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
 
 export function check(root) {
   root = resolve(root);
@@ -165,6 +201,40 @@ export function check(root) {
     if (!fm || !fm.description) add("worker", af, "description is missing or empty");
     if (atext.includes("**House rules.**")) add("worker", af, "a worker file carries no house-rules paragraph");
     if (CREDITED.includes(n) && !atext.includes(CREDIT_LINE)) add("credit", af, `missing the line: ${CREDIT_LINE}`);
+  }
+
+  // asset
+  const examplesDir = join(skillsDir, "verify", "examples");
+  const exampleNames = isDir(examplesDir)
+    ? readdirSync(examplesDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()
+    : [];
+  for (const n of exampleNames) {
+    const f = join(examplesDir, n, "verification.md");
+    if (!existsSync(f)) { add("asset", f, "the example's verification.md is missing"); continue; }
+    const text = read(f);
+    const fm = assetFrontmatter(text);
+    if (!fm) { add("asset", f, "no YAML front matter"); continue; }
+    for (const k of ASSET_FIELDS) if (!(k in fm)) add("asset", f, `${k} is missing`);
+    for (const k of Object.keys(fm)) if (!ASSET_FIELDS.includes(k)) add("asset", f, `unknown field ${k}; the fields are ${ASSET_FIELDS.join(", ")}`);
+    if ("name" in fm && fm.name !== n) add("asset", f, `name "${fm.name}" must equal the folder name "${n}"`);
+    if ("kind" in fm && !(fm.kind in ASSET_SECTIONS)) add("asset", f, `kind "${fm.kind}" must be drive or formal`);
+    if ("covers" in fm) {
+      const ok = Array.isArray(fm.covers) && fm.covers.length > 0
+        && fm.covers.every((c) => c && !c.startsWith("/") && !c.split("/").includes(".."));
+      if (!ok) add("asset", f, "covers must be a non-empty list of repo-relative paths or globs");
+    }
+    if ("use_when" in fm && (typeof fm.use_when !== "string" || !fm.use_when)) add("asset", f, "use_when must be one non-empty line");
+    if ("confirmed_at" in fm && !isUtcTimestamp(fm.confirmed_at)) {
+      add("asset", f, `confirmed_at must be a UTC timestamp such as 2026-12-03T14:05:00Z, not "${fm.confirmed_at}"`);
+    }
+    if ("confirmed_at_hash" in fm && !/^[0-9a-f]{40}$/.test(fm.confirmed_at_hash)) {
+      add("asset", f, "confirmed_at_hash must be a full commit SHA: 40 lowercase hex characters");
+    }
+    const sections = ASSET_SECTIONS[fm.kind];
+    if (sections) {
+      const headings = new Set([...stripFences(text).matchAll(/^##[ \t]+(.+?)[ \t]*$/gm)].map((h) => h[1]));
+      for (const s of sections) if (!headings.has(s)) add("asset", f, `a ${fm.kind} asset needs the section "## ${s}"`);
+    }
   }
 
   // manifest
