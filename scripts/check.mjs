@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+// Repo check for the spx plugin: `node scripts/check.mjs [root]`.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const WORKER_SKILLS = [
+  "verify", "how", "why", "blast-radius", "statechart", "create-verification",
+  "maintain-verification", "create-formal-verification", "maintain-formal-verification",
+  "correct", "comment-adjudicator",
+];
+const CREDITED = WORKER_SKILLS.filter((n) => n !== "verify");
+const CREDIT_LINE = "Adapted from pstack (cursor/plugins, MIT, © Lauren Tan).";
+const BANNED_SKILLS = ["mode", "setup"];
+const STALE = ["poteto", "/pstack:", ".cursor/", "the **arena** skill", "the **unslop** skill", "the **architect** skill", "the **in-your-own-words** skill"];
+const MAX_WORKER_SKILL_LINES = 60;
+
+const houseRules = (skill) =>
+  `**House rules.** If the repo has \`spxmode/spxmode.md\`, read it, and read \`spxmode/${skill}.md\` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.`;
+const invoker = (name) =>
+  `**How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the \`spx:${name}-worker\` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read \`agents/${name}-worker.md\` and follow it here.`;
+
+const read = (p) => readFileSync(p, "utf8");
+const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
+
+function walk(dir) {
+  if (!isDir(dir)) return [];
+  const out = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...walk(p));
+    else out.push(p);
+  }
+  return out;
+}
+
+function frontmatter(text) {
+  const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---(\n|$)/);
+  if (!m) return null;
+  const data = {};
+  const lines = m[1].split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const kv = lines[i].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (!kv) continue;
+    let value = kv[2].trim();
+    if (/^[>|][+-]?$/.test(value)) {
+      const parts = [];
+      while (i + 1 < lines.length && /^\s+\S/.test(lines[i + 1])) parts.push(lines[++i].trim());
+      value = parts.join(" ");
+    }
+    data[kv[1]] = value.replace(/^(["'])(.*)\1$/, "$2");
+  }
+  return data;
+}
+
+const stripFences = (text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
+
+export function check(root) {
+  root = resolve(root);
+  const found = [];
+  const add = (rule, file, message) => found.push({ rule, path: relative(root, file) || ".", message });
+
+  const skillsDir = join(root, "skills");
+  const skills = isDir(skillsDir)
+    ? readdirSync(skillsDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()
+    : [];
+  const skillFile = (n) => join(skillsDir, n, "SKILL.md");
+  const agentFile = (n) => join(root, "agents", `${n}-worker.md`);
+
+  // banned-skill
+  for (const n of BANNED_SKILLS) {
+    if (isDir(join(skillsDir, n))) add("banned-skill", join(skillsDir, n), `no skill may be named "${n}"`);
+  }
+
+  // frontmatter, and context: fork
+  for (const n of skills) {
+    const f = skillFile(n);
+    if (!existsSync(f)) {
+      if (!BANNED_SKILLS.includes(n)) add("frontmatter", f, "SKILL.md is missing");
+      continue;
+    }
+    const fm = frontmatter(read(f));
+    if (!fm) { add("frontmatter", f, "no YAML frontmatter"); continue; }
+    if (fm.name !== n) add("frontmatter", f, `name "${fm.name ?? ""}" must equal the folder name "${n}"`);
+    if (!fm.description) add("frontmatter", f, "description is missing or empty");
+    if (fm.context === "fork") add("worker", f, "SKILL.md must not set context: fork");
+  }
+
+  // links
+  const linkFiles = [...walk(skillsDir).filter((f) => f.endsWith(".md")), join(root, "README.md")].filter(existsSync);
+  for (const f of linkFiles) {
+    const text = stripFences(read(f)).replace(/`[^`\n]*`/g, "");
+    for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      let target = m[1].replace(/^<|>$/, "");
+      if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) continue;
+      target = decodeURIComponent(target.split("#")[0].split("?")[0]);
+      if (!target) continue;
+      if (!existsSync(resolve(dirname(f), target))) add("links", f, `link target does not exist: ${m[1]}`);
+    }
+  }
+
+  // reviewlooprc
+  const rcScan = [...walk(skillsDir), ...walk(join(root, "agents")), ...walk(join(root, "commands")), ...walk(join(root, "hooks")), join(root, "README.md")].filter(existsSync);
+  for (const f of rcScan) {
+    const rel = relative(root, f).split("\\").join("/");
+    if (rel.startsWith("skills/configure/") || rel.startsWith("skills/review-loop/")) continue;
+    if (read(f).includes(".reviewlooprc")) add("reviewlooprc", f, ".reviewlooprc may be named only under skills/configure/ and skills/review-loop/");
+  }
+
+  // stale-ref
+  for (const f of walk(skillsDir)) {
+    const text = read(f);
+    for (const s of STALE) if (text.includes(s)) add("stale-ref", f, `stale reference: ${s}`);
+  }
+
+  // house-rules
+  for (const n of skills) {
+    if (n === "configure" || !existsSync(skillFile(n))) continue;
+    const text = read(skillFile(n));
+    if (!text.includes(houseRules(n))) add("house-rules", skillFile(n), "the fixed house-rules paragraph is missing or altered");
+    for (const m of text.matchAll(/spxmode\/([A-Za-z0-9_-]+)\.md/g)) {
+      if (m[1] !== n && m[1] !== "spxmode") add("house-rules", skillFile(n), `names another skill's file: spxmode/${m[1]}.md`);
+    }
+  }
+
+  // settings
+  const catalog = join(skillsDir, "configure", "settings.md");
+  if (existsSync(catalog)) {
+    const catText = read(catalog);
+    const sections = new Map();
+    const headings = [...catText.matchAll(/^(#{1,6})[ \t]+(.+?)[ \t]*$/gm)];
+    headings.forEach((h, i) => {
+      let end = catText.length;
+      for (let j = i + 1; j < headings.length; j++) {
+        if (headings[j][1].length <= h[1].length) { end = headings[j].index; break; }
+      }
+      sections.set(h[2].replace(/`/g, "").trim(), catText.slice(h.index + h[0].length, end));
+    });
+    for (const f of walk(skillsDir).filter((p) => p.endsWith(".md"))) {
+      for (const m of read(f).matchAll(/`([a-z][a-z0-9-]*)\.([a-z][a-z0-9-]*)`/g)) {
+        const [token, section, key] = m;
+        if (!sections.has(section)) continue;
+        if (!sections.get(section).includes(`\`${key}\``) && !catText.includes(token)) {
+          add("settings", f, `${token.replace(/`/g, "")} is not in skills/configure/settings.md`);
+        }
+      }
+    }
+  }
+
+  // worker, credit
+  for (const n of WORKER_SKILLS) {
+    if (!existsSync(skillFile(n))) continue;
+    const sf = skillFile(n);
+    const text = read(sf);
+    if (!text.includes(`spx:${n}-worker`)) add("worker", sf, `SKILL.md must name spx:${n}-worker`);
+    if (!text.includes(invoker(n))) add("worker", sf, "the fixed invoker paragraph is missing or altered");
+    const lines = text.replace(/\n$/, "").split("\n").length;
+    if (lines > MAX_WORKER_SKILL_LINES) add("worker", sf, `SKILL.md is ${lines} lines; the cap is ${MAX_WORKER_SKILL_LINES}`);
+    const af = agentFile(n);
+    if (!existsSync(af)) { add("worker", af, `agents/${n}-worker.md is missing`); continue; }
+    const atext = read(af);
+    const fm = frontmatter(atext);
+    if (!fm || fm.name !== `${n}-worker`) add("worker", af, `front matter name must be ${n}-worker`);
+    if (!fm || !fm.description) add("worker", af, "description is missing or empty");
+    if (atext.includes("**House rules.**")) add("worker", af, "a worker file carries no house-rules paragraph");
+    if (CREDITED.includes(n) && !atext.includes(CREDIT_LINE)) add("credit", af, `missing the line: ${CREDIT_LINE}`);
+  }
+
+  // manifest
+  const plugin = join(root, ".claude-plugin", "plugin.json");
+  const market = join(root, ".claude-plugin", "marketplace.json");
+  const json = (f) => {
+    if (!existsSync(f)) { add("manifest", f, "file is missing"); return null; }
+    try { return JSON.parse(read(f)); } catch { add("manifest", f, "not valid JSON"); return null; }
+  };
+  const p = json(plugin);
+  if (p) {
+    if (p.name !== "spx") add("manifest", plugin, 'name must be "spx"');
+    if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/.test(p.version ?? "")) add("manifest", plugin, "version must be semver");
+  }
+  const mk = json(market);
+  if (mk) {
+    const list = Array.isArray(mk.plugins) ? mk.plugins : [];
+    if (list.length !== 1) add("manifest", market, "must list exactly one plugin");
+    else {
+      if (list[0].name !== "spx") add("manifest", market, 'the plugin must be named "spx"');
+      if (list[0].source !== "./") add("manifest", market, 'source must be "./"');
+    }
+  }
+
+  return found;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = process.argv[2] ?? ".";
+  const found = check(root);
+  if (found.length === 0) {
+    const dir = join(resolve(root), "skills");
+    const n = isDir(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "SKILL.md"))).length : 0;
+    console.log(`ok: ${n} skills`);
+  } else {
+    for (const v of found) console.log(`${v.rule} ${v.path}: ${v.message}`);
+    process.exit(1);
+  }
+}
