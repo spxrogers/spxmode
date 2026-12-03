@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Finds the mistakes agents keep repeating and makes each impossible. It runs in two passes, and the user chooses between them.
 
-**How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:correct-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read `agents/correct-worker.md` and follow it here.
+**How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:correct-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read the worker file and follow it here. The worker file is `agents/correct-worker.md` under this plugin's root, which is two levels above this skill's base directory.
 
 ## What the brief carries
 

@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Explains how part of the codebase works, as an architectural explanation for a senior engineer.
 
-**How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:how-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read `agents/how-worker.md` and follow it here.
+**How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:how-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read the worker file and follow it here. The worker file is `agents/how-worker.md` under this plugin's root, which is two levels above this skill's base directory.
 
 ## What the brief carries
 
