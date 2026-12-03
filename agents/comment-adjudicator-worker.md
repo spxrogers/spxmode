@@ -50,7 +50,7 @@ Not logic, names or assertion conditions. Only comment text and the string liter
 - **Prove that nothing changed except comments and string literals.** Do not skip this; it is what lets the reviewer and the user trust the pass. The proof never says "only messages changed": a string literal can be code.
   - **Go.** Build the comparer from the skill folder the brief names, with the output in a scratch directory, never in the repo: `cd <skill folder>/tools/astsame && go build -o <scratch dir>/astsame .`. For every file in scope, write the version to compare against out with `git show <commit>:<path> > <scratch dir>/old.go`, where `<commit>` is the base the brief names when unscoped, and the stage's starting commit in scoped mode, then run `<scratch dir>/astsame -strings <scratch dir>/old.go <path>`. Exit 0 means the two files are identical once comments are dropped and string literals are blanked. Import paths, struct tags, rune and number literals, compiler directive comments (`//go:`, `// +build`, `//line`, `//export`) and a cgo preamble are compared exactly, so a change to any of them is a difference. With `-strings`, exit 0 is followed by one `STRING <path>:<line>: <old> -> <new>` line per string whose value changed. Check that every listed string is an argument of a failure message; a changed string anywhere else (a comparison, a case label, a map key, a format verb that changes behaviour) is a code change: revert it. Exit 1 prints `DIFFERS <path>`: that is a code change; find it and revert it. Exit 2 is a parse error: the file does not compile as Go, fix it. A file that does not exist at that commit has nothing to compare against; say so.
   - **Any other language.** No comparer ships. Say so, and report this step as unverified. Review the diff by eye line by line for code changes, and list in your report that the proof was manual.
-- **Run the full check** (not in scoped mode). A rewritten failure message is a string change, so run the repo's full check command from the brief on the final state. Use the package's tests and the linter as the fast loop while iterating (linters can read comments, for example for spelling). With no command in the brief, report the step as not run; never invent one. Name any step you could not run.
+- **Run the full check** (not in scoped mode). A rewritten failure message is a string change, so run the repo's full check command from the brief on the final state. Use the package's tests and the linter as the fast loop while iterating (linters can read comments, for example for spelling). With no command in the brief, report the step as "not set"; never invent one. Name any step you could not run.
 
 ## 5. Independent review
 
@@ -69,7 +69,7 @@ In scoped mode, skip this review (*Scoped mode*, above).
 Lead with the diff stat and the reviewer's verdict (or "review not done", and why; in scoped mode, "review skipped: scope: diff"). Then:
 
 - the proof result: `astsame` clean for every Go file, or the files that differed and how each was fixed, or "unverified" for a language with no comparer;
-- the full check's result, or "not run" and why (in scoped mode, "skipped: scope: diff");
+- the full check's result, or "not set" (the brief gave no command), or "not run" and why (in scoped mode, "skipped: scope: diff");
 - comment lines before and after, sources and tests apart;
 - the messages rewritten;
 - the rules still prose-only that a check could hold, each with the check you would write;

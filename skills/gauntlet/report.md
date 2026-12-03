@@ -1,7 +1,8 @@
 # The gauntlet's report
 
 Every run ends with one report in this format, given in the conversation. Under a parent session
-(a maestro), the same report goes to that session, with the verdict line as its last line. The
+(a maestro), the full report goes in the PR body, and the message to that session carries only
+the short lines of its message shape and the verdict line, as its last line. The
 parts come in this order and none is left out; a part with nothing in it says so.
 
 ## The shape
@@ -54,8 +55,8 @@ GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
 - When a GO reports "ready" and merges nothing (`gauntlet.on_go` is `report`, or the target has
   no PR), that sentence is the line just above the verdict line, never after it.
 - The verdict line is the last line of the report (only the merge line below may follow it) and is written
-  exactly as shown: three tokens, `GAUNTLET`, the verdict, then the full pushed head SHA the
-  stages ran on. With anything under *Not run*, a result that is not `NO-GO` is `HOLD-PARTIAL`
+  exactly as shown: three tokens, `GAUNTLET`, the verdict, then the full SHA of the head the
+  stages ran on, pushed when the target is a PR. With anything under *Not run*, a result that is not `NO-GO` is `HOLD-PARTIAL`
   when a hold applies and `GO-PARTIAL` otherwise; prose elsewhere may say "GO (partial)" or
   "HOLD (partial)", the verdict line never does.
 - When a GO merged the PR (`gauntlet.on_go` set to `merge`), one line follows the verdict line:

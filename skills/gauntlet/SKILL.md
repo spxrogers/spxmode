@@ -14,7 +14,7 @@ description: Use to take a change (a pull request, a branch or the current diff)
 
 It runs in the main session and orchestrates; each stage is another skill. To run a stage, read that skill's `SKILL.md` in this plugin's `skills/<stage>/` folder and follow it, with the target, the base commit (the merge base with the target's base branch) and anything the stage needs below. Several stage skills can be started only by the user, so do not rely on invoking them; following an invoker's `SKILL.md` means dispatching its worker as it says. A refused skill invocation never makes a stage "could not run": read the file and follow it. Each stage reads its own house-rules file; this skill does not pass them on.
 
-**Commit and push each stage's edits.** After a stage that edits files (stage 2, stage 4, and each fix in the fix loop), commit those edits on the target's branch before the next stage starts, one commit per stage with a message naming the stage, and push it when the target is a PR. review-loop commits and pushes its own fixes. The verdict's SHA is that pushed head.
+**Commit and push each stage's edits.** After a stage that edits files (stage 2, stage 4, and each fix in the fix loop), commit those edits on the target's branch before the next stage starts, one commit per stage with a message naming the stage, and push it when the target is a PR. review-loop commits and pushes its own fixes. The verdict's SHA is the head the stages ran on, pushed when the target is a PR.
 
 Settings: `gauntlet.fast_check`, `gauntlet.full_check`, `gauntlet.on_go`, `gauntlet.pr_check_wait_minutes`. Holds come from this repo's `spxmode/gauntlet.md` (*Holds*, below).
 
@@ -71,12 +71,12 @@ Write the report in the format of [report.md](report.md): one row per stage, the
 GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
 ```
 
-Always exactly three tokens, the SHA last: the full pushed head the stages ran on, copied from git. A maestro reads this line and checks its SHA against the PR's head. `GO`: every stage ran and passed and no hold applies. `HOLD`: the same, with a hold applying. `NO-GO`: a stage failed. `GO-PARTIAL` and `HOLD-PARTIAL`: as `GO` and `HOLD`, but a stage was skipped or could not run (below). The report's prose may say "GO (partial)" or "HOLD (partial)"; the verdict line uses the tokens.
+Always exactly three tokens, the SHA last: the full SHA of the head the stages ran on, pushed when the target is a PR, copied from git. A maestro reads this line and checks its SHA against the PR's head. `GO`: every stage ran and passed and no hold applies. `HOLD`: the same, with a hold applying. `NO-GO`: a stage failed. `GO-PARTIAL` and `HOLD-PARTIAL`: as `GO` and `HOLD`, but a stage was skipped or could not run (below). The report's prose may say "GO (partial)" or "HOLD (partial)"; the verdict line uses the tokens.
 
 **Skipped stages.** The owner can skip or narrow a stage at invocation ("gauntlet without review-loop", "verify only the checkout asset"). The report names each stage that did not run, or ran narrowed, and why. A stage that could not run at all is named the same way, with the reason. With any such stage, a NO-GO stays NO-GO, a run with a hold applying is `HOLD-PARTIAL`, and any other is `GO-PARTIAL`. A maestro treats neither partial verdict as a GO, and a sign-off does not open its gate for `HOLD-PARTIAL`.
 
 **Hard rule:** never report a stage that did not run as passed. A part a stage could not verify is written as unverified in its row.
 
-**What a GO does.** With `gauntlet.on_go` set to `report`, a GO reports "ready" and merges nothing. With `merge`, only the exact verdict `GO` merges, through *The PR's own checks* above, passing the full head SHA as the expected head so the host refuses the merge if the head moved. Never merge on `HOLD`, `GO-PARTIAL`, `HOLD-PARTIAL` or `NO-GO`, and never with `no PR`; a `HOLD` the owner signs off is merged only if the owner then asks for it, through the same checks.
+**What a GO does.** With `gauntlet.on_go` set to `report`, a GO reports "ready" and merges nothing. With `merge`, only the exact verdict `GO` merges, through *The PR's own checks* above, with the method the repo's host settings allow (squash where there is a choice), passing the full head SHA as the expected head so the host refuses the merge if the head moved. Never merge on `HOLD`, `GO-PARTIAL`, `HOLD-PARTIAL` or `NO-GO`, and never with `no PR`; a `HOLD` the owner signs off is merged only if the owner then asks for it, through the same checks.
 
 **Hard rule:** never merge when another session started the run (a maestro or any parent session), whatever `gauntlet.on_go` says: report the verdict line to that session, which is the merger.

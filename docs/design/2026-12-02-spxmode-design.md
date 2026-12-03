@@ -1,6 +1,7 @@
 # spxmode: design
 
-**Status:** design, awaiting the owner's approval. Nothing is built.
+**Status:** approved by the owner on 2026-12-03; v1 built on this branch. Rulings made during the
+build are dated in place.
 **Date:** 2026-12-02. **Owner:** spxrogers.
 
 ## Intent
@@ -242,7 +243,8 @@ running.
   off) on the exact head commit (for the two light review tiers, a clean light review on that head
   instead: *Review depth*, below, 2026-12-03), that head containing current main (checked by the maestro), a
   file-list check, the PR's own checks green on that commit (it waits for running ones, and asks
-  the owner about a failed one), and a squash with the full expected head SHA.
+  the owner about a failed one), and a squash with the full expected head SHA. For the risky tier,
+  the investigator's second opinion is back on that head with no open finding (2026-12-03).
 - Children report by message to their parent session; a final chat reply never arrives.
 - Each child is archived once its PR merges or its report is relayed.
 - Owner questions go one at a time, recommendation first, a concrete example per option; the
@@ -372,7 +374,8 @@ stops and reports.
 
 **Stage edits are pushed** (2026-12-03). A stage that edits files (`comment-adjudicator`, the
 maintain skills, each fix) commits its edits on the target's branch, and pushes them when the
-target is a PR, before the next stage starts. The verdict names that pushed head.
+target is a PR, before the next stage starts. The verdict names the head the stages ran on, pushed
+when the target is a PR (2026-12-03).
 
 **Coverage gaps.** A changed area that no verification asset covers is listed in the report with
 an offer to run `create-verification`. The gauntlet never creates one itself. A gap is a changed
@@ -388,7 +391,8 @@ changes a clean result from GO to HOLD, with the evidence, until the owner signs
 and the verdict line. That line is always three tokens, `GAUNTLET
 <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>` (2026-12-03), so a parent can read it
 and check the SHA against the PR's head. On GO it reports "ready" and merges nothing, unless the
-repo sets `on_go: merge`. Under a maestro it never merges: the maestro does. A target with no PR
+repo sets `on_go: merge`, which merges with the method the repo's host settings allow, squash where
+there is a choice, passing the full expected head SHA (2026-12-03). Under a maestro it never merges: the maestro does. A target with no PR
 is never merged (2026-12-03).
 
 **The PR's own checks.** Some repos gate pull requests with hosted CI, and others run their suite
@@ -416,7 +420,7 @@ writes no code, dispatches tasks to parallel sub-agents under one of two isolati
 the real diffs, sees every test fail by a one-line break, commits at each checkpoint, and hands
 over to a fresh session at half of usable context. `pressure-test.md` comes along as the record of
 why each rule is there. It gains one section, "Under a maestro", holding the lead's side of the
-three rules above.
+four rules above.
 
 ## Verification: assets and a runner
 
@@ -485,6 +489,8 @@ history in comments; a rule a test or lint enforces is not restated in prose, an
 failure message carries the reason. The skill sorts every comment in a scope, moves reasons into
 failure messages, greps the whole repo for references into a comment before deleting it, proves
 that only comments and strings changed, and gets an independent review on a different model.
+A standalone run's full check is the value the owner gives, else `gauntlet.full_check` if the
+repo sets it, else none, reported "not set" and never inferred (2026-12-03).
 
 Stack-neutral in spxmode: the proof step ships a comparer for Go (the one used in the pilot). For a
 language with no comparer, the pass says so and reports that step as unverified. The Go comparer

@@ -12,6 +12,8 @@ Finds the mistakes agents keep repeating and makes each impossible. It runs in t
 
 **How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:correct-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read the worker file and follow it here. The worker file is `agents/correct-worker.md` under this plugin's root, which is two levels above this skill's base directory.
 
+**Unproven:** ported from pstack and not yet run in this form.
+
 ## What the brief carries
 
 - **First dispatch:** say this is the finding pass. The worker returns the mistake classes with evidence and a proposed fix for each, and changes no file.

@@ -19,6 +19,7 @@ question: <the question, the options and the recommendation; only with QUESTION>
 - **One question per message.** A `QUESTION` carries exactly one question, on its `question:` line, with the options the worker sees and its recommendation. `question:` is used only with `QUESTION`. A second question waits for the first answer, or goes in a second message.
 - The message stays short. The full report (what was done, the evidence, what could not be verified, by name) goes in the PR body, or for work with no PR, in the file or link the brief names.
 - A lead asking for its successor sends `BLOCKED` with `needs: hand-over` and `head:`, and states that everything is committed and pushed. The maestro confirms that head is on the remote branch before it starts the successor; if it is missing, it tells the lead to push, and starts and archives nothing until it is there.
+- A reviewer's `DONE` for a gauntlet run carries the gauntlet's verdict line, `GAUNTLET <verdict> <full head SHA>`, as its last line.
 
 Examples:
 
