@@ -11,14 +11,14 @@ head: <full 40-character head SHA, copied from git>
 check: <result> on <full SHA it ran on>
 needs: <what the worker needs from the parent>
 link: <a link the parent should open>
-<the question, for QUESTION>
+question: <the question, the options and the recommendation; only with QUESTION>
 ```
 
 - The first line is one word: `DONE` (the work is finished and proven as the brief asks), `QUESTION` (the worker needs a decision to continue), or `BLOCKED` (it cannot continue: a permission denial, a failure it cannot explain, a hand-over).
-- Then the lines that apply, in this order: `pr:`, `head:`, `check:`, `needs:`, `link:`. `head:` is always the full SHA, never a short one. `check:` names the commit it ran on; a check that could not run says so and why.
-- **One question per message.** A `QUESTION` carries exactly one question, with the options the worker sees and its recommendation. A second question waits for the first answer, or goes in a second message.
+- Then the lines that apply, in this order: `pr:`, `head:`, `check:`, `needs:`, `link:`, `question:`. `head:` is always the full SHA, never a short one. `check:` names the commit it ran on; a check that could not run says so and why.
+- **One question per message.** A `QUESTION` carries exactly one question, on its `question:` line, with the options the worker sees and its recommendation. `question:` is used only with `QUESTION`. A second question waits for the first answer, or goes in a second message.
 - The message stays short. The full report (what was done, the evidence, what could not be verified, by name) goes in the PR body, or for work with no PR, in the file or link the brief names.
-- A lead asking for its successor sends `BLOCKED` with `needs: hand-over`.
+- A lead asking for its successor sends `BLOCKED` with `needs: hand-over` and `head:`, and states that everything is committed and pushed.
 
 Examples:
 
@@ -34,8 +34,7 @@ link: <PR link>
 QUESTION
 pr: #12
 needs: a decision before I touch the public API
-Rename the flag now (breaks two callers, both in this repo) or keep the old name as an alias for one release?
-Recommended: rename now; both callers are in scope and there is no outside user.
+question: Rename the flag now (breaks two callers, both in this repo) or keep the old name as an alias for one release? Recommended: rename now; both callers are in scope and there is no outside user.
 ```
 
 ## The maestro's reply
@@ -44,7 +43,7 @@ A reply to a worker starts with the answer. It says whether it is the owner's ru
 
 ## Duplicates
 
-A report can arrive twice: a child resends, or a background job inside it reports again. Each incoming message is matched against the `last message` the child's ledger line records ([ledger.md](ledger.md)). A message with the same word, `pr:`, `head:`, `check:` and, for a `QUESTION`, the same question text is a duplicate and is ignored. Anything that differs in one of those (a new head, a new check result, a new question, a new word) is not, and becomes the new `last message`.
+A report can arrive twice: a child resends, or a background job inside it reports again. Each incoming message is matched against the `last message` the child's ledger line records ([ledger.md](ledger.md)). A message with the same word, `pr:`, `head:`, `check:` and, for a `QUESTION`, the same `question:` text is a duplicate and is ignored. Anything that differs in one of those (a new head, a new check result, a new question, a new word) is not, and becomes the new `last message`.
 
 ## Rules for every message
 

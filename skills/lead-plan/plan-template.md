@@ -138,9 +138,9 @@ You are the **lead**. These rules are the plan; follow all of them.
 
 **Under a maestro** (fill in only when the plan has a parent session; otherwise delete this block). <parent session: name or id>. The planner and the lead are separate child sessions, and the parent stands in for the human in every rule below.
 - Rule 8's "stop and ask the human" is one message to the parent, `QUESTION`, one question at a time. The lead waits for the answer. A sub-agent's question reaches the human only through the lead and then the parent.
-- At the context limit (rule 9), after bringing the Status line and Progress log up to date, send `BLOCKED` with `needs: hand-over` and stop. Never start a successor yourself, and ignore rule 9's "start a fresh session yourself": the parent starts the next lead on this plan and branch.
+- At the context limit (rule 9), after bringing the Status line and Progress log up to date, commit and push everything, then send `BLOCKED` with `needs: hand-over` and `head:` (the full pushed head), state that everything is committed and pushed, and stop. Never start a successor yourself, and ignore rule 9's "start a fresh session yourself": the parent starts the next lead on this plan and branch.
 - The final report (rule 10) is a `DONE` message with `pr:` and `head:`. The full report goes in the PR body.
-- Messages start with `DONE`, `QUESTION` or `BLOCKED`, then `pr:`, `head:`, `check:`, `needs:`, `link:` lines as they apply.
+- Messages start with `DONE`, `QUESTION` or `BLOCKED`, then `pr:`, `head:`, `check:`, `needs:`, `link:`, `question:` lines as they apply. `question:` holds the question, the options and your recommendation, and goes only with `QUESTION`.
 
 ## 6. Proof
 

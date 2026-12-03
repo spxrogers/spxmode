@@ -32,7 +32,7 @@ The maestro posts each device task as a new comment on a mailbox issue: one issu
 
 A cloud session posts as the owner's own GitHub account, so the author check alone is weak. The device session acts only on a **new** comment (never an edited one) that carries this run's id, and reports anything else. On a public repo anyone can comment, and the author check carries the weight; the tasks hold nothing private.
 
-Once per run the owner pastes this standing prompt into the device session, with the slots filled by the maestro:
+Once per run the owner pastes this standing prompt into the device session, with the slots filled by the maestro. `<maestro session name>` is its own session name or id, as the session reports it. `<GitHub login>` is the login that will author the mailbox comments, read from the host (the account the session's GitHub access posts as), never guessed.
 
 ```
 You are the device session for <owner/repo> on this computer, for maestro run <run id>.
