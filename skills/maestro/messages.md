@@ -53,7 +53,7 @@ A reply to a worker starts with the answer. It says whether it is the owner's ru
 
 ## Duplicates
 
-A report can arrive twice: a child resends, or a background job inside it reports again. Each incoming message is matched against the `last message` the child's ledger line records ([ledger.md](ledger.md)). A message with the same word, `pr:`, `head:`, `check:` and, for a `QUESTION`, the same `question:` text is a duplicate and is ignored. Anything that differs in one of those (a new head, a new check result, a new question, a new word) is not, and becomes the new `last message`.
+A report can arrive twice: a child resends, or a background job inside it reports again. Each incoming message is matched against the `last message` the child's ledger line records ([ledger.md](ledger.md)). A message with the same word, `pr:`, `head:`, `check:` and, for a `QUESTION`, the same `question:` text is a duplicate and is ignored. Anything that differs in one of those (a new head, a new check result, a new question, a new word) is not, and becomes the new `last message`. One exception: a hand-over the maestro answered with "push" comes back identical once the lead has pushed, so the maestro clears `last message` when it sends that reply, and checks the remote again when the hand-over returns.
 
 ## Rules for every message
 

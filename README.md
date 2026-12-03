@@ -60,7 +60,7 @@ A skill reads `spxmode/spxmode.md` and its own file, never another skill's. A se
 
 ## Tools
 
-`statechart` needs Java and the TLC jar (`tla2tools.jar`). spxmode pins its own in `tools/mise.toml` and installs them through mise on first use, unless the repo pins its own. mise must already be installed: spxmode never installs it. The statechart driver runs on Node 22.18 or later, or Bun. `comment-adjudicator`'s comparer for Go (`astsame`) needs Go.
+`statechart` needs Java and the TLC jar (`tla2tools.jar`). spxmode pins its own in `tools/mise.toml` and installs them through mise on first use, unless the repo pins its own. mise must already be installed: spxmode never installs it. The statechart driver runs on Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. `comment-adjudicator`'s comparer for Go (`astsame`) needs Go.
 
 ## Status
 
