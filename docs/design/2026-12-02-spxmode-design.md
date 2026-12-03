@@ -350,7 +350,9 @@ skills.
    file with its version at the commit the stage started from, never the merge base, which lacks
    the diff's own code change (2026-12-03); its own independent review and full check are left to
    the stages below.
-3. **`review-loop`** to convergence.
+3. **`review-loop`** to convergence. A gauntlet run is the review loop's explicit invocation and
+   mandate: it starts without asking or offering an alternative, and the gauntlet passes its
+   target and the request that started it as the mandate (2026-12-03).
 4. **`maintain-verification`** (both kinds) for the assets that cover the diff.
 5. **`verify`** for those assets, `drive` and `formal`.
 6. **`full_check`**, if the repo sets one: its whole suite, once, on the final commit. Like
