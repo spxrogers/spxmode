@@ -18,7 +18,7 @@ question: <the question, the options and the recommendation; only with QUESTION>
 - Then the lines that apply, in this order: `pr:`, `head:`, `check:`, `needs:`, `link:`, `question:`. `head:` is always the full SHA, never a short one. `check:` names the commit it ran on; a check that could not run says so and why.
 - **One question per message.** A `QUESTION` carries exactly one question, on its `question:` line, with the options the worker sees and its recommendation. `question:` is used only with `QUESTION`. A second question waits for the first answer, or goes in a second message.
 - The message stays short. The full report (what was done, the evidence, what could not be verified, by name) goes in the PR body, or for work with no PR, in the file or link the brief names.
-- A lead asking for its successor sends `BLOCKED` with `needs: hand-over` and `head:`, and states that everything is committed and pushed.
+- A lead asking for its successor sends `BLOCKED` with `needs: hand-over` and `head:`, and states that everything is committed and pushed. The maestro confirms that head is on the remote branch before it starts the successor; if it is missing, it tells the lead to push, and starts and archives nothing until it is there.
 
 Examples:
 
@@ -35,6 +35,15 @@ QUESTION
 pr: #12
 needs: a decision before I touch the public API
 question: Rename the flag now (breaks two callers, both in this repo) or keep the old name as an alias for one release? Recommended: rename now; both callers are in scope and there is no outside user.
+```
+
+```
+BLOCKED
+pr: none
+head: 8d2e41b7c0a9f3e6d5c4b3a2918f7e6d5c4b3a29
+check: checkpoint 2 green on 8d2e41b7c0a9f3e6d5c4b3a2918f7e6d5c4b3a29
+needs: hand-over
+Everything is committed and pushed; the head is 8d2e41b7c0a9f3e6d5c4b3a2918f7e6d5c4b3a29.
 ```
 
 ## The maestro's reply

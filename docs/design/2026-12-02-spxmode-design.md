@@ -296,9 +296,10 @@ plain builder. Four rules make the join work (owner, 2026-12-02):
   they are confirmed.
 - **The lead hands over through the maestro.** At its context limit the lead brings the plan up
   to date and sends `BLOCKED` with "hand-over needed", stating that everything is committed and
-  pushed and giving the head. The maestro starts the successor on the same plan and branch, and
-  replaces the session on the item's ledger line; it archives the old lead only once it has seen
-  that head on the remote (2026-12-03).
+  pushed and giving the head. The maestro first fetches and confirms that head is on the remote;
+  if it is missing, it tells the old lead to push, and neither starts the successor nor archives,
+  so two leads never write one branch. Only then does it start the successor on the same plan and
+  branch, replace the session on the item's ledger line, and archive the old lead (2026-12-03).
 - **The lead's "user" is the maestro.** Wherever the plan says to stop and ask the user, the
   lead messages its parent, one question at a time. Its final report is a `DONE` message with
   the PR and head commit, and the full report goes in the PR body. A sub-agent's question
