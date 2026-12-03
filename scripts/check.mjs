@@ -183,7 +183,7 @@ export function check(root) {
       }
       sections.set(h[2].replace(/`/g, "").trim().toLowerCase(), catText.slice(h.index + h[0].length, end));
     });
-    for (const f of walk(skillsDir).filter((p) => p.endsWith(".md"))) {
+    for (const f of [...walk(skillsDir), ...walk(join(root, "agents"))].filter((p) => p.endsWith(".md"))) {
       for (const m of read(f).matchAll(/`([a-z][a-z0-9_-]*)\.([a-z][a-z0-9_-]*)`/g)) {
         const [token, section, key] = m;
         const body = sections.get(section.toLowerCase());

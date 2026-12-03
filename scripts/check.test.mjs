@@ -138,3 +138,11 @@ test("settings: keys and sections with underscores are checked too", async () =>
     "my_tools.missing_key is not in skills/configure/settings.md",
   ]);
 });
+
+test("settings: a worker file under agents/ is checked too", async () => {
+  const root = await variant({ "agents/how-worker.md": (t) => `${t}\nUses \`review.missing\`.\n` });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["settings"]);
+  assert.match(found[0].message, /review\.missing is not in skills\/configure\/settings\.md/);
+  assert.equal(found[0].path, "agents/how-worker.md");
+});
