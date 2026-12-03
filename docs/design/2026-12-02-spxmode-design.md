@@ -368,7 +368,8 @@ maintain skills, each fix) commits its edits on the target's branch, and pushes 
 target is a PR, before the next stage starts. The verdict names that pushed head.
 
 **Coverage gaps.** A changed area that no verification asset covers is listed in the report with
-an offer to run `create-verification`. The gauntlet never creates one itself.
+an offer to run `create-verification`. The gauntlet never creates one itself. A gap is a changed
+non-test source path that no asset's `covers` matches, so test files are not gaps (2026-12-03).
 
 **Holds.** A repo lists holds in `spxmode/gauntlet.md`: a label, the paths that trigger it, and
 what to show the owner. Examples: a UI hold on the app's screen paths, showing the screenshots
