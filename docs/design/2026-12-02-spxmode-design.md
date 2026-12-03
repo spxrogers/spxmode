@@ -78,7 +78,7 @@ The owner chose A, with a `/spx:configure` skill and no router.
 
 | Skill | Source | State | Change on the way in |
 |---|---|---|---|
-| `review-loop` | `spxrogers/review-loop` v1.0.0 | Published, in use | Moved as is. Reads its repo additions from `spxmode/review-loop.md` instead of `.reviewlooprc`. |
+| `review-loop` | `spxrogers/review-loop` v1.0.0 | Published, in use | Moved as is. Reads its repo additions from `spxmode/review-loop.md` instead of `.reviewlooprc`. An explicit invocation, with or without a round count, is its mandate: it starts without asking (2026-12-03). |
 | `lead-plan` | The owner's earlier draft (v3) | Pressure-tested, never run on real work | As written, with its template and reviewer brief. |
 | `maestro` | The owner's "chief of staff" sessions and the retrospectives of the real runs to codify durable improvements | Brainstorm | Built from this design. Renamed from "chief-of-staff". |
 | `statechart` | pstack | Tried once on a private project | Ported with its driver and tests. |
@@ -177,7 +177,10 @@ live, for `why`).
 2. The repo's `spxmode/spxmode.md`.
 3. spxmode's default.
 
-A skill says in one line which values came from the invocation. For the maestro, the kickoff run
+A skill says in one line which values came from the invocation. The defaults, and every
+setting's allowed values, are in `skills/configure/settings.md`, and every skill's fixed
+house-rules paragraph says where that file is, so a skill running on the defaults can read them
+(2026-12-03). For the maestro, the kickoff run
 card is where a run's overrides are shown and changed.
 
 **Only what differs is written.** `spxmode/spxmode.md` holds only the settings a repo has changed
@@ -232,8 +235,8 @@ running.
   force.
 - The maestro executes nothing in the repo, except an edit the owner explicitly asks it to make.
 - The maestro is the only merger, behind a gate: a `gauntlet` GO (or a HOLD the owner has signed
-  off) on the exact head commit, or, for the two light review tiers, a clean light review on that
-  head (*Review depth*, below; 2026-12-03); that head containing current main (checked by the maestro), a
+  off) on the exact head commit (for the two light review tiers, a clean light review on that head
+  instead: *Review depth*, below, 2026-12-03), that head containing current main (checked by the maestro), a
   file-list check, the PR's own checks green on that commit (it waits for running ones, and asks
   the owner about a failed one), and a squash with the full expected head SHA.
 - Children report by message to their parent session; a final chat reply never arrives.
@@ -253,7 +256,8 @@ running.
   himself; there is no stand-in cap (owner, 2026-12-02).
 - No fixed cap on parallel work. Money (the spending ceiling), file overlap and owner-only
   blockers are the limits. Child messages stay short (`DONE`, `QUESTION` or `BLOCKED`, with PR,
-  commit, check result and a link); full reports go in the PR body.
+  commit, check result and a link, and for a `QUESTION` the question, its options and the
+  recommendation on a `question:` line, 2026-12-03); full reports go in the PR body.
 
 **Briefs.** The skill ships templates for builder, reviewer, investigator and device briefs, with
 the anatomy the retros found held up: role and authority; `CLAUDE.md` overrides; goal and why; the
@@ -287,8 +291,10 @@ plain builder. Four rules make the join work (owner, 2026-12-02):
   recorded, relays the plan's assumed decisions to the owner, and starts the lead only after
   they are confirmed.
 - **The lead hands over through the maestro.** At its context limit the lead brings the plan up
-  to date and sends `BLOCKED` with "hand-over needed". The maestro starts the successor on the
-  same plan and branch, and replaces the session on the item's ledger line.
+  to date and sends `BLOCKED` with "hand-over needed", stating that everything is committed and
+  pushed and giving the head. The maestro starts the successor on the same plan and branch, and
+  replaces the session on the item's ledger line; it archives the old lead only once it has seen
+  that head on the remote (2026-12-03).
 - **The lead's "user" is the maestro.** Wherever the plan says to stop and ask the user, the
   lead messages its parent, one question at a time. Its final report is a `DONE` message with
   the PR and head commit, and the full report goes in the PR body. A sub-agent's question
@@ -340,8 +346,10 @@ skills.
 2. **`comment-adjudicator`**, first on purpose: stale or conflicting comments have stalled
    reviews, and tidy comments save review rounds. Its scope in this mode is the hunks the diff
    changed and their enclosing functions, plus any comment elsewhere in those files that the
-   change made false. It still proves only comments and strings changed; its own independent
-   review and full check are left to the stages below.
+   change made false. It still proves only comments and strings changed, comparing each edited
+   file with its version at the commit the stage started from, never the merge base, which lacks
+   the diff's own code change (2026-12-03); its own independent review and full check are left to
+   the stages below.
 3. **`review-loop`** to convergence.
 4. **`maintain-verification`** (both kinds) for the assets that cover the diff.
 5. **`verify`** for those assets, `drive` and `formal`.
@@ -447,8 +455,8 @@ run on another version still runs and says so (2026-12-03).
   asset drifted or the code has a bug.
   The hash is exact, but a squash merge can leave it unreachable. When it is, they fall back to
   commits to the covered paths since `confirmed_at`, and say so.
-  With nothing selected they report "not checked", never "clean"; so is any asset they did not
-  select (2026-12-03).
+  With nothing selected they report every asset as "not checked", never "clean"; in any run, an
+  asset they did not select is reported "not checked" too (2026-12-03).
 - **`verify`** runs assets. `/spx:verify a,b` runs the named ones; with no argument it runs every
   asset whose `covers` matches the current diff, and says which it chose and which it skipped. A
   `drive` asset is followed as written; a `formal` one is handed to its tool (`statechart` for
