@@ -112,11 +112,14 @@ Save the plan as one file. End by telling the user to clear the context and run 
 
 > Read `<plan path>` in full, then run it as the lead, following its part 5.
 
+Under a maestro, this last step is different: see *Under a maestro*, below.
+
 ## Under a maestro
 
 When the plan has a parent session (a `maestro` running this item as one of its children), the planner and the lead are separate child sessions, and the parent stands in for the user. Part 5 of the plan says so when it applies, using the block in the template. Without a parent session none of this applies and the skill behaves as written above.
 
 - **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded.
+- **The planner's closing message goes to the parent.** Part 7's "tell the user to clear the context and run it in a fresh session" does not apply. The planner sends the parent a `DONE` that lists the assumed decisions and says where the plan's review is recorded, then stops; the parent relays the assumptions and starts the lead.
 - **"Stop and ask the user" means one message to the parent.** Every place this skill or the plan says to stop and ask the user (an assumed decision, a scope conflict, a check that fails twice, an irreversible step) becomes one message to the parent, one question at a time, sent as `QUESTION`. The lead waits for the answer, then continues. A question from a sub-agent reaches the owner only through the lead and then the parent.
 - **Hand-over goes through the parent.** At the context limit, at a checkpoint boundary, the lead first brings the Status line and Progress log up to date. It then sends `BLOCKED` with `needs: hand-over` and stops. It never starts its own successor: the parent starts the next lead on the same plan and branch.
 - **The final report is a `DONE` message.** It carries `pr:` and `head:`, the pull request and its head commit. The full report (what shipped, the evidence, anything that could not be verified, by name) goes in the PR body, not in the message.
