@@ -169,8 +169,11 @@ Don't use it for:
 - PRs where the user wants a quick sanity check, not a thorough
   review — use a single review agent instead.
 
-If the user's request is ambiguous ("review this PR" with no
-mandate signal), ASK before kicking off the loop. The cost is real.
+An explicit invocation of this skill, with or without a round count,
+is the mandate: start the loop, and do not ask. ASK before kicking
+off the loop only when this file is being followed because something
+else pointed at it (another skill, a brief, a rule) and the user
+never asked for a full review loop. The cost is real.
 
 ## Step 0: framing
 
