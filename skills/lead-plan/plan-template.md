@@ -154,7 +154,7 @@ You are the **lead**. These rules are the plan; follow all of them.
 
 **Full-build checks.** <the project's own checks, for example lint, type check, tests, a plan or dry run, the full check, and manual steps>
 
-**Use it like a user.** <through the real entry point: the command, page or request, and what to observe> **Normal use still works:** <the neighbouring flows to smoke-test> If the repo has verification assets that cover the change, run /spx:verify.
+**Use it like a user.** <through the real entry point: the command, page or request, and what to observe> **Normal use still works:** <the neighbouring flows to smoke-test> If the repo has verification assets that cover the change, run /spx:verify; if it cannot be invoked, read its SKILL.md under this plugin's `skills/` folder and follow it.
 
 **Checks that could not run** are listed here by name with the reason. They are never reported as passing.
 
