@@ -19,4 +19,5 @@ The rule: a comment states a present-tense invariant or a reason the code cannot
 - **Full check.** The repo's full check command, if the user or the repo's house-rules file gave one. Never guess one: with none, the worker reports that step as not run.
 - **This skill's folder.** The absolute path of the folder holding this file (`skills/comment-adjudicator/`), so the worker can find `tools/astsame`.
 - **`scope: diff`.** Only when the caller is the gauntlet, which says so. The scope is then the hunks the diff changed and their enclosing functions, plus any comment elsewhere in those files that the change made false. The worker skips its own independent review and its own full check (the gauntlet's later stages run them) and still runs the proof.
+- **Starting commit.** With `scope: diff` only: the commit the gauntlet's stage starts from, which the gauntlet passes. The proof compares each edited file with its version there, never at the base commit, which lacks the diff's own code change.
 - **Context.** Anything the conversation established about which comments matter or which rules the repo's comment convention states.
