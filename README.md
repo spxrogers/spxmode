@@ -24,7 +24,7 @@ To make a repo carry the setup, declare the marketplace and enable the plugin in
 
 ## The skills
 
-Claude may start any skill, by its command or from plain words ("run review loop"). Seven are costly or change things, so each carries a start check: `review-loop`, `lead-plan`, `maestro`, `gauntlet`, `configure`, `correct` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. Claude starts the other nine whenever your request fits their description.
+Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Four are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. Claude starts the other nine whenever your request fits their description.
 
 | Group | Skill | Use it when |
 |---|---|---|

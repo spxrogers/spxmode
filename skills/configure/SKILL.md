@@ -1,15 +1,12 @@
 ---
 name: configure
+disable-model-invocation: true
 description: Use to set a repo up for spxmode or change its settings later: creates spxmode/, converts a .reviewlooprc, walks the settings one question at a time, and writes only the values that differ from the defaults. Takes an optional section name, e.g. /spx:configure maestro.
 ---
 
 # configure
 
 Sets a repo up for spxmode on its first run, and changes its settings on every later one. It runs in the main session, because it asks the owner questions. It is the one skill that does not carry the house-rules paragraph: it is the skill that writes those files.
-
-**Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:configure` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
-
-**Usual asks.** "Configure spxmode", "set this repo up for spx", "change the maestro settings", "convert the .reviewlooprc". In doubt: another skill found no `spxmode/` folder. That is not an ask: that skill runs on the defaults and says so.
 
 ## Precedence
 

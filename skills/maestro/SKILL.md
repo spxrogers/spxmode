@@ -1,15 +1,12 @@
 ---
 name: maestro
-description: Use to turn this session into the coordinator for one repo, taking well-defined work from its issues or plan files, fanning it out to builder, reviewer and investigator workers, answering their questions, relaying to the owner only what is his call, merging behind its own gate and archiving workers when done. Start it when the owner asks for the maestro by name, in plain words or as /spx:maestro, optionally with run overrides ("/spx:maestro issues, skip parked, ledger issue").
+disable-model-invocation: true
+description: Use to turn this session into the coordinator for one repo, taking well-defined work from its issues or plan files, fanning it out to builder, reviewer and investigator workers, answering their questions, relaying to the owner only what is his call, merging behind its own gate and archiving workers when done. Invoke explicitly as /spx:maestro, optionally with run overrides ("/spx:maestro issues, skip parked, ledger issue").
 ---
 
 # maestro
 
 **House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/maestro.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
-
-**Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:maestro` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
-
-**Usual asks.** "Maestro this repo", "run the maestro on the open issues", "be the maestro", with or without run overrides. In doubt: one item to build, or "work through these" in a session that is already building. For those, ask, and offer to do the work in this session as the cheaper option.
 
 **Unproven:** this skill codifies patterns from real runs but has not been run end to end in this form.
 

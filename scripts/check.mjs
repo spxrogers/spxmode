@@ -11,8 +11,10 @@ const SKILLS = [
   "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
   "maintain-verification", "review-loop", "statechart", "verify", "why",
 ];
-// Skills that are costly or change things: each carries the Start check paragraph, byte for byte.
-const GUARDED = ["maestro", "gauntlet", "lead-plan", "review-loop", "configure", "correct", "comment-adjudicator"];
+// Skills only the owner starts: no other agent runs them, so they set disable-model-invocation.
+const OWNER_ONLY = ["maestro", "configure", "correct"];
+// Costly skills another agent runs as a step: no flag, and the Start check paragraph byte for byte.
+const GUARDED = ["gauntlet", "lead-plan", "review-loop", "comment-adjudicator"];
 // A backticked `<section>.md` names a file (each section's instruction file is spxmode/<section>.md), not a setting.
 const FILE_EXTENSIONS = ["md"];
 const WORKER_SKILLS = [
@@ -142,8 +144,11 @@ export function check(root, { partial = false } = {}) {
     if (fm.name !== n) add("frontmatter", f, `name "${fm.name ?? ""}" must equal the folder name "${n}"`);
     if (!fm.description) add("frontmatter", f, "description is missing or empty");
     if (fm.context === "fork") add("worker", f, "SKILL.md must not set context: fork");
-    if (SKILLS.includes(n) && Object.hasOwn(fm, "disable-model-invocation")) {
-      add("invocation", f, `${n} must not set disable-model-invocation: a plain-words ask must be able to start it, and the Start check paragraph is the guard`);
+    if (OWNER_ONLY.includes(n) && fm["disable-model-invocation"] !== "true") {
+      add("invocation", f, `${n} must set disable-model-invocation: true; only the owner starts it`);
+    }
+    if (SKILLS.includes(n) && !OWNER_ONLY.includes(n) && Object.hasOwn(fm, "disable-model-invocation")) {
+      add("invocation", f, `${n} must not set disable-model-invocation: other agents and plain-words asks must be able to start it${GUARDED.includes(n) ? ", and its Start check paragraph is the guard" : ""}`);
     }
     if (GUARDED.includes(n) && !read(f).includes(startCheck(n))) {
       add("start-check", f, `${n} must carry the Start check paragraph byte for byte (startCheck() in scripts/check.mjs)`);

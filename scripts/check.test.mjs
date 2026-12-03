@@ -159,7 +159,7 @@ const SIXTEEN = [
 test("complete: without the partial option, every one of the sixteen skills must exist", () => {
   const found = checkTree(fixture("good"));
   assert.deepEqual(rules(found), ["complete"]);
-  const present = ["configure", "how", "verify"];
+  const present = ["configure", "gauntlet", "how", "verify"];
   assert.deepEqual(
     found.map((v) => v.path).sort(),
     SIXTEEN.filter((n) => !present.includes(n)).map((n) => `skills/${n}/SKILL.md`).sort(),
@@ -193,17 +193,24 @@ test("links: a worker file's relative link resolves from agents/", async () => {
 });
 
 test("start-check: a guarded skill whose Start check paragraph is altered is reported", async () => {
-  const root = await variant({ "skills/configure/SKILL.md": (t) => t.replace("ask the operator once", "ask the operator") });
+  const root = await variant({ "skills/gauntlet/SKILL.md": (t) => t.replace("ask the operator once", "ask the operator") });
   const found = check(root);
   assert.deepEqual(rules(found), ["start-check"]);
-  assert.match(found[0].message, /configure must carry the Start check paragraph/);
+  assert.match(found[0].message, /gauntlet must carry the Start check paragraph/);
 });
 
 test("invocation: a guarded skill that sets disable-model-invocation is reported", async () => {
-  const root = await variant({ "skills/configure/SKILL.md": (t) => t.replace("name: configure\n", "name: configure\ndisable-model-invocation: true\n") });
+  const root = await variant({ "skills/gauntlet/SKILL.md": (t) => t.replace("name: gauntlet\n", "name: gauntlet\ndisable-model-invocation: true\n") });
   const found = check(root);
   assert.deepEqual(rules(found), ["invocation"]);
-  assert.match(found[0].message, /configure must not set disable-model-invocation/);
+  assert.match(found[0].message, /gauntlet must not set disable-model-invocation/);
+});
+
+test("invocation: an owner-only skill without disable-model-invocation is reported", async () => {
+  const root = await variant({ "skills/configure/SKILL.md": (t) => t.replace("disable-model-invocation: true\n", "") });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["invocation"]);
+  assert.match(found[0].message, /configure must set disable-model-invocation: true/);
 });
 
 test("invocation: any other skill that sets disable-model-invocation is reported", async () => {

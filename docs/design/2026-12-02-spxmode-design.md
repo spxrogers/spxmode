@@ -134,12 +134,14 @@ ask the owner a question before it dispatches.
   inside a subagent runs the method inline, by reading the worker's file, and does not dispatch.
   It finds that file under the plugin's root, two levels above its own base directory, never in
   the repo it works on (2026-12-03).
-- **Who may start a skill** (2026-12-03, revised the same day). No skill sets
-  `disable-model-invocation`: the flag made a session answer "run review loop" with "you must
-  type the command", and it cannot tell a plain-words ask from the model's own idea. Skills that
-  orchestrate or change the repo (`maestro`, `gauntlet`, `lead-plan`, `review-loop`, `configure`,
-  `correct` and `comment-adjudicator`) carry a fixed *Start check* paragraph instead, held byte
-  for byte by the check script, and a line of their usual asks. They start on a clear ask (the
+- **Who may start a skill** (2026-12-03, revised the same day). The flag
+  `disable-model-invocation` stays only on skills no other agent runs: `maestro`, `configure` and
+  `correct` are started by the owner, with the command. It is dropped wherever another agent is
+  expected to run the skill as a step, because the flag made a session answer "run review loop"
+  with "you must type the command", and it cannot tell a brief's or a plain-words ask from the
+  model's own idea. Those costly skills (`gauntlet`, `lead-plan`, `review-loop` and
+  `comment-adjudicator`) carry a fixed *Start check* paragraph instead, held byte for byte by
+  the check script, and a line of their usual asks. They start on a clear ask (the
   owner by name in plain words or as the command, a parent session's brief, another spx skill's
   step); in doubt, the session asks the operator once, naming the cheaper option, and waits. The
   operator is the owner, or the parent session when there is one. Skills whose product is a
