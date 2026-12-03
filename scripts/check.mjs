@@ -60,11 +60,12 @@ function frontmatter(text) {
 }
 
 // An asset's front matter: `key: value`, a flow list `[a, b]`, or a block list of `- item` lines.
-// Returns { data, duplicates }, or null with no front matter.
+// Returns { data, raw, duplicates }, or null with no front matter; `raw` holds each one-line value as written.
 function assetFrontmatter(text) {
   const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---(\n|$)/);
   if (!m) return null;
   const data = {};
+  const raw = {};
   const duplicates = [];
   const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
   const lines = m[1].split("\n");
@@ -73,6 +74,7 @@ function assetFrontmatter(text) {
     if (!kv) continue;
     if (Object.hasOwn(data, kv[1])) duplicates.push(kv[1]);
     const value = kv[2].trim();
+    raw[kv[1]] = value;
     if (value === "") {
       const items = [];
       while (i + 1 < lines.length && /^\s*-\s/.test(lines[i + 1])) items.push(unquote(lines[++i].replace(/^\s*-\s/, "")));
@@ -83,7 +85,7 @@ function assetFrontmatter(text) {
       data[kv[1]] = unquote(value);
     }
   }
-  return { data, duplicates };
+  return { data, raw, duplicates };
 }
 
 function isUtcTimestamp(s) {
@@ -133,7 +135,12 @@ export function check(root) {
     for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
       let target = m[1].replace(/^<|>$/, "");
       if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) continue;
-      target = decodeURIComponent(target.split("#")[0].split("?")[0]);
+      try {
+        target = decodeURIComponent(target.split("#")[0].split("?")[0]);
+      } catch {
+        add("links", f, `link target is not valid percent-encoding: ${m[1]}`);
+        continue;
+      }
       if (!target) continue;
       if (!existsSync(resolve(dirname(f), target))) add("links", f, `link target does not exist: ${m[1]}`);
     }
@@ -174,13 +181,14 @@ export function check(root) {
       for (let j = i + 1; j < headings.length; j++) {
         if (headings[j][1].length <= h[1].length) { end = headings[j].index; break; }
       }
-      sections.set(h[2].replace(/`/g, "").trim(), catText.slice(h.index + h[0].length, end));
+      sections.set(h[2].replace(/`/g, "").trim().toLowerCase(), catText.slice(h.index + h[0].length, end));
     });
     for (const f of walk(skillsDir).filter((p) => p.endsWith(".md"))) {
       for (const m of read(f).matchAll(/`([a-z][a-z0-9-]*)\.([a-z][a-z0-9-]*)`/g)) {
         const [token, section, key] = m;
-        if (!sections.has(section)) continue;
-        if (!sections.get(section).includes(`\`${key}\``) && !catText.includes(token)) {
+        const body = sections.get(section.toLowerCase());
+        if (body === undefined) continue;
+        if (!body.includes(`\`${key}\``)) {
           add("settings", f, `${token.replace(/`/g, "")} is not in skills/configure/settings.md`);
         }
       }
@@ -219,7 +227,7 @@ export function check(root) {
     const parsed = assetFrontmatter(text);
     if (!parsed) { add("asset", f, "no YAML front matter"); continue; }
     const fm = parsed.data;
-    examples.set(n, fm);
+    examples.set(n, { fm, raw: parsed.raw });
     for (const k of new Set(parsed.duplicates)) add("asset", f, `duplicate field ${k}`);
     for (const k of ASSET_FIELDS) if (!Object.hasOwn(fm, k)) add("asset", f, `${k} is missing`);
     for (const k of Object.keys(fm)) if (!ASSET_FIELDS.includes(k)) add("asset", f, `unknown field ${k}; the fields are ${ASSET_FIELDS.join(", ")}`);
@@ -235,7 +243,7 @@ export function check(root) {
     }
     if (Object.hasOwn(fm, "use_when")) {
       if (typeof fm.use_when !== "string" || !fm.use_when) add("asset", f, "use_when must be one non-empty line");
-      else if (/^[>|]/.test(fm.use_when)) add("asset", f, "use_when must be one line, not a block scalar");
+      else if (/^[>|]/.test(parsed.raw.use_when)) add("asset", f, "use_when must be one line, not a block scalar");
     }
     if (Object.hasOwn(fm, "confirmed_at") && !isUtcTimestamp(fm.confirmed_at)) {
       add("asset", f, `confirmed_at must be a UTC timestamp such as 2026-12-03T14:05:00Z, not "${fm.confirmed_at}"`);
@@ -261,14 +269,14 @@ export function check(root) {
         lines.set(name, { kind, covers: (covers ?? "").split(",").map((c) => c.trim()).filter(Boolean), use_when: rest.join("|").trim() });
       }
       for (const name of lines.keys()) if (!examples.has(name)) add("asset", indexFile, `index names ${name}, which has no example`);
-      for (const [name, fm] of examples) {
+      for (const [name, { fm, raw }] of examples) {
         const line = lines.get(name);
         if (!line) { add("asset", indexFile, `index has no line for ${name}`); continue; }
         // A field the example itself gets wrong is reported above, not again here.
         if (typeof fm.kind === "string" && line.kind !== fm.kind) add("asset", indexFile, `index line for ${name}: kind "${line.kind}" does not match the example's "${fm.kind}"`);
         const want = Array.isArray(fm.covers) ? fm.covers : [];
         if (Array.isArray(fm.covers) && line.covers.join(", ") !== want.join(", ")) add("asset", indexFile, `index line for ${name}: covers "${line.covers.join(", ")}" does not match the example's "${want.join(", ")}"`);
-        if (typeof fm.use_when === "string" && !/^[>|]/.test(fm.use_when) && line.use_when !== fm.use_when) add("asset", indexFile, `index line for ${name}: use_when does not match the example's`);
+        if (typeof fm.use_when === "string" && !/^[>|]/.test(raw.use_when) && line.use_when !== fm.use_when) add("asset", indexFile, `index line for ${name}: use_when does not match the example's`);
       }
     }
   }

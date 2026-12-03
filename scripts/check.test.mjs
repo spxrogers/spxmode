@@ -51,3 +51,77 @@ test("an installed node_modules folder under a skill is not checked", async () =
   writeFileSync(join(pkg, "README.md"), "See [this](MISSING.md) and poteto.\n");
   assert.deepEqual(check(root), []);
 });
+
+// A copy of the good fixture with some files replaced or appended to.
+async function variant(edits) {
+  const { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const root = join(mkdtempSync(join(tmpdir(), "check-")), "good");
+  cpSync(fixture("good"), root, { recursive: true });
+  for (const [file, edit] of Object.entries(edits)) {
+    const p = join(root, file);
+    if (edit === null) rmSync(p);
+    else writeFileSync(p, typeof edit === "function" ? edit(readFileSync(p, "utf8")) : edit);
+  }
+  return root;
+}
+const rules = (found) => [...new Set(found.map((v) => v.rule))];
+
+test("settings: a key must be backticked under its own section, not anywhere in the catalog", async () => {
+  const root = await variant({
+    "skills/configure/settings.md": (t) => `${t}\n## notes\n\n- See \`review.other\`.\n`,
+    "skills/hello/SKILL.md": (t) => `${t}\nAlso uses \`review.other\`.\n`,
+  });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["settings"]);
+  assert.match(found[0].message, /review\.other is not in skills\/configure\/settings\.md/);
+});
+
+test("settings: a section heading matches its token whatever its case", async () => {
+  const root = await variant({
+    "skills/configure/settings.md": (t) => t.replace("## review", "## Review"),
+    "skills/hello/SKILL.md": (t) => `${t}\nAlso uses \`review.missing\`.\n`,
+  });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["settings"]);
+  assert.equal(found.length, 1, "review.depth is still found under ## Review");
+  assert.match(found[0].message, /review\.missing/);
+});
+
+test("links: a malformed percent sequence is reported, not thrown", async () => {
+  const root = await variant({ "skills/hello/SKILL.md": (t) => `${t}\nSee [this](a%zz.md).\n` });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["links"]);
+  assert.match(found[0].message, /a%zz\.md/);
+});
+
+test("worker: an invoker that sets context: fork is reported", async () => {
+  const root = await variant({ "skills/how/SKILL.md": (t) => t.replace("name: how\n", "name: how\ncontext: fork\n") });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["worker"]);
+  assert.match(found[0].message, /must not set context: fork/);
+});
+
+test("worker: an invoker over 60 lines is reported", async () => {
+  const root = await variant({ "skills/how/SKILL.md": (t) => t + "\nfiller\n".repeat(40) });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["worker"]);
+  assert.match(found[0].message, /the cap is 60/);
+});
+
+test("worker: a missing agent file is reported", async () => {
+  const root = await variant({ "agents/how-worker.md": null });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["worker"]);
+  assert.match(found[0].message, /agents\/how-worker\.md is missing/);
+});
+
+test("asset: a quoted use_when that starts with > or | is one line, not a block scalar", async () => {
+  const line = "> 2 workers run at once";
+  const root = await variant({
+    "skills/verify/examples/sample/verification.md": (t) => t.replace(/^use_when: .*$/m, `use_when: "${line}"`),
+    "skills/verify/examples/INDEX.md": (t) => t.replace("A change to the sample app's pages.", line),
+  });
+  assert.deepEqual(check(root), []);
+});
