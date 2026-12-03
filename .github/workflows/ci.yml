@@ -15,3 +15,24 @@ jobs:
           node-version: 22
       - run: node --test scripts/*.test.mjs
       - run: node scripts/check.mjs
+
+  statechart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: jdx/mise-action@v2
+        with:
+          install: false
+      - name: Install spxmode's pinned Java and TLC
+        working-directory: tools
+        run: |
+          mise trust mise.toml
+          mise install
+          echo "JAVA=$(mise which java)" >> "$GITHUB_ENV"
+          echo "TLA2TOOLS=$(mise where http:tla2tools)/tla2tools.jar" >> "$GITHUB_ENV"
+      - name: Test the statechart driver
+        working-directory: skills/statechart/scripts
+        run: npm ci && npm test

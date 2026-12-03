@@ -14,3 +14,15 @@ for (const rule of ["frontmatter", "links", "banned-skill", "reviewlooprc", "sta
 }
 
 test("the good fixture is clean", () => assert.deepEqual(check(fixture("good")), []));
+
+test("an installed node_modules folder under a skill is not checked", async () => {
+  const { cpSync, mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const root = join(mkdtempSync(join(tmpdir(), "check-")), "good");
+  cpSync(fixture("good"), root, { recursive: true });
+  const pkg = join(root, "skills", "hello", "node_modules", "dep");
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, "README.md"), "See [this](MISSING.md) and poteto.\n");
+  assert.deepEqual(check(root), []);
+});

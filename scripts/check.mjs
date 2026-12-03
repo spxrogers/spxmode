@@ -28,6 +28,7 @@ function walk(dir) {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
+    if (e.isDirectory() && e.name === "node_modules") continue;
     if (e.isDirectory()) out.push(...walk(p));
     else out.push(p);
   }
