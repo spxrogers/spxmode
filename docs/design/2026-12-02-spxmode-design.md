@@ -90,7 +90,7 @@ The owner chose A, with a `/spx:configure` skill and no router.
 | `correct` | pstack | Untried | Ported. |
 | `blast-radius` | pstack | Untried | Ported. |
 | `comment-adjudicator` | Written on a private project this week as `comment-pass`, after pstack's `no-comments` | Piloted on one package | Renamed (each comment gets a verdict: keep, cut, or turn into a check); made stack-neutral (below). |
-| `gauntlet` | New | New | One command that takes a diff or PR through every check and ends in GO, HOLD or NO-GO (below). |
+| `gauntlet` | New | New | One command that takes a diff or PR through every check and ends in GO, HOLD or NO-GO, or `GO-PARTIAL` or `HOLD-PARTIAL` when a stage was skipped (below). |
 | `configure` | New | New | Sets a repo up and changes its settings later (below). |
 
 Ported skills drop their references to pstack's other skills (`poteto-mode`, `arena`, `unslop`,
