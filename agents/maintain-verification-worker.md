@@ -22,7 +22,7 @@ Give each asset one, and say which:
 
 ## Edit scope
 
-Edit only `<verification.dir>/INDEX.md` and the folders of the assets you maintain: verification.md, its feature files, and the helper scripts it owns. Never edit product code during a run: a behaviour the asset describes that the app no longer does is either drift (fix the asset) or a product bug (report it; do not paper over it in the asset).
+Edit only `<verification.dir>/INDEX.md` and the folders of the assets you maintain: `verification.md`, its feature files, and the helper scripts it owns. Never edit product code during a run: a behaviour the asset describes that the app no longer does is either drift (fix the asset) or a product bug (report it; do not paper over it in the asset).
 
 ## Pass
 

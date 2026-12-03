@@ -1,11 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { check } from "./check.mjs";
+import { check as checkTree } from "./check.mjs";
+
+// Every fixture is a deliberately partial tree, so these tests opt out of the `complete` rule.
+const check = (root) => checkTree(root, { partial: true });
 
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
-for (const rule of ["frontmatter", "links", "banned-skill", "reviewlooprc", "stale-ref", "credit", "house-rules", "settings", "worker", "manifest", "asset"]) {
+for (const rule of ["frontmatter", "links", "banned-skill", "reviewlooprc", "stale-ref", "credit", "house-rules", "settings", "worker", "manifest", "asset", "invocation"]) {
   test(`${rule}: the bad fixture reports exactly this rule`, () => {
     const found = check(fixture(`${rule}-bad`));
     assert.ok(found.length >= 1);
@@ -145,4 +148,65 @@ test("settings: a worker file under agents/ is checked too", async () => {
   assert.deepEqual(rules(found), ["settings"]);
   assert.match(found[0].message, /review\.missing is not in skills\/configure\/settings\.md/);
   assert.equal(found[0].path, "agents/how-worker.md");
+});
+
+const SIXTEEN = [
+  "blast-radius", "comment-adjudicator", "configure", "correct", "create-formal-verification",
+  "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
+  "maintain-verification", "review-loop", "statechart", "verify", "why",
+];
+
+test("complete: without the partial option, every one of the sixteen skills must exist", () => {
+  const found = checkTree(fixture("good"));
+  assert.deepEqual(rules(found), ["complete"]);
+  const present = ["configure", "how", "verify"];
+  assert.deepEqual(
+    found.map((v) => v.path).sort(),
+    SIXTEEN.filter((n) => !present.includes(n)).map((n) => `skills/${n}/SKILL.md`).sort(),
+  );
+});
+
+test("complete: a skill folder without its SKILL.md counts as missing", async () => {
+  const root = await variant({ "skills/verify/SKILL.md": null });
+  const found = checkTree(root).filter((v) => v.path === "skills/verify/SKILL.md");
+  assert.ok(rules(found).includes("complete"), "frontmatter reports the missing file as well; complete must too");
+});
+
+test("stale-ref: a worker file under agents/ is scanned too", async () => {
+  const root = await variant({ "agents/how-worker.md": (t) => `${t}\nSee poteto-mode and the **arena** skill.\n` });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["stale-ref"]);
+  assert.equal(found.length, 2);
+  assert.ok(found.every((v) => v.path === "agents/how-worker.md"));
+});
+
+test("links: a worker file under agents/ is scanned too", async () => {
+  const root = await variant({ "agents/how-worker.md": (t) => `${t}\nSee [the method](../skills/how/MISSING.md).\n` });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["links"]);
+  assert.equal(found[0].path, "agents/how-worker.md");
+});
+
+test("links: a worker file's relative link resolves from agents/", async () => {
+  const root = await variant({ "agents/how-worker.md": (t) => `${t}\nSee [the invoker](../skills/how/SKILL.md).\n` });
+  assert.deepEqual(check(root), []);
+});
+
+test("invocation: an owner-only skill without disable-model-invocation is reported", async () => {
+  const root = await variant({ "skills/configure/SKILL.md": (t) => t.replace("disable-model-invocation: true\n", "") });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["invocation"]);
+  assert.match(found[0].message, /configure must set disable-model-invocation: true/);
+});
+
+test("invocation: a model-invocable skill that sets disable-model-invocation is reported", async () => {
+  const root = await variant({ "skills/how/SKILL.md": (t) => t.replace("name: how\n", "name: how\ndisable-model-invocation: true\n") });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["invocation"]);
+  assert.match(found[0].message, /how must not set disable-model-invocation/);
+});
+
+test("settings: a backticked Markdown file name is not a setting", async () => {
+  const root = await variant({ "skills/hello/SKILL.md": (t) => `${t}\nThe repo's \`review.md\` file.\n` });
+  assert.deepEqual(check(root), []);
 });

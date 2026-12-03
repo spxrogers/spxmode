@@ -1,9 +1,20 @@
 #!/usr/bin/env node
-// Repo check for the spx plugin: `node scripts/check.mjs [root]`.
+// Repo check for the spx plugin: `node scripts/check.mjs [root] [--partial]`.
+// `--partial` (or `check(root, { partial: true })`) skips the `complete` rule, for the test fixtures,
+// which are deliberately partial trees. Without it every one of SKILLS must exist.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const SKILLS = [
+  "blast-radius", "comment-adjudicator", "configure", "correct", "create-formal-verification",
+  "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
+  "maintain-verification", "review-loop", "statechart", "verify", "why",
+];
+// Skills only the owner may start; every other skill in SKILLS must not set the flag.
+const OWNER_ONLY = ["maestro", "gauntlet", "lead-plan", "review-loop", "configure", "correct", "comment-adjudicator"];
+// A backticked `<section>.md` names a file (each section's instruction file is spxmode/<section>.md), not a setting.
+const FILE_EXTENSIONS = ["md"];
 const WORKER_SKILLS = [
   "verify", "how", "why", "blast-radius", "statechart", "create-verification",
   "maintain-verification", "create-formal-verification", "maintain-formal-verification",
@@ -97,7 +108,7 @@ function isUtcTimestamp(s) {
 
 const stripFences = (text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
 
-export function check(root) {
+export function check(root, { partial = false } = {}) {
   root = resolve(root);
   const found = [];
   const add = (rule, file, message) => found.push({ rule, path: relative(root, file) || ".", message });
@@ -108,6 +119,11 @@ export function check(root) {
     : [];
   const skillFile = (n) => join(skillsDir, n, "SKILL.md");
   const agentFile = (n) => join(root, "agents", `${n}-worker.md`);
+
+  // complete
+  if (!partial) {
+    for (const n of SKILLS) if (!existsSync(skillFile(n))) add("complete", skillFile(n), `the skill ${n} is missing; spx ships all ${SKILLS.length}`);
+  }
 
   // banned-skill
   for (const n of BANNED_SKILLS) {
@@ -126,10 +142,16 @@ export function check(root) {
     if (fm.name !== n) add("frontmatter", f, `name "${fm.name ?? ""}" must equal the folder name "${n}"`);
     if (!fm.description) add("frontmatter", f, "description is missing or empty");
     if (fm.context === "fork") add("worker", f, "SKILL.md must not set context: fork");
+    if (OWNER_ONLY.includes(n) && fm["disable-model-invocation"] !== "true") {
+      add("invocation", f, `${n} must set disable-model-invocation: true; only the owner starts it`);
+    }
+    if (SKILLS.includes(n) && !OWNER_ONLY.includes(n) && Object.hasOwn(fm, "disable-model-invocation")) {
+      add("invocation", f, `${n} must not set disable-model-invocation; the model may start it`);
+    }
   }
 
   // links
-  const linkFiles = [...walk(skillsDir).filter((f) => f.endsWith(".md")), join(root, "README.md")].filter(existsSync);
+  const linkFiles = [...walk(skillsDir), ...walk(join(root, "agents"))].filter((f) => f.endsWith(".md")).concat(join(root, "README.md")).filter(existsSync);
   for (const f of linkFiles) {
     const text = stripFences(read(f)).replace(/`[^`\n]*`/g, "");
     for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
@@ -155,7 +177,7 @@ export function check(root) {
   }
 
   // stale-ref
-  for (const f of walk(skillsDir)) {
+  for (const f of [...walk(skillsDir), ...walk(join(root, "agents"))]) {
     const text = read(f);
     for (const s of STALE) if (text.includes(s)) add("stale-ref", f, `stale reference: ${s}`);
   }
@@ -186,6 +208,7 @@ export function check(root) {
     for (const f of [...walk(skillsDir), ...walk(join(root, "agents"))].filter((p) => p.endsWith(".md"))) {
       for (const m of read(f).matchAll(/`([a-z][a-z0-9_-]*)\.([a-z][a-z0-9_-]*)`/g)) {
         const [token, section, key] = m;
+        if (FILE_EXTENSIONS.includes(key)) continue;
         const body = sections.get(section.toLowerCase());
         if (body === undefined) continue;
         if (!body.includes(`\`${key}\``)) {
@@ -307,8 +330,10 @@ export function check(root) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = process.argv[2] ?? ".";
-  const found = check(root);
+  const args = process.argv.slice(2);
+  const partial = args.includes("--partial");
+  const root = args.find((a) => a !== "--partial") ?? ".";
+  const found = check(root, { partial });
   if (found.length === 0) {
     const dir = join(resolve(root), "skills");
     const n = isDir(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "SKILL.md"))).length : 0;

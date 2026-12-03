@@ -1,5 +1,6 @@
 ---
 name: configure
+disable-model-invocation: true
 description: A fixture skill called configure.
 ---
 

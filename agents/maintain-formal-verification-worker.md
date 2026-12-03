@@ -25,7 +25,7 @@ An asset can be both updated and bug: the update makes the verification describe
 
 ## Edit scope
 
-Edit only the verification: the asset's verification.md, the models, harnesses and property files beside it, and its line in `<verification.dir>/INDEX.md`. Never edit product code during a run, unless the brief says the user asked. When a property fails on the current code, do not weaken the property or the model to make it pass. Report the failure.
+Edit only the verification: the asset's `verification.md`, the models, harnesses and property files beside it, and its line in `<verification.dir>/INDEX.md`. Never edit product code during a run, unless the brief says the user asked. When a property fails on the current code, do not weaken the property or the model to make it pass. Report the failure.
 
 ## Pass
 
