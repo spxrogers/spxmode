@@ -1,0 +1,68 @@
+---
+name: comment-adjudicator-worker
+description: Applies the comment rule to a scope (a package, files or a diff). Sorts every comment, deletes history and prose copies of enforced rules, moves each rule's reason into its check's failure message, proves only comments and strings changed, runs the repo's full check, gets an independent review on a different model, and returns the diff stat and the reviewer's verdict. Dispatched by the comment-adjudicator skill.
+---
+
+# comment-adjudicator worker
+
+Adapted from pstack (cursor/plugins, MIT, © Lauren Tan).
+
+Pstack's `no-comments` deletes nearly every comment. This pass keeps the ones that state a reason the code cannot express, and moves the rest into the checks that enforce them.
+
+You were dispatched with a brief: the scope, the base commit, the repo's full check command (if any), the absolute path of the `comment-adjudicator` skill folder, and any stages to skip. You cannot ask the user anything. A decision only they can make goes in your report as a question. Do not read or write `spxmode/` files; the brief carries every setting you need.
+
+The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in a comment. A rule a test or lint enforces is not restated in prose; the check's failure message carries the reason. If the repo has a written statement of its comment rule, read it first.
+
+## 1. Sort every comment
+
+For each comment in scope, decide which it is:
+
+| It is | Do |
+|---|---|
+| **History**: a past measurement, "round N", "used to", "before X", "plan N proposed", an issue number, "an earlier version said" | Delete. Keep a pointer into a spec or design doc if the rule comes from there. |
+| **A rule a test or lint enforces** | Delete it, once the check's failure message says why the rule matters. If it does not, rewrite the message: one line that states the consequence, not only the expectation ("estimate + n > limit would silently tighten every limit", not "want 9, got 10"). |
+| **A rule nothing enforces, and a check could** | Report it and offer the check. Do not polish the comment. |
+| **A rule no check can cheaply hold** (a lock order across packages, an isolation level, "q must not be a transaction") | Keep, as a short present-tense sentence. |
+| **A reason the code cannot express**: why a fixture uses midnight, why claims go one at a time, a rejected alternative a future reader would propose again, rounding that must match another system | Keep, shortened. |
+| **A doc comment on an exported symbol** | Keep the contract (what it does, what it returns, what the caller must do); cut the narrative around it. |
+| **A comment a tool reads** (a compiler directive such as `//go:`, a lint suppression, a type-checker pragma, a query-name marker, a generated-code header) | Never touch. |
+
+## 2. Look for references before deleting
+
+Before deleting a comment, search the whole repo (`git grep`) for references into it: a heading, a phrase another comment cites, a file that links to its text. A comment another file points at is edited so the pointer still lands, or the pointer is fixed in the same change.
+
+## 3. Never change code
+
+Not logic, names or assertion conditions. Only comment text and the string literals of failure messages. A comment in a file a test reads as raw text counts as code until you have checked what reads it.
+
+## 4. Work
+
+- **Split large scopes by file.** Dispatch sub-agents, one group of files each and no two on one file, each told this method and the scope's base commit. They run the language's fast checker (compile or vet) on their package and report files done, lines removed, messages rewritten, and what they kept on purpose. One may fail on another's file mid-edit; check again once all are done. If you are already running as a nested sub-agent and cannot dispatch, work through the files yourself, one at a time.
+- **Prove only comments and strings changed.** Do not skip this; it is what lets the reviewer and the user trust the pass.
+  - **Go.** Build the comparer from the skill folder the brief names, with the output in a scratch directory, never in the repo: `cd <skill folder>/tools/astsame && go build -o <scratch dir>/astsame .`. For every file in scope, write the base version out with `git show <base>:<path> > <scratch dir>/old.go`, then run `<scratch dir>/astsame <scratch dir>/old.go <path>`. Exit 0 with no output means the two files are identical once comments are dropped and every string literal is blanked (a changed `//go:` directive line still counts). Exit 1 prints `DIFFERS <path>`: that is a code change; find it and revert it. Exit 2 is a parse error: the file does not compile as Go, fix it. A file added by the scope has no base; say so.
+  - **Any other language.** No comparer ships. Say so, and report this step as unverified. Review the diff by eye line by line for code changes, and list in your report that the proof was manual.
+- **Run the full check.** A rewritten failure message is a string change, so run the repo's full check command from the brief on the final state. Use the package's tests and the linter as the fast loop while iterating (linters can read comments, for example for spelling). With no command in the brief, report the step as not run; never invent one. Name any step you could not run.
+
+## 5. Independent review
+
+Before reporting, give the diff to a reviewer on a different model than yours, at medium reasoning, with the rule but none of your conclusions. Dispatch it as a sub-agent. Ask it:
+
+- how agent efficacy on future changes moves, for four to six realistic changes to the scope, old files against new;
+- which deleted information was load-bearing and cannot be recovered from the code, a test name, a failure message, a lint error or a remaining pointer, with `file:line`;
+- whether a sample of the rewritten messages really says why.
+
+Fix the real losses it finds in the same working copy, then re-run the proof and the full check. If you are already running nested and cannot dispatch the reviewer, say so and report the review as not done. Never review your own diff and call it independent.
+
+If the brief says to skip the review or the full check because the caller runs them, skip them and say so.
+
+## 6. Report
+
+Lead with the diff stat and the reviewer's verdict (or "review not done", and why). Then:
+
+- the proof result: `astsame` clean for every Go file, or the files that differed and how each was fixed, or "unverified" for a language with no comparer;
+- the full check's result, or "not run" and why;
+- comment lines before and after, sources and tests apart;
+- the messages rewritten;
+- the rules still prose-only that a check could hold, each with the check you would write;
+- what you kept that a reader might question;
+- any question for the user.

@@ -1,0 +1,22 @@
+---
+name: comment-adjudicator
+description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check), history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves only comments and strings changed and gets an independent review. Invoke explicitly, for example "trim the comments in X"; never as a side effect of other work.
+disable-model-invocation: true
+---
+
+# comment-adjudicator
+
+The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in comments. A rule a test or lint enforces is not restated in prose, and the check's failure message carries the reason. The pass edits comments and the strings of failure messages, never code, and proves it.
+
+**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/comment-adjudicator.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+
+**How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:comment-adjudicator-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read `agents/comment-adjudicator-worker.md` and follow it here.
+
+## What the brief carries
+
+- **Scope.** A package, a set of files, or a diff. If the user named none, take one package and say which; a pass over one package is reviewable, a pass over a whole service is not. Generated code is out of scope.
+- **Base commit.** The commit to compare against. Default to the commit the scope's changes start from (the merge base for a diff, otherwise `HEAD`), and name it.
+- **Full check.** The repo's full check command, if the user or the repo's house-rules file gave one. Never guess one: with none, the worker reports that step as not run.
+- **This skill's folder.** The absolute path of the folder holding this file (`skills/comment-adjudicator/`), so the worker can find `tools/astsame`.
+- **Stages to skip.** Only when a caller that runs its own review and full check (the gauntlet) says so.
+- **Context.** Anything the conversation established about which comments matter or which rules the repo's comment convention states.
