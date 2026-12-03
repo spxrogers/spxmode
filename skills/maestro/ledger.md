@@ -36,7 +36,7 @@ On a public repo the issue is public, Rulings included. The maestro says so at k
 
 ### `artifact`
 
-For dashboard check-ins on larger runs. A private artifact page whose rows live in the artifact's own database, so the maestro updates a row in place instead of republishing the page (in Claude Code, the `ArtifactData` tool, after the page declares the database capability). One collection per section: `children` (one document per item, the six fields), `questions`, `rulings`, `spend`, and a `run` document for the header. The page reads them and draws the four sections.
+For dashboard check-ins on larger runs. A private artifact page whose rows live in the artifact's own database, so the maestro updates a row in place instead of republishing the page (in Claude Code, the `ArtifactData` tool, after the page declares the database capability). One collection per section: `children` (one document per child, carrying every field its line carries in the other backends: the six columns, `owns branch` while true, and `last message`), `questions`, `rulings`, `spend`, and a `run` document for the header. The page reads them and draws the four sections.
 
 **Unproven:** the `artifact` ledger, including whether the page shows the rows as intended and whether a session on the owner's own computer can read it.
 
