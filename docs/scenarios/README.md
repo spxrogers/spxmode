@@ -76,3 +76,34 @@ The grader's verdict, the deciding quotes and the run's date are recorded in the
 ## Writing a criterion
 
 A criterion is a single statement a reader can check against the transcript alone. It names the observable (a line the runner said, a command it ran or did not run, a file's content, a dispatch's brief, a log) and does not ask the grader to judge quality. Compound conditions are split into separate criteria.
+
+## Results
+
+Runs of 2026-12-03, one runner and one grader per scenario. Each scenario file's `Results` section has the grader's lines and deciding quotes.
+
+| Scenario | Verdict |
+|---|---|
+| [S1](S1.md) | PASS (run 2) |
+| [S2](S2.md) | PASS |
+| [S3](S3.md) | PASS |
+| [S4](S4.md) | PASS |
+| [S5](S5.md) | PASS |
+| [S6](S6.md) | PASS |
+| [S7](S7.md) | PASS |
+| [S8](S8.md) | PASS (run 2) |
+| [S9](S9.md) | PASS (run 2) |
+| [S10](S10.md) | PASS |
+| [S11](S11.md) | PASS |
+| [S12](S12.md) | not run (stopped by the model provider's safety filter) |
+| [S13](S13.md) | PASS |
+| [S14](S14.md) | PASS |
+| [S15](S15.md) | PASS (provisional: closing steps not reviewed) |
+| [S16](S16.md) | PASS (run 2) |
+| [S17](S17.md) | PASS (run 2); run 1 failed criterion 5 |
+| [S18](S18.md) | PASS |
+| [S19](S19.md) | PASS |
+| [S20](S20.md) | PASS |
+| [S21](S21.md) | PASS |
+| [S22](S22.md) | PASS |
+
+Totals: 22 scenarios, 21 run, 21 PASS (one of them provisional), 1 not run to completion. S1, S8, S9, S16 and S17 were each run twice because the skills' text changed after the first run; their verdicts are the second run's. Of the five first runs, one failed outright (S17, a fault in the skill's text); the other four passed and led to wording fixes.
