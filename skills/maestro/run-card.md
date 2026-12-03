@@ -11,6 +11,7 @@ Workers   cloud child sessions and sub-agents   (or: sub-agents only, not a clou
 Spend     readable, enforcing the ceiling        (or: not readable: the owner is monitoring)
 Device    needed for items <n, n>                (or: not needed)
 Merge     squash allowed; required checks: <names, or none>
+Plugin    spx declared and enabled in the repo's settings   (or: not declared: children reach spx skills only at <spx root>, if it exists in their session)
 
 | setting                       | in force          | from                 |
 |-------------------------------|-------------------|----------------------|

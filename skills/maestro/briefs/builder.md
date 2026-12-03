@@ -1,6 +1,6 @@
 # Builder brief
 
-For a worker that builds one item, and for a planner (whose goal is the plan only). Fill every slot; delete a slot's guidance once filled; write "none" in a slot that has nothing rather than dropping it. The brief must stand alone: the builder has none of the maestro's context.
+For a worker that builds one item, and for a planner (whose goal is the plan only). Fill every slot; delete a slot's guidance once filled; write "none" in a slot that has nothing rather than dropping it. The brief must stand alone: the builder has none of the maestro's context. Fill every `<spx root>` with the absolute path of the maestro's own spx plugin root, two levels above the maestro skill's base directory: the child never loaded an spx skill, so it has no base directory of its own to start from.
 
 ```
 # <Build | Plan>: <item>: <outcome in plain words>
@@ -46,12 +46,14 @@ Stop and message <parent> before going on if:
 <How "done" is proven:>
 - each new test seen to fail by a one-line break of the code it proves, then the break undone;
 - use it through its real entry point; if the repo has verification assets that cover the change,
-  run /spx:verify (if the skill cannot be invoked, read its `SKILL.md` under this plugin's `skills/` folder and follow it);
+  run /spx:verify (if the skill cannot be invoked, read `<spx root>/skills/verify/SKILL.md` and follow it;
+  if that path is absent in your session, locate the installed spx plugin's `skills/verify/SKILL.md`);
 - the repo's full check on the PR's head commit, with its result and that commit in the PR body;
 - anything you could not verify, named as unverified in the PR body.
-<For a planner: the plan written with /spx:lead-plan (or, if the skill cannot be invoked, by reading its
-`SKILL.md` under this plugin's `skills/` folder and following it), reviewed as it says, the review recorded in the plan, and its
-"Under a maestro" block filled in with <parent> as the parent.>
+<For a planner: the plan written with /spx:lead-plan (or, if the skill cannot be invoked, by reading
+`<spx root>/skills/lead-plan/SKILL.md` and following it; if that path is absent in your session, locate
+the installed spx plugin's `skills/lead-plan/SKILL.md`), reviewed as it says, the review recorded in
+the plan, and its "Under a maestro" block filled in with <parent> as the parent.>
 
 ## Prohibitions
 Never commit on main, never merge your PR, never deploy, apply labels or delete branches.

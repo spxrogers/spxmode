@@ -138,7 +138,11 @@ ask the owner a question before it dispatches.
   `comment-adjudicator` set `disable-model-invocation`. Skills whose product is a report or an
   asset (`how`, `why`, `blast-radius`, `verify`, `statechart` and the four verification skills)
   may be started by the model. A skill that runs another and cannot invoke it reads that skill's
-  `SKILL.md` under the plugin's `skills/` folder and follows it.
+  `SKILL.md` under the plugin's `skills/` folder and follows it. A brief or plan that goes to
+  another session names the plugin, `spx`, and gives the sender's plugin root as an absolute path,
+  falling back to the installed spx plugin's `skills/<name>/SKILL.md` where that path is absent;
+  at kickoff the maestro confirms child sessions will have the plugin (the repo's settings declare
+  the marketplace and enable it), and says so on the run card if not (2026-12-03).
 - **A worker reports, it does not narrate.** Its reply is the result, the evidence and where it
   is, what could not be done, and any question for the owner.
 

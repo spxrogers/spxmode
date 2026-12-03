@@ -1,6 +1,6 @@
 # Reviewer brief
 
-For a worker that reviews one PR: a single pass for the "docs or small" depth, or a `/spx:gauntlet` run for "normal" and "risky". Fill every slot.
+For a worker that reviews one PR: a single pass for the "docs or small" depth, or a `/spx:gauntlet` run for "normal" and "risky". Fill every slot. Fill `<spx root>` with the absolute path of the maestro's own spx plugin root, two levels above the maestro skill's base directory: the child never loaded an spx skill, so it has no base directory of its own to start from.
 
 **The brief never holds the maestro's verdict.** No "this looks fine", no "I think the bug is in X", no summary of what the builder believes. A reviewer told the answer finds it. List claims to verify and angles to attack instead.
 
@@ -25,8 +25,9 @@ not a finding.>
 ## What to run
 <One of:>
 - One review pass: read the whole diff against the item and the repo's rules; report findings.
-- /spx:gauntlet on this PR, to its verdict (if the skill cannot be invoked, read its `SKILL.md`
-  under this plugin's `skills/` folder and follow it). You are under a maestro: do not merge,
+- /spx:gauntlet on this PR, to its verdict (if the skill cannot be invoked, read
+  `<spx root>/skills/gauntlet/SKILL.md` and follow it; if that path is absent in your session,
+  locate the installed spx plugin's `skills/gauntlet/SKILL.md`). You are under a maestro: do not merge,
   whatever the repo's gauntlet settings say. Report its verdict line exactly as it prints it:
   GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>.
 
