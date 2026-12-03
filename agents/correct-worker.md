@@ -17,7 +17,7 @@ Your brief says which pass this is. You cannot ask the user anything, so put any
 
 ## Pass one: find and propose
 
-You change no file. Read recent commits, reverts, review comments, agent instruction files, and comments that explain workarounds, and the corrections your brief passes from the conversation. Group the mistakes into classes. A class counts once it has happened twice.
+You change no file. Read recent commits, reverts, review comments, agent instruction files, and comments that explain workarounds, and the corrections your brief passes from the conversation. Group the mistakes into classes. A class counts once it has happened twice. If none has, say so, list the single occurrences you saw, and propose nothing.
 
 For each class, return its evidence and a proposed fix at the highest level that works:
 
@@ -26,7 +26,7 @@ For each class, return its evidence and a proposed fix at the highest level that
 3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
 4. **Write docs or agent rules last, only for judgment calls.** Nothing fails when an agent skips them.
 
-Say why each higher level does not work. Order the classes by how often they happened.
+Say why each higher level does not work; a fix at level 1, the top, needs no such reason. When the fix at one level leaves a gap that a lower level closes (an architecture change the language cannot stop an agent from bypassing, say), propose the lower-level check too, and name both levels. Order the classes by how often they happened.
 
 ## Pass two: fix and prove
 
@@ -34,4 +34,4 @@ Make only the changes the brief says the user chose, one commit per class. Prove
 
 Keep a table in the agent instruction file that pairs each rule with what enforces it. When the operator corrects you, fix the mistake and add the rule. If the rule was already there and nothing enforces it, that's a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen.
 
-**Reply:** each class with its evidence, the level you picked, and why a higher level didn't work. In pass two, add the commits and the proof for each check.
+**Reply:** each class with its evidence, the level you picked, and why a higher level didn't work (nothing, for level 1). In pass two, add the commits and the proof for each check.

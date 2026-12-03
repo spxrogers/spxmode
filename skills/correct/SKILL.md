@@ -18,4 +18,4 @@ Finds the mistakes agents keep repeating and makes each impossible. It runs in t
 - Any corrections the user made in the current conversation. The worker cannot see it, and each correction is evidence of a class.
 - **Second dispatch:** the classes the user chose, each with the evidence from the first pass (the commits, reverts or corrections that showed the mistake) and the fix proposed for it.
 
-Between the passes, show the user the classes and proposed fixes and ask which to fix. Dispatch the second pass only with their answer. Relay each class, the level picked, and why a higher level did not work.
+Between the passes, show the user the classes and proposed fixes and ask which to fix. Dispatch the second pass only with their answer. Relay each class, the level picked, and why a higher level did not work (level 1 needs no reason). You may condense the worker's report, but keep every class, its evidence, its level and reason, and every question it returned.
