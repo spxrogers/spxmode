@@ -1,0 +1,65 @@
+# Builder brief
+
+For a worker that builds one item, and for a planner (whose goal is the plan only). Fill every slot; delete a slot's guidance once filled; write "none" in a slot that has nothing rather than dropping it. The brief must stand alone: the builder has none of the maestro's context.
+
+```
+# <Build | Plan>: <item>: <outcome in plain words>
+
+## Role and authority
+You are a <builder | planner> for <owner/repo>, started by <parent>, the coordinator for this repo.
+The owner gave a go for this work on <date>. <parent> is your route to the owner.
+
+## CLAUDE.md overrides
+Read CLAUDE.md first. It overrides anything in this brief where they disagree; if they do,
+tell <parent>.
+
+## Goal and why
+<What should be true when you are done, and why it matters, in two or three sentences.
+Acceptance criteria someone can check.>
+
+## Triage (verify this yourself)
+<What the maestro found while triaging: files, lines, the likely shape of the fix.
+This is a starting point, not a fact. Check it against the code before you rely on it.>
+
+## File scope
+<The files or areas this work may change. Anything else is out of scope.>
+Start from main at <full SHA of main's head now>. Work only on branch <branch>.
+
+## Ruled out
+<Approaches, scope or changes already decided against, and by whom.>
+
+## Allowed installs
+<Exactly what may be installed: the repo's own pinned toolchain, a named browser for e2e,
+or none. Anything not named here needs a question first.>
+
+## Stop conditions
+Stop and message <parent> before going on if:
+- the work needs a change outside the file scope, a new dependency, a migration, or a change
+  to what data the product stores;
+- the code and the repo's spec or design disagree;
+- a check fails twice for a reason you cannot explain;
+- <item-specific conditions>.
+
+## Proof required
+<How "done" is proven:>
+- each new test seen to fail by a one-line break of the code it proves, then the break undone;
+- use it through its real entry point; if the repo has verification assets that cover the change,
+  run /spx:verify;
+- the repo's full check on the PR's head commit, with its result and that commit in the PR body;
+- anything you could not verify, named as unverified in the PR body.
+<For a planner: the plan written with /spx:lead-plan (or by reading that skill's files and
+following them), reviewed as it says, the review recorded in the plan, and its
+"Under a maestro" block filled in with <parent> as the parent.>
+
+## Prohibitions
+Never commit on main, never merge your PR, never deploy, apply labels or delete branches.
+<Item-specific prohibitions.>
+
+## Send back
+When the PR is open and its check is green on the head: DONE with pr:, head:, check:, link:.
+<For a planner: DONE with link: to the plan file and the branch it is on, and the plan's
+assumed decisions listed in the message, and the review marked as recorded in the plan.>
+Then wait: a reviewer may send findings.
+```
+
+Then paste [the fixed footer](footer.md), verbatim.
