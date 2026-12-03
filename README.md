@@ -1,1 +1,83 @@
 # spxmode
+
+spxmode is a Claude Code plugin of sixteen agent skills: orchestrating a build across several sessions, planning a change a fresh session can run, reviewing and gating a pull request, writing and rerunning verification, and explaining or correcting a codebase. The skills share one set of settings, so a repo keeps only its own house rules. It is the author's own workflow, published so anyone can use it; its defaults are his.
+
+## Install
+
+```
+/plugin marketplace add spxrogers/spxmode
+/plugin install spx@spxmode
+```
+
+Every skill then runs under the `spx:` prefix, for example `/spx:review-loop`.
+
+To make a repo carry the setup, declare the marketplace and enable the plugin in the repo's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "spxmode": { "source": { "source": "github", "repo": "spxrogers/spxmode" } }
+  },
+  "enabledPlugins": { "spx@spxmode": true }
+}
+```
+
+## The skills
+
+Seven skills are started by you and Claude never starts them by itself (they are marked `disable-model-invocation`): `review-loop`, `lead-plan`, `maestro`, `gauntlet`, `configure`, `correct` and `comment-adjudicator`. Claude may start the other nine when your request fits their description.
+
+| Group | Skill | Use it when |
+|---|---|---|
+| Orchestration | `maestro` | You want this session to coordinate one repo: take work from its issues or plan files, fan it out to builder, reviewer and investigator workers, answer their questions, and merge behind its own gate. Cloud sessions are needed for child sessions. |
+| | `lead-plan` | The intent for a multi-step change is agreed and the build is too big for this conversation, so it should be written as a plan a fresh session can run. |
+| Review and merge confidence | `review-loop` | You want a pull request reviewed by four lenses in parallel (correctness, adversarial, API design, test rigor), round after round, until a round converges or the budget runs out. |
+| | `gauntlet` | You want a change taken through every check the repo has, stage by stage, ending in GO, HOLD or NO-GO on a named commit, optionally merging on GO. |
+| | `comment-adjudicator` | You want the comment rule applied to a scope: each comment kept, cut or turned into a check, with proof that only comments and string literals changed. |
+| Verification | `verify` | You want to run the repo's verification assets (recipes that drive the real app or check a formal model), or before calling work done. |
+| | `create-verification` | The repo has no scripted way to prove its UI, CLI or service behaviour, and you want a drive asset written and proved once end to end. |
+| | `maintain-verification` | The drive assets or their index may be stale after the app changed. |
+| | `create-formal-verification` | Concurrency, retries, state machines, parsers or unsafe code need more than tests, and you want a formal model or proof that `verify` can rerun. |
+| | `maintain-formal-verification` | Code a formal model covers has changed, and you want to know whether a failure is drift in the model or a bug in the code. |
+| | `statechart` | You want a TLA+ model of a flow or protocol checked, and drawn as a Mermaid statechart, with the shortest path to each rule-breaking state. |
+| Understanding and quality | `how` | You ask how a subsystem works, want a walkthrough before changing something, or ask where a piece of code should live. |
+| | `why` | You ask why something works the way it does: a decision, a tradeoff, a regression or a threshold. The answer is cited. |
+| | `blast-radius` | You want to know what a change could break elsewhere before it ships, with the one safety fact proved by running real code. |
+| | `correct` | An agent keeps making the same mistake in this repo, and you want each one made impossible: architecture first, then types, a lint, a test, and docs last. |
+| Setup | `configure` | You want to set a repo up for spxmode, change its settings, or convert the config file of the retired review-loop plugin. |
+
+Eleven skills do big work (`verify`, `how`, `why`, `blast-radius`, `statechart`, `create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification`, `correct`, `comment-adjudicator`). Each runs as a thin invoker plus a worker agent, so the main session's context holds the result and not the work.
+
+## A repo's house rules
+
+A repo keeps its rules in a `spxmode/` folder:
+
+- `spxmode/spxmode.md` holds settings, and only the ones that differ from the defaults.
+- `spxmode/<skill>.md` holds one skill's instructions for this repo, for example `spxmode/review-loop.md`.
+
+A skill reads `spxmode/spxmode.md` and its own file, never another skill's. A setting resolves in this order: the value given when you invoke the skill (that run only, never written), then the repo's `spxmode/spxmode.md`, then the default in `skills/configure/settings.md`.
+
+`/spx:configure` creates the folder, walks the settings one question at a time, writes only the differences, and converts the config file of the retired review-loop plugin. `/spx:configure maestro` does one section.
+
+## Tools
+
+`statechart` needs Java and the TLC jar (`tla2tools.jar`). spxmode pins its own in `tools/mise.toml` and installs them through mise on first use, unless the repo pins its own.
+
+## Status
+
+This is v0.1.0. The scenario runs in `docs/scenarios/` are the only testing so far: 22 scenarios, 21 run and all 21 PASS (one provisional); one was not run to completion (see that folder's README). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+
+Unproven, to be tested in real use:
+
+- `maestro` and `lead-plan` in this format, end to end.
+- The `github` mailbox: whether a local session acts on mailbox tasks after the standing prompt. On a public repo the author check carries the weight.
+- The `artifact` ledger, and whether a local session can read an artifact.
+- How the maestro reads each child's spend to enforce the ceiling.
+- Every ported pstack skill except `statechart`.
+
+Each is marked unproven in the skill's own text until a real run confirms it.
+
+## Credits
+
+Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. spxmode itself is MIT (`LICENSE`).
+
+spxmode supersedes `spxrogers/review-loop`.
