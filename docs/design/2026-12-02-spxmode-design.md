@@ -131,6 +131,14 @@ ask the owner a question before it dispatches.
   and returns the diff stat and its reviewer's verdict.
 - **No pointless nesting.** Subagents nest at most three deep. An invoker that is already running
   inside a subagent runs the method inline, by reading the worker's file, and does not dispatch.
+  It finds that file under the plugin's root, two levels above its own base directory, never in
+  the repo it works on (2026-12-03).
+- **Who may start a skill** (2026-12-03). Skills that orchestrate or change the repo are started
+  by the owner only: `maestro`, `gauntlet`, `lead-plan`, `review-loop`, `configure`, `correct` and
+  `comment-adjudicator` set `disable-model-invocation`. Skills whose product is a report or an
+  asset (`how`, `why`, `blast-radius`, `verify`, `statechart` and the four verification skills)
+  may be started by the model. A skill that runs another and cannot invoke it reads that skill's
+  `SKILL.md` under the plugin's `skills/` folder and follows it.
 - **A worker reports, it does not narrate.** Its reply is the result, the evidence and where it
   is, what could not be done, and any question for the owner.
 
@@ -224,7 +232,8 @@ running.
   force.
 - The maestro executes nothing in the repo, except an edit the owner explicitly asks it to make.
 - The maestro is the only merger, behind a gate: a `gauntlet` GO (or a HOLD the owner has signed
-  off) on the exact head commit, that head containing current main (checked by the maestro), a
+  off) on the exact head commit, or, for the two light review tiers, a clean light review on that
+  head (*Review depth*, below; 2026-12-03); that head containing current main (checked by the maestro), a
   file-list check, the PR's own checks green on that commit (it waits for running ones, and asks
   the owner about a failed one), and a squash with the full expected head SHA.
 - Children report by message to their parent session; a final chat reply never arrives.
@@ -259,6 +268,11 @@ or small: one Sonnet pass. Normal: `gauntlet`. Risky (migrations, auth, privacy,
 money): `gauntlet` plus a second opinion from the investigator model. New here: when correctness depends on the order
 of concurrent events (leases, locks, retries, webhooks out of order), the maestro may add a
 `statechart` investigation. Thresholds are settings.
+
+**The light tiers do not run the gauntlet** (owner, 2026-12-03). A small fix (the maestro checks
+it) and docs or small changes (one reviewer pass) skip it: a clean light review on the exact head
+stands in for the gauntlet GO, and the rest of the gate applies. His examples: the full check is
+not run on docs-only changes, and small changes get a single-pass review, not the review loop.
 
 **Large planned items: a lead under a maestro.** When an item needs two or more checkpoints, or
 tasks that can run in parallel, the maestro runs it through `lead-plan`. Anything smaller gets a
@@ -341,6 +355,10 @@ after the review (for a failed verification or a red full check) goes back throu
 as a review of that fix, then `verify` and the full check again; after two such loops the run
 stops and reports.
 
+**Stage edits are pushed** (2026-12-03). A stage that edits files (`comment-adjudicator`, the
+maintain skills, each fix) commits its edits on the target's branch, and pushes them when the
+target is a PR, before the next stage starts. The verdict names that pushed head.
+
 **Coverage gaps.** A changed area that no verification asset covers is listed in the report with
 an offer to run `create-verification`. The gauntlet never creates one itself.
 
@@ -351,8 +369,11 @@ migration and what reads the changed columns. A hold never stops the stages from
 changes a clean result from GO to HOLD, with the evidence, until the owner signs off.
 
 **Verdict.** One report: each stage with its result and evidence, the coverage gaps, the holds,
-and GO, HOLD or NO-GO on a named commit. On GO it reports "ready" and merges nothing, unless the
-repo sets `on_go: merge`. Under a maestro it never merges: the maestro does.
+and the verdict line. That line is always three tokens, `GAUNTLET
+<GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>` (2026-12-03), so a parent can read it
+and check the SHA against the PR's head. On GO it reports "ready" and merges nothing, unless the
+repo sets `on_go: merge`. Under a maestro it never merges: the maestro does. A target with no PR
+is never merged (2026-12-03).
 
 **The PR's own checks.** Some repos gate pull requests with hosted CI, and others run their suite
 in the session as `full_check` because hosted minutes are scarce; a repo normally does one or the
@@ -369,7 +390,8 @@ It never merges over a pending or failed check. The maestro, as the merger under
 same rule.
 
 The owner can skip or narrow a stage at invocation ("gauntlet without review-loop"); the report
-says which stages did not run, and a run with a skipped stage is never reported as a plain GO.
+says which stages did not run, and a run with a skipped stage is never reported as a plain GO: its
+verdict is `GO-PARTIAL`, or `HOLD-PARTIAL` when a hold applies, never "GO (partial)" (2026-12-03).
 
 ## lead-plan
 
@@ -402,7 +424,7 @@ move the folder with the `verification.dir` setting.
 |---|---|
 | `name` | The asset's name, equal to its folder |
 | `kind` | `drive` (walks the real app the way a user does) or `formal` (a model checked by a tool) |
-| `covers` | The paths or globs of the code it verifies |
+| `covers` | The paths or globs of the code it verifies; a directory covers everything under it (2026-12-03) |
 | `use_when` | One line: the change or doubt that should make someone run it |
 | `confirmed_at` | When it was last confirmed to describe the code: a UTC timestamp, such as `2026-12-03T14:05:00Z` |
 | `confirmed_at_hash` | The commit it was confirmed against |
@@ -410,7 +432,8 @@ move the folder with the `verification.dir` setting.
 **Body.** A `drive` asset has pstack's sections: Launch, Doctor, Drive, Evidence, Cleanup, and a
 feature map. A `formal` asset states the property and the harm in one plain sentence each, names
 the tool, the bounds and what is left out, gives the one command that runs it, and records a
-broken variant the check was seen to catch.
+broken variant the check was seen to catch. It records the tool version it was confirmed with; a
+run on another version still runs and says so (2026-12-03).
 
 **The skills.**
 
@@ -424,6 +447,8 @@ broken variant the check was seen to catch.
   asset drifted or the code has a bug.
   The hash is exact, but a squash merge can leave it unreachable. When it is, they fall back to
   commits to the covered paths since `confirmed_at`, and say so.
+  With nothing selected they report "not checked", never "clean"; so is any asset they did not
+  select (2026-12-03).
 - **`verify`** runs assets. `/spx:verify a,b` runs the named ones; with no argument it runs every
   asset whose `covers` matches the current diff, and says which it chose and which it skipped. A
   `drive` asset is followed as written; a `formal` one is handed to its tool (`statechart` for
@@ -446,14 +471,18 @@ failure messages, greps the whole repo for references into a comment before dele
 that only comments and strings changed, and gets an independent review on a different model.
 
 Stack-neutral in spxmode: the proof step ships a comparer for Go (the one used in the pilot). For a
-language with no comparer, the pass says so and reports that step as unverified.
+language with no comparer, the pass says so and reports that step as unverified. The Go comparer
+never ignores import paths, struct tags, directives or a cgo preamble, and with `-strings` it lists
+every changed string for the worker to check (2026-12-03).
 
 ## Tools
 
 spxmode ships its own pinned tools as a supplement: Java (Temurin) and the TLC jar pinned by URL
 and sha256, and the chart renderer (Pele) pinned by version, installed outside the consuming repo
 on first use. A repo that pins its own (through mise) says so in `spxmode/spxmode.md` and its pins are used
-instead. mise is the installer for spxmode's own tools, and the statechart driver runs on Node
+instead. `tools.java` and `tools.tlc` are independent: a repo can pin one and take spxmode's other,
+and the statechart driver learns the repo's choice through the `SPX_TOOLS` environment variable
+(2026-12-03). mise is the installer for spxmode's own tools, and the statechart driver runs on Node
 22.18 or later, or Bun, as pstack's does. On a machine with neither mise nor a usable runtime the
 skill names what is missing and stops; it never installs mise itself (session's call).
 spxmode's own repo runs the statechart driver's tests in its own CI, so no consuming
