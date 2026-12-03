@@ -10,7 +10,7 @@ parts come in this order and none is left out; a part with nothing in it says so
 ## gauntlet report
 
 Target: <PR link, or branch> · base <full base SHA> · head <full head SHA>
-Settings: <one line naming the values that came from the invocation, or "repo file and defaults">
+Settings: <one line: the values that came from the invocation, if any, then "repo file and defaults", or "defaults (no spxmode/spxmode.md)" when the repo has no `spxmode/spxmode.md`>
 
 | Stage | Result | Evidence | Where |
 |---|---|---|---|
@@ -51,7 +51,9 @@ GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
 - **Where** points at something the reader can open: a commit, a link, a file path.
 - On a NO-GO, the first line after the table names the stage that stopped the run and the
   evidence that stopped it.
-- The verdict line ends the report (only the merge line below may follow it) and is written
+- When a GO reports "ready" and merges nothing (`gauntlet.on_go` is `report`, or the target has
+  no PR), that sentence is the line just above the verdict line, never after it.
+- The verdict line is the last line of the report (only the merge line below may follow it) and is written
   exactly as shown: three tokens, `GAUNTLET`, the verdict, then the full pushed head SHA the
   stages ran on. With anything under *Not run*, a result that is not `NO-GO` is `HOLD-PARTIAL`
   when a hold applies and `GO-PARTIAL` otherwise; prose elsewhere may say "GO (partial)" or

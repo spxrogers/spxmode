@@ -1,7 +1,7 @@
 ---
 name: gauntlet
 disable-model-invocation: true
-description: Use to take a change (a pull request, a branch or the current diff) through every check the repo has, one stage after another, and end in a verdict (GO, HOLD or NO-GO, or a partial GO or HOLD when a stage was skipped) on a named commit. Its stages are other spx skills (comment-adjudicator, review-loop, the two maintain-verification skills, verify) between the repo's fast and full check commands. Use when the owner says "run this through the gauntlet", optionally "merge on GO" or "without <stage>", or when a maestro's reviewer brief says to run /spx:gauntlet.
+description: Use to take a change (a pull request, a branch or the current diff) through every check the repo has, one stage after another, and end in a verdict (GO, HOLD or NO-GO, or a partial GO or HOLD when a stage was skipped) on a named commit. Its stages are other spx skills (comment-adjudicator, review-loop, the two maintain-verification skills, verify) between the repo's fast and full check commands. Use when the owner says "run this through the gauntlet", optionally "merge on GO" or "without <stage>", or when a maestro's reviewer brief tells its reviewer to read this skill's file and follow it.
 ---
 
 # gauntlet
@@ -27,7 +27,7 @@ Settings: `gauntlet.fast_check`, `gauntlet.full_check`, `gauntlet.on_go`, `gaunt
 5. **verify**, for those same assets, `drive` and `formal`: `/spx:verify <names>`. Keep where it saved its evidence (screenshots, video, model-checker output); holds show it.
 6. **Full check.** Run `gauntlet.full_check`, the repo's whole suite, once, on the final commit. It runs again only through the fix loop (*Stops*), on that loop's new head.
 
-An unset `gauntlet.fast_check` or `gauntlet.full_check` does nothing. Never infer a command from the repo (a Makefile, a `package.json` script, a CI file): the stage's report row reads `not set`, so a GO never implies a suite ran when none did. An unset check is not a skipped stage.
+An unset `gauntlet.fast_check` or `gauntlet.full_check` does nothing. Never infer a command from the repo (a Makefile, a `package.json` script, a CI file, or an instruction file such as `CLAUDE.md` or `AGENTS.md`): the stage's report row reads `not set`, so a GO never implies a suite ran when none did. An unset check is not a skipped stage.
 
 No asset covering the diff is not a failure either: stages 4 and 5 report that nothing matched, and the changed areas go under coverage gaps.
 
@@ -39,7 +39,7 @@ No asset covering the diff is not a failure either: stages 4 and 5 report that n
 
 ## Coverage gaps
 
-A changed area that no verification asset's `covers` matches is listed in the report, with an offer to run `/spx:create-verification` for it. The gauntlet never creates an asset itself, and a gap does not change the verdict.
+A gap is a changed non-test source path that no verification asset's `covers` matches; test files do not count as changed areas. Each gap is listed in the report, with an offer to run `/spx:create-verification` for it. The gauntlet never creates an asset itself, and a gap does not change the verdict.
 
 ## Holds
 
@@ -57,7 +57,7 @@ Some repos gate pull requests with hosted CI; others run their suite in the sess
 
 Before any merge:
 
-- **Any check running:** wait for it. Subscribe to the PR's activity where the session can; otherwise look again at intervals matched to how long these checks usually take. Give up after `gauntlet.pr_check_wait_minutes`: merge nothing, stop waiting, and report in plain words that the PR's checks were still running after that many minutes, naming each one still running.
+- **Any check running:** wait for it. Subscribe to the PR's activity where the session can; otherwise read them again at intervals: start from how long these checks usually take, if the host shows it; otherwise read every few minutes; never more often than once a minute. Give up after `gauntlet.pr_check_wait_minutes`: merge nothing, stop waiting, and report in plain words that the PR's checks were still running after that many minutes, naming each one still running.
 - **All green, or the PR has none (`none`):** merge.
 - **Any check failed:** do not merge. Report which checks failed, and ask the owner what to do.
 
