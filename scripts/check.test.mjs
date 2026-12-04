@@ -199,6 +199,13 @@ test("start-check: a guarded skill whose Start check paragraph is altered is rep
   assert.match(found[0].message, /gauntlet must carry the Start check paragraph/);
 });
 
+test("house-rules: a paragraph that leaves out a parent session's brief is reported", async () => {
+  const root = await variant({ "skills/hello/SKILL.md": (t) => t.replace("the user (or a parent session's brief) gives", "the user gives") });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["house-rules"]);
+  assert.match(found[0].path, /hello/);
+});
+
 test("invocation: a guarded skill that sets disable-model-invocation is reported", async () => {
   const root = await variant({ "skills/gauntlet/SKILL.md": (t) => t.replace("name: gauntlet\n", "name: gauntlet\ndisable-model-invocation: true\n") });
   const found = check(root);

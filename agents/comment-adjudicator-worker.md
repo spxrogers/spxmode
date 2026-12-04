@@ -36,6 +36,8 @@ For each comment in scope, decide which it is:
 | **A doc comment on an exported symbol** | Keep the contract (what it does, what it returns, what the caller must do); cut the narrative around it. |
 | **A comment a tool reads** (a compiler directive such as `//go:`, a lint suppression, a type-checker pragma, a query-name marker, a generated-code header) | Never touch. |
 
+**When the check lives outside the scope.** Moving a reason into a failure message can mean editing a file the scope does not hold. In scoped mode, nothing outside the diff's files is edited: keep the comment, and say in the report that its check is elsewhere. In any other run, the check's file may be edited for its message, and the report names it, so the owner sees every file the pass touched.
+
 ## 2. Look for references before deleting
 
 Before deleting a comment, search the whole repo (`git grep`) for references into it: a heading, a phrase another comment cites, a file that links to its text. A comment another file points at is edited so the pointer still lands, or the pointer is fixed in the same change.
@@ -66,12 +68,14 @@ In scoped mode, skip this review (*Scoped mode*, above).
 
 ## 6. Report
 
+Leave your edits uncommitted, for the owner to read, unless the brief says to commit. In scoped mode the gauntlet commits them itself.
+
 Lead with the diff stat and the reviewer's verdict (or "review not done", and why; in scoped mode, "review skipped: scope: diff"). Then:
 
 - the proof result: `astsame` clean for every Go file, or the files that differed and how each was fixed, or "unverified" for a language with no comparer;
 - the full check's result, or "not set" (the brief gave no command), or "not run" and why (in scoped mode, "skipped: scope: diff");
 - comment lines before and after, sources and tests apart;
-- the messages rewritten;
+- the messages rewritten, and any check's file you edited outside the scope, or any comment you kept because its check lay outside the diff;
 - the rules still prose-only that a check could hold, each with the check you would write;
 - what you kept that a reader might question;
 - any question for the user.

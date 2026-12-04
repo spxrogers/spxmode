@@ -26,12 +26,12 @@ For each class, return its evidence and a proposed fix at the highest level that
 3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
 4. **Write docs or agent rules last, only for judgment calls.** Nothing fails when an agent skips them.
 
-Say why each higher level does not work; a fix at level 1, the top, needs no such reason. When the fix at one level leaves a gap that a lower level closes (an architecture change the language cannot stop an agent from bypassing, say), propose the lower-level check too, and name both levels. Order the classes by how often they happened.
+Say for each proposal whether it adds the check to CI and a row to the agent instruction file's table of rules and what enforces them, so the user chooses those too. Say why each higher level does not work; a fix at level 1, the top, needs no such reason. When the fix at one level leaves a gap that a lower level closes (an architecture change the language cannot stop an agent from bypassing, say), propose the lower-level check too, and name both levels. Order the classes by how often they happened.
 
 ## Pass two: fix and prove
 
-Make only the changes the brief says the user chose, one commit per class. Prove each new check fails on a real past mistake: show the check failing on it. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
+Make only the changes the brief says the user chose, one commit per class. The CI wiring and the instruction file's table are part of a chosen fix only when pass one's proposal named them. Prove each new check fails on a real past mistake: show the check failing on it. Where the fix wires the check into CI, run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
 
-Keep a table in the agent instruction file that pairs each rule with what enforces it. When the operator corrects you, fix the mistake and add the rule. If the rule was already there and nothing enforces it, that's a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen.
+Where the fix includes the table, it pairs each rule with what enforces it. A rule already in it that nothing enforces is a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen.
 
 **Reply:** each class with its evidence, the level you picked, and why a higher level didn't work (nothing, for level 1). In pass two, add the commits and the proof for each check.
