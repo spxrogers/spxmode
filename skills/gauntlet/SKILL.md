@@ -5,11 +5,11 @@ description: Use to take a change (a pull request, a branch or the current diff)
 
 # gauntlet
 
-**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/gauntlet.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/gauntlet.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user (or a parent session's brief) gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
 
 **Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:gauntlet` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
 
-**Usual asks.** "Run this through the gauntlet", "gauntlet PR 12", "gauntlet it, merge on GO", a maestro's reviewer brief. In doubt: "is this ready?" or "check this" with no word about the gauntlet, or a change that is tiny or docs-only. For those, ask, and offer the repo's fast check or a single review pass as the cheaper option.
+**Usual asks.** "Run this through the gauntlet", "gauntlet PR 12", "gauntlet it, merge on GO", a maestro's reviewer brief. A by-name ask always starts, whatever the change's size. In doubt: an ask that does not name the gauntlet, such as "is this ready?" or "check this", especially when the change is tiny or docs-only. For those, ask, and offer the repo's fast check or a single review pass as the cheaper option.
 
 **Unproven:** new in this form.
 
@@ -37,8 +37,9 @@ No asset covering the diff is not a failure either: stages 4 and 5 report that n
 ## Stops
 
 - A stage that fails ends the run as **NO-GO**, naming the stage and the evidence, except a failure the fix loop below repairs.
-- A maintain pass that concludes "the asset did not drift, the code has a bug" is a **NO-GO**.
-- **The fix loop.** A fix made after the review, for a failed verification or a red full check (this session makes it, on the target's branch), goes back through `/spx:review-loop` as a review of that fix, then stage 5 and stage 6 again. There are at most two loops: if verify or the full check still fails after the second, the run ends as NO-GO, with what each loop tried.
+- A maintain pass that concludes "the asset did not drift, the code has a bug" is a **NO-GO**, standalone or under a parent: the pass's job is the asset, and it found the code wrong, which is the product code's author's fix, not this run's.
+- **The fix loop, when the owner ran the gauntlet.** A fix made after the review, for a failed verification or a red full check (this session makes it, on the target's branch), goes back through `/spx:review-loop` as a review of that fix, then stage 5 and stage 6 again. The loop exists so a small slip does not cost a whole rerun. There are at most two loops: if verify or the full check still fails after the second, the run ends as NO-GO, with what each loop tried.
+- **No fix loop under a parent session.** There a failed verification or a red full check ends the run as NO-GO with the failure, and the parent sends it back to the builder: the session that reviews does not write the product code. review-loop (stage 3) still fixes its own findings under a parent.
 
 ## Coverage gaps
 
@@ -74,11 +75,13 @@ Write the report in the format of [report.md](report.md): one row per stage, the
 GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
 ```
 
-Always exactly three tokens, the SHA last: the full SHA of the head the stages ran on, pushed when the target is a PR, copied from git. A maestro reads this line and checks its SHA against the PR's head. `GO`: every stage ran and passed and no hold applies. `HOLD`: the same, with a hold applying. `NO-GO`: a stage failed. `GO-PARTIAL` and `HOLD-PARTIAL`: as `GO` and `HOLD`, but a stage was skipped or could not run (below). The report's prose may say "GO (partial)" or "HOLD (partial)"; the verdict line uses the tokens.
+Always exactly three tokens, the SHA last: the full SHA of the head the stages ran on, pushed when the target is a PR, copied from git. A maestro reads this line and checks its SHA against the PR's head. `GO`: every stage ran and passed and no hold applies. A plain GO promises that every verification asset that covers the diff actually ran and passed. `HOLD`: the same, with a hold applying. `NO-GO`: a stage failed. `GO-PARTIAL` and `HOLD-PARTIAL`: as `GO` and `HOLD`, but a stage was skipped or could not run (below). The report's prose may say "GO (partial)" or "HOLD (partial)"; the verdict line uses the tokens.
 
-**Skipped stages.** The owner can skip or narrow a stage at invocation ("gauntlet without review-loop", "verify only the checkout asset"). The report names each stage that did not run, or ran narrowed, and why. A stage that could not run at all is named the same way, with the reason. With any such stage, a NO-GO stays NO-GO, a run with a hold applying is `HOLD-PARTIAL`, and any other is `GO-PARTIAL`. A maestro treats neither partial verdict as a GO, and a sign-off does not open its gate for `HOLD-PARTIAL`.
+**Skipped stages.** The owner can skip or narrow a stage at invocation ("gauntlet without review-loop", "verify only the checkout asset"). The report names each stage that did not run, or ran narrowed, and why. A stage that could not run at all is named the same way, with the reason, and so is a verification asset that covers the diff and could not run (a missing secret, no emulator): a GO would promise it ran. With any such stage, a NO-GO stays NO-GO, a run with a hold applying is `HOLD-PARTIAL`, and any other is `GO-PARTIAL`. A maestro treats neither partial verdict as a GO, and a sign-off does not open its gate for `HOLD-PARTIAL`.
 
 **Hard rule:** never report a stage that did not run as passed. A part a stage could not verify is written as unverified in its row.
+
+One unverified part leaves a GO plain: comment-adjudicator's proof done by eye because no comparer ships for that language. Its row reads `pass (unverified: <language>)`, and the run can still be `GO`, because the review loop and the full check run after it and would catch a slip.
 
 **What a GO does.** With `gauntlet.on_go` set to `report`, a GO reports "ready" and merges nothing. With `merge`, only the exact verdict `GO` merges, through *The PR's own checks* above, with the method the repo's host settings allow (squash where there is a choice), passing the full head SHA as the expected head so the host refuses the merge if the head moved. Never merge on `HOLD`, `GO-PARTIAL`, `HOLD-PARTIAL` or `NO-GO`, and never with `no PR`; a `HOLD` the owner signs off is merged only if the owner then asks for it, through the same checks.
 

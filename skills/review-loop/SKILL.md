@@ -17,11 +17,11 @@ name: review-loop
 
 # Review loop
 
-**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/review-loop.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/review-loop.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user (or a parent session's brief) gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
 
 **Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:review-loop` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
 
-**Usual asks.** "Run review loop", "review-loop this PR", "loop on it until it converges", a gauntlet's stage 3, a maestro brief that names the loop. In doubt: "review this" with no word about the loop or the bar, or a change that is tiny, docs-only or otherwise not code. For those, ask, and offer a single review pass as the cheaper option.
+**Usual asks.** "Run review loop", "review-loop this PR", "loop on it until it converges", a gauntlet's stage 3, a maestro brief that names the loop. A by-name ask always starts; for a non-code, tiny or docs-only change it gets the one offer in *When to use*, and the loop runs if the user still wants it. In doubt: an ask that does not name the loop, such as "review this", especially when the change is tiny, docs-only or otherwise not code. For those, ask, and offer the cheaper option: a single review agent for a quick check, or, for a non-code change, one review pass and one end-to-end walk of the changed rules.
 
 A four-lens adversarial review pattern, iterated until a round converges
 or a budgeted number of rounds elapses. Use it when the user wants the bar set
@@ -54,7 +54,10 @@ that the final report lists the NITs it left, and run it that way.
 runs this loop unattended, the person who started that skill, never
 the session — and grants deferrals; *the owner*
 settles overrules and gated paths. When they are the same person, as
-they usually are, one report to them serves both.
+they usually are, one report to them serves both. Under a parent
+session, both are the human behind it: a question for either goes to
+the parent, which relays it to that person and does not answer it
+itself.
 
 Loop logic:
 
@@ -175,7 +178,9 @@ Don't use it for:
 An explicit ask for this skill, as the command or in plain words
 ("run review loop"), with or without a round count, is the mandate:
 start the loop, and do not ask, except to make the one offer above
-when the change is tiny, docs-only or otherwise not code. A gauntlet run, or a
+when the change is tiny, docs-only or otherwise not code (for a
+non-code change, one review pass and one end-to-end walk; for a
+tiny one, a single review agent). A gauntlet run, or a
 brief from a coordinating session that names the review loop, counts
 as the explicit invocation: start without asking and without the
 offers above, and take the mandate it passes. ASK before kicking
@@ -304,7 +309,8 @@ file outside the worktree (the session's scratchpad directory, or
       modules the fix would reach beyond the PR, and for a BLOCKER
       or ISSUE the lens's own words), then *filed as* its issue (a
       NIT: *listed*) — or, for a *pre-existing* one, *linked to* the
-      open or *not planned* issue that covers it;
+      open or *not planned* issue that covers it, or, under a parent
+      session, *reported to the parent* (Step 2, item 6);
     - awaiting the user: a proposed deferral, a disagreement the
       mandate leaves to them, a finding neither of you can verify,
       or a fix in its own PR the session cannot open or force-push
@@ -585,6 +591,10 @@ converged — carries no weight.
      for it to be fixed here.
    - Each filed BLOCKER or ISSUE gets a follow-up issue at
      the run's next report (Step 5); a filed NIT is listed only.
+     Under a parent session, a *pre-existing* one gets no issue from
+     the loop: it is reported to the parent, which handles it as a
+     defect found outside the PR and files an issue only for what
+     the owner wants kept. Standalone, it is filed as below.
      An *out of scope* one is ordinary follow-up work. Where the repo
      names a parent issue for pre-existing findings (`spxmode/review-loop.md`
      → *Reporting*), each pre-existing one is filed as a sub-issue of it, so one
@@ -817,7 +827,8 @@ fix's own PR, run its branch check (Step 3, *A fix in its own PR*,
 step 4) before writing the report. A *pre-existing*, *out of
 scope* or
 deferred BLOCKER or ISSUE is follow-up work from the first report
-posted after it is recorded, and is filed once, then; one still *held* becomes
+posted after it is recorded, and is filed once, then (under a parent
+session a *pre-existing* one is reported, not filed: Step 2, item 6); one still *held* becomes
 follow-up work only once the run has ended (not at a report
 the owner may still answer with rounds). Follow-up work gets a
 GitHub issue written for a reader with none of the loop's context

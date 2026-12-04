@@ -16,13 +16,13 @@ Settings: <one line: the values that came from the invocation, if any, then "rep
 | Stage | Result | Evidence | Where |
 |---|---|---|---|
 | fast check | pass, fail, not set, or skipped | <the command and its exit status, or why it did not run> | <log path, or "this conversation"> |
-| comment-adjudicator (scope: diff) | pass, fail, or skipped | <diff stat; proof result: astsame clean, the files that differed, or "unverified" and the language> | <the commit that holds its edits, or "no edits"> |
+| comment-adjudicator (scope: diff) | pass, pass (unverified: <language>), fail, or skipped | <diff stat; proof result: astsame clean, the files that differed, or "unverified" and the language> | <the commit that holds its edits, or "no edits"> |
 | review-loop | converged, not converged, or skipped | <rounds run against the budget; open findings> | <link to its PR comment, or the saved report's path> |
 | maintain-verification | pass, fail, code bug, nothing matched, or skipped | <assets checked; for each failure, drifted or code bug> | <commit SHA of its edits> |
 | maintain-formal-verification | as above | as above | as above |
-| verify | pass, fail, nothing matched, or skipped | <each asset run and its result; anything it could not run> | <where each asset's evidence was saved> |
+| verify | pass, partial, fail, nothing matched, or skipped | <each asset run and its result; each covering asset that could not run, and why> | <where each asset's evidence was saved> |
 | full check | pass, fail, not set, or skipped | <the command, its exit status, and the full SHA it ran on> | <log path> |
-| fix loops | 0, 1 or 2 | <for each loop: what failed, the fix, its review> | <fix commit SHAs> |
+| fix loops | 0, 1, 2, or none under a parent | <for each loop: what failed, the fix, its review> | <fix commit SHAs> |
 | PR checks | green, running, failed: <names>, none, or no PR | <the checks read on the head commit, and when; after a timeout, the minutes waited and the names still running> | <link to the checks> |
 
 ### Coverage gaps
@@ -37,7 +37,7 @@ Settings: <one line: the values that came from the invocation, if any, then "rep
 
 ### Not run
 
-- <each stage skipped, narrowed or unable to run, and why>
+- <each stage skipped, narrowed or unable to run, and each covering verification asset that could not run, and why>
 - (or "Every stage ran.")
 
 GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
@@ -49,6 +49,10 @@ GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
   run reads `skipped` or `not set`; it is never written `pass`.
 - **Evidence** is what was observed (an exit status, a count, a named failure), not a summary
   judgement. A part a stage could not verify is written `unverified`.
+- `partial` on the verify row means every asset that ran passed and at least one covering
+  asset could not run; that asset goes under *Not run*, so the verdict is a partial one.
+  `pass (unverified: <language>)` on the comment-adjudicator row means its proof was done by eye
+  for want of a comparer; it goes nowhere else and leaves a GO plain.
 - **Where** points at something the reader can open: a commit, a link, a file path.
 - On a NO-GO, the first line after the table names the stage that stopped the run and the
   evidence that stopped it.
