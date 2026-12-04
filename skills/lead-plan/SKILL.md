@@ -5,13 +5,15 @@ description: Use when the intent for a multi-step change has been agreed and the
 
 # Lead plan
 
-**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/lead-plan.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
+**House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/lead-plan.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user (or a parent session's brief) gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
 
 **Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:lead-plan` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
 
-**Usual asks.** "Write the plan", "lead-plan this", "plan this for a fresh session", "make this runnable", "hand this off", a maestro's planner brief. In doubt: work small enough to finish in this conversation, or an intent that has not been agreed yet. For those, ask, and offer to build it here, or to settle the intent first.
+**Usual asks.** "Write the plan", "lead-plan this", "plan this for a fresh session", "make this runnable", "hand this off", a maestro's planner brief. A by-name ask always starts. In doubt: an ask that does not name this skill, such as "plan this", especially when the work is small enough to finish in this conversation or its intent has not been agreed yet. For those, ask, and offer to build it here, or to settle the intent first.
 
 **Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form.
+
+**Hard rules:** the lead writes no product code; nothing merges without the owner; a stop-and-ask point in the plan is never skipped.
 
 ## Overview
 
@@ -46,7 +48,7 @@ State the goal in one or two plain sentences (what changes, and why), and list t
 
 ### 2. Read first
 
-Read the code, docs and patterns this work touches. For each thing you will change, find what uses it and what it depends on. If you can't establish that, ask; don't guess. Record the **base**: the branch and commit the plan was written against. In the plan, list:
+Read the code, docs and patterns this work touches. For each thing you will change, find what uses it and what it depends on. If you can't establish that, ask; don't guess. Record the **base**: the branch and commit the plan was written against. Name the **work branch** the lead commits to: a branch of its own, never the base branch itself. In the plan, list:
 
 - files the builder must read first, as `path:lines`, with why
 - docs, with the exact section and why
@@ -77,7 +79,8 @@ The plan carries its own run protocol, written to the lead. Part 5 of the templa
 
 - The lead **writes no code**, except the temporary break-it edit in part 6. At the start of each checkpoint, every task that can run in parallel goes to its own sub-agent, all at once.
 - Each brief names the task, **what it owns and only that**, the bar to meet and the report format, and carries the isolation model's rule (below) word for word.
-- **Only the lead** integrates the work, runs the checkpoint's check, commits to the plan's branch, and writes the result into the plan.
+- **Only the lead** integrates the work, runs the checkpoint's check, commits to the plan's work branch and pushes it as it goes, and writes the result into the plan.
+- **Done** is the work branch pushed and a pull request opened against the base, with the final report in its body. The lead never merges it: the merge is the owner's, so nothing lands on the base that he has not seen.
 - Anything that comes up that isn't in the plan goes **into the plan before anyone builds it**.
 - Checkpoints run one at a time. At each checkpoint boundary, the lead first brings the Status line and Progress log up to date. Then it hands over to a fresh session if its context is past **half of usable**, **unless** all that remains is the final checkpoint and it is no bigger than the one just closed. In that case it finishes. Usable is 80% of the model's window. The lead measures its context from the harness's own record of token usage, if there is one: the latest turn's input plus both cache counts, against the window for the model the record names. Failing that, a compaction counts as past half. Failing both, it hands over after N checkpoints, a number the planner sets. The plan is built for these hand-overs, so a fresh lead loses nothing.
 - Sub-agents measure themselves the same way. Past half of usable, a sub-agent stops at a safe point and reports `partial`, and the lead gives the remainder to a fresh sub-agent.
@@ -121,7 +124,7 @@ Under a maestro, this last step is different: see *Under a maestro*, below.
 
 When the plan has a parent session (a `maestro` running this item as one of its children), the planner and the lead are separate child sessions, and the parent stands in for the user. Part 5 of the plan says so when it applies, using the block in the template. Without a parent session none of this applies and the skill behaves as written above.
 
-- **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded.
+- **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded. Confirmed means confirmed by the owner: an answer the parent gave as its own call is recorded as *assumed*, with the parent named, and is relayed before the lead starts.
 - **The planner's closing message goes to the parent.** Part 7's "tell the user to clear the context and run it in a fresh session" does not apply. The planner sends the parent a `DONE` that lists the assumed decisions and says where the plan's review is recorded, then stops; the parent relays the assumptions and starts the lead.
 - **"Stop and ask the user" means one message to the parent.** Every place this skill or the plan says to stop and ask the user (an assumed decision, a scope conflict, a check that fails twice, an irreversible step) becomes one message to the parent, one question at a time, sent as `QUESTION`. The lead waits for the answer, then continues. A question from a sub-agent reaches the owner only through the lead and then the parent.
 - **Hand-over goes through the parent.** At the context limit, at a checkpoint boundary, the lead first brings the Status line and Progress log up to date. It then sends `BLOCKED` with `needs: hand-over` and `head:` (the full pushed head), states that everything is committed and pushed, and stops. It never starts its own successor: the parent starts the next lead on the same plan and branch, once it has confirmed that head on the remote. If the parent replies that the head is not there, the lead pushes and sends the hand-over again.
