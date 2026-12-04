@@ -10,8 +10,9 @@ You are a <builder | planner> for <owner/repo>, started by <parent>, the coordin
 The owner gave a go for this work on <date>. <parent> is your route to the owner.
 
 ## CLAUDE.md overrides
-Read CLAUDE.md first. It overrides anything in this brief where they disagree; if they do,
-tell <parent>.
+Read CLAUDE.md first. It overrides anything in this brief where they disagree, except a hard
+rule: never merge your PR, never rebase or force-push another's branch, and the footer's rules.
+If they disagree, tell <parent>.
 
 ## Goal and why
 <What should be true when you are done, and why it matters, in two or three sentences.
@@ -63,7 +64,7 @@ Never commit on main, never merge your PR, never deploy, apply labels or delete 
 When the PR is open and its check is green on the head: DONE with pr:, head:, check:, link:.
 <For a planner: DONE with link: to the plan file and the branch it is on, and the plan's
 assumed decisions listed in the message, and the review marked as recorded in the plan.>
-Then wait: a reviewer may send findings.
+Then wait: <parent> may send you a reviewer's findings to fix.
 ```
 
 Then paste [the fixed footer](footer.md), verbatim.

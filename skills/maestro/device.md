@@ -4,7 +4,9 @@ Work that can only be done on the owner's own computer: a simulator or emulator,
 
 ## At triage
 
-The maestro decides whether the run needs the computer at all, and says so on the triage list and the run card. Each item that does gets its device checks written down as it goes (exact steps, each with its expected result, pinned to a commit), so none is remembered rather than recorded.
+The maestro decides whether the run needs the computer at all, and says so on the triage list and the run card. The device is never the default: an item needs it only when its behaviour cannot be exercised in the cloud container (a native mobile screen, hardware on USB). If the container can run it end to end (a web app, a CLI), that is enough, and the item is never marked. Each item that does need it gets its device checks written down as it goes (exact steps, each with its expected result, pinned to a commit), so none is remembered rather than recorded.
+
+An item marked as needing the device does not merge until its device check has passed: it is a condition of the merge gate (SKILL.md, *The merge gate*). The result holds for the last commit that changed the item's own files, so merging main into the branch does not need a new window.
 
 ## Windows
 
@@ -18,9 +20,9 @@ Device checks are queued and batched into windows, never sent one by one as they
 4. The tools the checks need are present (named per window: a simulator, an emulator, a device plugged in).
 5. For `github`: the standing prompt below is pasted into that session, and it has posted its ready comment. For `direct`: the maestro has confirmed it can reach the session.
 
-## The builder, always named
+## The branch's one writer, always named
 
-At every moment one session is the builder of each branch: a child, a device session, or none. The maestro always knows which, says so whenever it hands off device work or the owner asks ("the device session is the builder of `<branch>` until it reports"), and records it on the ledger line (`owns branch`). It never starts work on a branch another session owns. When the owner answers a question about something the device session is working on, the follow-up goes to the device session, not to a new worker.
+At every moment each branch has one writer: a child, a device session, or none. The maestro always knows which, says so whenever it hands off device work or the owner asks ("the device session is the one writer of `<branch>` until it reports"), and records it on the ledger line (`owns branch`). It never starts work on a branch another session owns. When the owner answers a question about something the device session is working on, the follow-up goes to the device session, not to a new worker.
 
 ## `maestro.local_relay`
 

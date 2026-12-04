@@ -16,13 +16,14 @@ Any `model_*` value may be a comma-separated list of `<model> <effort>` choices,
 
 | key | default | allowed | meaning |
 |---|---|---|---|
-| `source` | `issues` | `issues`, `plans` | Where the maestro takes work from: the repo's issues or its plan files. |
+| `source` | `issues` | `issues`, `plans` | Where the maestro takes work from: the repo's issues or its plan files. A reviewed `lead-plan` plan starts a lead; a looser plan file goes to a planner first. |
 | `source_filter` | *(none)* | free text, e.g. labels to skip | Narrows the source, for example labels whose work the maestro leaves alone. |
 | `ledger` | `file` | `file`, `issue`, `artifact` | Where the maestro keeps its running record of the work. |
 | `local_relay` | `github` | `github`, `paste`, `direct` | How work reaches a session on the owner's own computer. |
 | `trusted_computers` | *(none)* | list of computer names | The computers where the maestro may raise the trust prompt for `direct`. |
 | `spend_ceiling` | `ask` | `ask`, `none`, or an amount | What the maestro may spend on a run: ask first, no ceiling, or a fixed amount. |
 | `small_fix_lines` | `10` | integer | The size in changed lines at or under which a fix counts as small, for review depth. |
+| `found_defects` | `ask` | `ask`, `build` | What happens to a defect found outside any PR: `ask` lists it for the owner as a proposed item and starts nothing; `build` starts a builder under the run's go, merging a small fix through the gate and leaving anything bigger as an open PR. Either way, a fix in a risk class or to a file that needs the owner is only listed. |
 | `checkin_minutes` | `60` | integer, `0` turns it off | How often the maestro, as a fallback while children are running, sweeps their status (a scheduled reminder to itself). It is not a check-in with the owner. |
 | `model_maestro` | `session` | `session`, or `<model> <effort>` | The model and effort the maestro itself runs on; `session` keeps the current session's. |
 | `model_builder` | `opus medium` | `<model> <effort>`, or a list | The model and effort for workers that build. |

@@ -22,6 +22,7 @@ Plugin    spx declared and enabled in the repo's settings   (or: not declared: c
 | maestro.trusted_computers     | <names or none>   | …                    |
 | maestro.spend_ceiling         | <value>           | …                    |
 | maestro.small_fix_lines       | <value>           | …                    |
+| maestro.found_defects         | <value>           | …                    |
 | maestro.checkin_minutes       | <value>           | …                    |
 | maestro.model_maestro         | <in force> (<listed choices>; fell back: <why>) | … |
 | maestro.model_builder         | <in force> (…)    | …                    |
@@ -37,6 +38,7 @@ The card lists every key of the catalog's `maestro` section, each of these:
 - `maestro.local_relay`, `maestro.trusted_computers`: device work ([device.md](device.md)).
 - `maestro.spend_ceiling`: the run's spending limit (SKILL.md, *Spend*).
 - `maestro.small_fix_lines`: the review-depth threshold.
+- `maestro.found_defects`: what happens to a defect found outside any PR (SKILL.md, *Defects found outside a PR*).
 - `maestro.checkin_minutes`: the fallback sweep while children run.
 - `maestro.model_maestro`, `maestro.model_builder`, `maestro.model_reviewer`, `maestro.model_investigator`: the models.
 

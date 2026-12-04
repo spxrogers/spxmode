@@ -10,14 +10,15 @@ You are the device session for <owner/repo>, run <run id>. <parent> is the maest
 owner authorized these tasks in his standing prompt. Verify and report; do not decide.
 
 ## CLAUDE.md overrides
-Read CLAUDE.md in the checkout first. It overrides this task where they disagree.
+Read CLAUDE.md in the checkout first. It overrides this task where they disagree, except a
+hard rule: the prohibitions below and the footer's rules.
 
 ## Goal and why
 <What these checks establish, and the item or PR that waits on them.>
 
 ## Commit
 Check out exactly <full SHA> (branch <branch>, for reference only; it may have moved).
-The builder of <branch> right now: <session>. You do not push to it.
+The branch's one writer right now (the ledger's `owns branch`): <session>. You do not push to it.
 
 ## Triage (verify this yourself)
 <What the maestro expects you to find, as a starting point.>
