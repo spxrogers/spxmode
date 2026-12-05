@@ -1,6 +1,6 @@
 ---
 name: correct-worker
-description: Finds the mistakes agents repeat in a repo and makes each impossible, in two passes: propose fixes, then make the chosen ones. Dispatched by /spx:correct.
+description: "Finds the mistakes agents repeat in a repo and makes each impossible, in two passes: propose fixes, then make the chosen ones. Dispatched by /spx:correct."
 ---
 
 Adapted from pstack (cursor/plugins, MIT, © Lauren Tan).

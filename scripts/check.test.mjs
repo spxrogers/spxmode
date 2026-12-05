@@ -192,6 +192,17 @@ test("links: a worker file's relative link resolves from agents/", async () => {
   assert.deepEqual(check(root), []);
 });
 
+test("frontmatter: an unquoted value holding a colon and a space is reported, in a skill and in a worker", async () => {
+  const root = await variant({
+    "skills/how/SKILL.md": (t) => t.replace("description: A fixture skill called how.", "description: Explains in two passes: read, then write."),
+    "agents/how-worker.md": (t) => t.replace(/^description: (.*)$/m, "description: Two passes: read, then write."),
+  });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["frontmatter"]);
+  assert.deepEqual(found.map((v) => v.path).sort(), ["agents/how-worker.md", "skills/how/SKILL.md"]);
+  assert.match(found[0].message, /put the value in double quotes/);
+});
+
 test("start-check: a guarded skill whose Start check paragraph is altered is reported", async () => {
   const root = await variant({ "skills/gauntlet/SKILL.md": (t) => t.replace("ask the operator once", "ask the operator") });
   const found = check(root);

@@ -144,6 +144,7 @@ export function check(root, { partial = false } = {}) {
     if (fm.name !== n) add("frontmatter", f, `name "${fm.name ?? ""}" must equal the folder name "${n}"`);
     if (!fm.description) add("frontmatter", f, "description is missing or empty");
     if (fm.context === "fork") add("worker", f, "SKILL.md must not set context: fork");
+    for (const k of unquotedColons(read(f))) add("frontmatter", f, `${k} holds ": " or " #" unquoted, which is not valid YAML; put the value in double quotes`);
     if (OWNER_ONLY.includes(n) && fm["disable-model-invocation"] !== "true") {
       add("invocation", f, `${n} must set disable-model-invocation: true; only the owner starts it`);
     }
@@ -153,6 +154,10 @@ export function check(root, { partial = false } = {}) {
     if (GUARDED.includes(n) && !read(f).includes(startCheck(n))) {
       add("start-check", f, `${n} must carry the Start check paragraph byte for byte (startCheck() in scripts/check.mjs)`);
     }
+  }
+
+  for (const f of walk(join(root, "agents")).filter((f) => f.endsWith(".md"))) {
+    for (const k of unquotedColons(read(f))) add("frontmatter", f, `${k} holds ": " or " #" unquoted, which is not valid YAML; put the value in double quotes`);
   }
 
   // links
@@ -347,6 +352,18 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const v of found) console.log(`${v.rule} ${v.path}: ${v.message}`);
     process.exit(1);
   }
+}
+
+// Front-matter keys whose plain (unquoted) value a YAML parser rejects or cuts short.
+function unquotedColons(text) {
+  const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---(\n|$)/);
+  if (!m) return [];
+  const keys = [];
+  for (const line of m[1].split("\n")) {
+    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (kv && !/^["'>|\[{]/.test(kv[2]) && /: | #|:$/.test(kv[2])) keys.push(kv[1]);
+  }
+  return keys;
 }
 
 export function startCheck(n) {
