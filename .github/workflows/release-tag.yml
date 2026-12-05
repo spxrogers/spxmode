@@ -1,0 +1,57 @@
+name: release-tag
+
+# Run by hand to create an annotated tag and push it. The tag must be
+# `v` plus the version in .claude-plugin/plugin.json at the commit tagged.
+# The commit must be on main; with none given, the latest main is tagged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create, e.g. v0.1.0"
+        required: true
+        type: string
+      commit:
+        description: "Commit on main to tag (full or short hash). Empty: the latest main"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Create and push the tag
+        env:
+          TAG: ${{ inputs.tag }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::tag must look like v1.2.3, got: $TAG"; exit 1
+          fi
+          if ! sha=$(git rev-parse -q --verify "${COMMIT:-HEAD}^{commit}"); then
+            echo "::error::no such commit: $COMMIT"; exit 1
+          fi
+          if ! git merge-base --is-ancestor "$sha" HEAD; then
+            echo "::error::$sha is not on main"; exit 1
+          fi
+          version=$(git show "$sha:.claude-plugin/plugin.json" | jq -r .version)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::plugin.json says version $version at this commit, so the tag must be v$version"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::tag $TAG already exists"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "spx ${TAG#v}" "$sha"
+          git push origin "refs/tags/$TAG"
+          echo "Tagged $sha as $TAG" >> "$GITHUB_STEP_SUMMARY"
