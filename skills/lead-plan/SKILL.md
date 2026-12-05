@@ -49,7 +49,7 @@ State the goal in one or two plain sentences (what changes, and why), and list t
 
 **If a design or spec exists, name its path as the source, and copy into the plan every value it fixes** (version floors, names, limits, exact wording), word for word. The lead can open the design. A sub-agent sees only its brief, so a value left behind in the design is a value the builder guesses.
 
-**Then look for what the intent is silent on.** An agreed intent says what the software must do, not everything it will meet: empty input, a second run, a missing file, two requests at once. Silence about an input is not permission to break on it. Name the few such inputs or failures most likely to reach a user, and make each one an acceptance criterion or a stated non-goal, so the choice is made here and not by whichever builder gets there first.
+**Then look for what the intent is silent on.** An agreed intent says what the software must do, not everything it will meet: empty input, a second run, a missing file, two requests at once. Silence about an input is not permission to break on it. Name the few such inputs or failures most likely to reach a user, and make each one an acceptance criterion or a stated non-goal, so the choice is made here and not by whichever builder gets there first. A choice here that the user did not make is a decision like any other: it gets a row in **Decisions**, marked *assumed*.
 
 ### 2. Read first
 
