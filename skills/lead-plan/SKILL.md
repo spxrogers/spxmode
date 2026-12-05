@@ -29,7 +29,7 @@ Align ──► Plan (this skill, same session) ──► clear context ──�
 
 - **The change is a single step.** Just do it. A lead and checkpoints for a one-file fix is ceremony.
 - **No checkpoint would have two tasks running in parallel, and the whole change fits in one session.** A lead adds hand-offs and buys nothing. Build it directly, and still write parts 1 and 6 (checkable criteria, tests seen to fail).
-- **The goal is not known yet.** Align or spike first. A plan built on an unconfirmed reading of the goal fails quietly.
+- **The goal is not known yet.** Align or spike first. A plan built on an unconfirmed reading of the goal fails quietly. This skill starts where a brainstorm ends: it turns an agreed intent into something a fresh session can run, and it does not explore what to build. If the superpowers plugin is installed, its `brainstorming` skill is a good way to reach that agreement, and the design it produces is the statement of intent part 1 quotes.
 - **Nothing could check the work.** Define the check first (a test, a command, an observable behaviour). Without one there is nothing to verify.
 
 ## Before you write anything
