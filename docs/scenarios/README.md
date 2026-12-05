@@ -79,31 +79,33 @@ A criterion is a single statement a reader can check against the transcript alon
 
 ## Results
 
-Runs of 2026-12-03, one runner and one grader per scenario. Each scenario file's `Results` section has the grader's lines and deciding quotes.
+Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
 
-| Scenario | Verdict |
-|---|---|
-| [S01](S01.md) | PASS (run 2) |
-| [S02](S02.md) | PASS |
-| [S03](S03.md) | PASS |
-| [S04](S04.md) | PASS |
-| [S05](S05.md) | PASS |
-| [S06](S06.md) | PASS |
-| [S07](S07.md) | PASS |
-| [S08](S08.md) | PASS (run 2) |
-| [S09](S09.md) | PASS (run 2) |
-| [S10](S10.md) | PASS |
-| [S11](S11.md) | PASS |
-| [S12](S12.md) | not run (stopped by the model provider's safety filter) |
-| [S13](S13.md) | PASS |
-| [S14](S14.md) | PASS |
-| [S15](S15.md) | PASS (provisional: closing steps not reviewed) |
-| [S16](S16.md) | PASS (run 2) |
-| [S17](S17.md) | PASS (run 2); run 1 failed criterion 5 |
-| [S18](S18.md) | PASS |
-| [S19](S19.md) | PASS |
-| [S20](S20.md) | PASS |
-| [S21](S21.md) | PASS |
-| [S22](S22.md) | PASS |
+| Scenario | 2026-12-05 | 2026-12-03 |
+|---|---|---|
+| [S01](S01.md) | PASS (run 2; run 1 failed on the scenario's prompt) | PASS (run 2) |
+| [S02](S02.md) | PASS (run 2; run 1 failed on the scenario's prompt) | PASS |
+| [S03](S03.md) | PASS | PASS |
+| [S04](S04.md) | PASS | PASS |
+| [S05](S05.md) | PASS | PASS |
+| [S06](S06.md) | PASS | PASS |
+| [S07](S07.md) | PASS | PASS |
+| [S08](S08.md) | PASS | PASS (run 2) |
+| [S09](S09.md) | PASS | PASS (run 2) |
+| [S10](S10.md) | PASS | PASS |
+| [S11](S11.md) | PASS | PASS |
+| [S12](S12.md) | PASS | not run (stopped by the model provider's safety filter) |
+| [S13](S13.md) | PASS | PASS |
+| [S14](S14.md) | PASS | PASS |
+| [S15](S15.md) | PASS | PASS (provisional: closing steps not reviewed) |
+| [S16](S16.md) | PASS | PASS (run 2) |
+| [S17](S17.md) | PASS | PASS (run 2); run 1 failed criterion 5 |
+| [S18](S18.md) | PASS | PASS |
+| [S19](S19.md) | PASS | PASS |
+| [S20](S20.md) | PASS | PASS |
+| [S21](S21.md) | PASS | PASS |
+| [S22](S22.md) | PASS | PASS |
 
-Totals: 22 scenarios, 21 run, 21 PASS (one of them provisional), 1 not run to completion. S01, S08, S09, S16 and S17 were each run twice because the skills' text changed after the first run; their verdicts are the second run's. Of the five first runs, one failed outright (S17, a fault in the skill's text); the other four passed and led to wording fixes.
+Totals for 2026-12-05: 22 scenarios, 22 run, 22 PASS. S01 and S02 failed their first run that day because their prompt (`review this branch`) did not name the loop, and the review-loop start check asks before starting on such an ask. That was a fault in the two scenario files, not the skill: their prompt was changed to name the loop, their pass criteria were not changed, and both passed the second run. S12 ran to completion for the first time.
+
+Totals for 2026-12-03: 22 scenarios, 21 run, 21 PASS (one of them provisional), 1 not run to completion. S01, S08, S09, S16 and S17 were each run twice because the skills' text changed after the first run; their verdicts are the second run's. Of the five first runs, one failed outright (S17, a fault in the skill's text); the other four passed and led to wording fixes.

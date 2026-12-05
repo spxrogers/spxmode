@@ -30,6 +30,7 @@ Align ──► Plan (this skill, same session) ──► clear context ──�
 - **The change is a single step.** Just do it. A lead and checkpoints for a one-file fix is ceremony.
 - **No checkpoint would have two tasks running in parallel, and the whole change fits in one session.** A lead adds hand-offs and buys nothing. Build it directly, and still write parts 1 and 6 (checkable criteria, tests seen to fail).
 - **The goal is not known yet.** Align or spike first. A plan built on an unconfirmed reading of the goal fails quietly. This skill starts where a brainstorm ends: it turns an agreed intent into something a fresh session can run, and it does not explore what to build. If the superpowers plugin is installed, its `brainstorming` skill is a good way to reach that agreement, and the design it produces is the statement of intent part 1 quotes.
+- **The intent covers several independent subsystems.** Write one plan for each. Each plan should deliver working, checkable software on its own; a plan that spans unrelated parts is too large for the lead to hold and too wide for one review.
 - **Nothing could check the work.** Define the check first (a test, a command, an observable behaviour). Without one there is nothing to verify.
 
 ## Before you write anything
@@ -46,6 +47,10 @@ Fill in [plan-template.md](plan-template.md). Besides the seven parts it carries
 
 State the goal in one or two plain sentences (what changes, and why), and list the **acceptance criteria**. Each criterion is an observable behaviour someone can check, not an intention. "Errors are handled" is an intention. "An expired token returns 401 and the session is cleared" can be checked. List the non-goals as well. If anything is unclear, ask before you plan, and record each answer in **Decisions** with who decided and when.
 
+**If a design or spec exists, name its path as the source, and copy into the plan every value it fixes** (version floors, names, limits, exact wording), word for word. The lead can open the design. A sub-agent sees only its brief, so a value left behind in the design is a value the builder guesses.
+
+**Then look for what the intent is silent on.** An agreed intent says what the software must do, not everything it will meet: empty input, a second run, a missing file, two requests at once. Silence about an input is not permission to break on it. Name the few such inputs or failures most likely to reach a user, and make each one an acceptance criterion or a stated non-goal, so the choice is made here and not by whichever builder gets there first.
+
 ### 2. Read first
 
 Read the code, docs and patterns this work touches. For each thing you will change, find what uses it and what it depends on. If you can't establish that, ask; don't guess. Record the **base**: the branch and commit the plan was written against. Name the **work branch** the lead commits to: a branch of its own, never the base branch itself. In the plan, list:
@@ -60,6 +65,10 @@ Read the code, docs and patterns this work touches. For each thing you will chan
 ### 3. Tasks
 
 **Split the work by ownership, not by layer.** Each task owns its files, or, under separate working copies (part 5), named regions of a shared file. No two tasks in the same checkpoint own the same file or region. For each task write: what to change, the exhaustive list of what it owns, the existing code to copy (`path:line`), known pitfalls, and **the command that proves it works**. Mark which tasks can run in parallel. When a task has to wait, say what it waits for and why. Cut the tasks so that as many run in parallel as ownership allows.
+
+**A task says what the builder cannot decide alone, and no more.** That is the files, the names and signatures, the values the intent fixes, and the test that proves it. The builder writes good code once it knows those, so a function body that the signature and the test already determine does not belong in the plan: a plan longer than the code it describes has written the code. The opposite failure is a line that decides nothing ("handle edge cases", "add validation", "write tests for this"). One test catches both: could the builder write exactly one reasonable thing from this?
+
+**Where one task uses what another makes, the plan fixes the contract**: the exact names, signatures and types, written into both tasks. Parallel sub-agents never see each other's work, so the plan is the only place they can agree. A function with one name in the task that makes it and another in the task that calls it is a bug the plan wrote.
 
 **Files that every task wants to touch are the usual cause of collisions:** dependency manifests and lockfiles, generated code, central registries (routers, barrel and index files, DI wiring, enum lists), migration or schema sequences, shared config, snapshot files. Give each of these to exactly one task. If several tasks need it, add a serial **integration task** at the end of the checkpoint that makes those edits and regenerates whatever is generated, once. Under separate working copies there's usually a better shape: lay the shared wiring down first as a serial **wiring task** (registry entries, stubs, imports), so each parallel task only fills in its own region.
 

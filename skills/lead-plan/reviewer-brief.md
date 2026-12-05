@@ -14,6 +14,9 @@ questions:
    - Does every acceptance criterion map to a task and to a test in part 6?
    - Is there a task that serves no criterion, or that crosses a stated non-goal?
    - Are the criteria observable, or are some of them intentions?
+   - If the plan names a source design, does every requirement in it map to a criterion or a
+     non-goal? Which likely input or failure (empty input, a second run, a missing file) does
+     the plan leave undecided?
 
 2. IS IT COMPLETE?
    - Could someone new to this project build it from the file alone? Find anything that
@@ -39,6 +42,10 @@ questions:
    - Are the dependencies ordered correctly, and is every "wait" given a reason?
    - Does every test have a one-line break that would really make it fail?
    - Is the riskiest checkpoint first?
+   - Where one task uses what another makes, do the names, signatures and types agree in
+     both tasks?
+   - Is any line a decision left unmade ("handle edge cases", "add validation")? Does any
+     task spell out code its builder could have written from the signature and the test?
 
 Return ONLY a list of findings, most severe first, each in this form:
   [blocker | should-fix | nit] §<section> — <the problem, concretely> → <the fix>

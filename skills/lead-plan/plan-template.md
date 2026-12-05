@@ -14,6 +14,8 @@ Copy everything below the line into the plan file and fill every section. Keep t
 
 **Goal.** <one or two plain sentences: what changes, and why>
 
+**Source.** <path to the design or spec this plan implements; every value it fixes is copied into this plan word for word. Or "none: the intent is quoted above">
+
 **Acceptance criteria.** Each one is an observable behaviour; part 6 maps each to a test.
 
 | ID | Criterion |
@@ -21,7 +23,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 | AC1 | <observable behaviour> |
 | AC2 | <observable behaviour> |
 
-**Non-goals.** <what this plan deliberately does not do>
+**Non-goals.** <what this plan deliberately does not do, including any likely input or failure the plan chooses not to handle>
 
 **Decisions.** Questions answered before planning. A decision made later goes here too.
 
@@ -64,6 +66,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 
 - **Owns:** `<path>`, `<path>`, or named regions of a file under separate working copies (exhaustive; touch nothing else)
 - **Change:** <what to change, concretely>
+- **Provides / uses:** <the exact names, signatures and types other tasks rely on from this one, and those it takes from other tasks; or "none">
 - **Copy:** `<path>:<line>`
 - **Pitfalls:** <known traps>
 - **Proof:** `<command>`, which passes when <condition>
