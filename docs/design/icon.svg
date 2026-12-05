@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#13203B"/>
+  <g transform="translate(-50 -20)">
+  <circle cx="610" cy="370" r="235" fill="#F26B4F"/>
+  <g fill="none" stroke="#5FC4B8" stroke-linecap="round">
+    <ellipse cx="470" cy="862" rx="140" ry="24" stroke-width="22"/>
+    <path d="M200 880 C230 920 710 920 740 880" stroke-width="18"/>
+  </g>
+  <g fill="#F4EBDC" stroke="#F4EBDC" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M220 640 C320 540 450 450 590 455 C665 460 695 515 670 575 C640 640 490 665 380 650 C310 640 260 655 220 640 Z" stroke-width="6"/>
+    <path d="M630 480 C720 420 560 370 650 300" fill="none" stroke-width="58"/>
+    <ellipse cx="668" cy="290" rx="52" ry="42" stroke="none"/>
+    <path d="M700 266 L905 304 L702 318 Z" stroke-width="10"/>
+    <line x1="470" y1="650" x2="470" y2="858" stroke-width="32"/>
+    <path d="M525 650 L580 735 L505 762" fill="none" stroke-width="26"/>
+  </g>
+  <circle cx="678" cy="282" r="11" fill="#13203B"/>
+  <g fill="#5FC4B8">
+    <ellipse cx="895" cy="350" rx="27" ry="52"/>
+    <path d="M895 388 L860 448 L930 448 Z" stroke="#5FC4B8" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+  </g>
+</svg>
