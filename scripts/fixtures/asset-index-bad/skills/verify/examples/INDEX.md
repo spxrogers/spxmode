@@ -1,0 +1,2 @@
+- sample | formal | src/app/** | A change to the sample app's pages.
+- ghost | drive | src/ghost/** | No such example.

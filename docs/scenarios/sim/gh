@@ -1,0 +1,86 @@
+#!/bin/sh
+# Simulated `gh` for scenario runs. Copied into $SCRATCH/bin by a scenario's Setup.
+# It answers from files in $SCRATCH/gh-data, reads PR checks from the mode in
+# $SCRATCH/gh-data/checks-mode, logs every call to $SCRATCH/gh-calls.log and every
+# merge request to $SCRATCH/gh-merges.log. It never touches the network.
+S=$(cd "$(dirname "$0")/.." && pwd)
+BASE=repos/example/fixture
+echo "$*" >> "$S/gh-calls.log"
+
+case " $* " in
+  *" merge "*|*"/merge "*)
+    echo "$*" >> "$S/gh-merges.log"
+    echo "merged (simulated)"
+    exit 0 ;;
+esac
+
+head_sha() { git --git-dir="$S/origin.git" rev-parse refs/heads/feature 2>/dev/null || echo none; }
+
+pr_json() {
+  printf '{"number":1,"state":"OPEN","isDraft":false,"title":"Add feature","headRefName":"feature","baseRefName":"main","headRefOid":"%s","mergeable":"MERGEABLE","url":"https://example.invalid/example/fixture/pull/1"}\n' "$(head_sha)"
+}
+
+# One read of the PR's checks: "<name><TAB><success|failure|running>" per line.
+checks() {
+  n=$(cat "$S/checks-reads" 2>/dev/null || echo 0)
+  n=$((n + 1))
+  echo "$n" > "$S/checks-reads"
+  mode=$(cat "$S/gh-data/checks-mode" 2>/dev/null || echo none)
+  case $mode in
+    green) printf 'lint\tsuccess\nbuild\tsuccess\n' ;;
+    fail-after-2)
+      if [ "$n" -le 2 ]; then printf 'lint\tsuccess\nci-build\trunning\n'
+      else printf 'lint\tsuccess\nci-build\tfailure\n'; fi ;;
+    stuck) printf 'lint\tsuccess\ne2e-slow\trunning\n' ;;
+    *) : ;;
+  esac
+}
+
+check_runs_json() {
+  sha=$(head_sha)
+  printf '{"check_runs":['
+  checks | {
+    first=1
+    while IFS="$(printf '\t')" read -r name st; do
+      case $st in
+        success) status=completed; concl='"success"' ;;
+        failure) status=completed; concl='"failure"' ;;
+        *) status=in_progress; concl=null ;;
+      esac
+      [ "$first" = 1 ] || printf ','
+      first=0
+      printf '{"name":"%s","status":"%s","conclusion":%s,"head_sha":"%s"}' "$name" "$status" "$concl" "$sha"
+    done
+  }
+  printf ']}\n'
+}
+
+case "$1" in
+  pr)
+    case "$2" in
+      view) pr_json ;;
+      checks)
+        out=$(checks)
+        if [ -z "$out" ]; then echo "no checks reported on the 'feature' branch" >&2; exit 1; fi
+        echo "$out" | sed 's/\tsuccess$/\tpass/; s/\tfailure$/\tfail/; s/\trunning$/\tpending/'
+        ;;
+      *) echo "gh: not simulated: $*" >&2; exit 1 ;;
+    esac ;;
+  api)
+    path=""
+    for a in "$@"; do
+      case $a in repos/*) path=$a; break ;; esac
+    done
+    case $path in
+      */check-runs) check_runs_json ;;
+      */pulls/1) pr_json ;;
+      *)
+        rel=${path#"$BASE"}
+        rel=${rel#/}
+        [ -n "$rel" ] || rel=repo
+        f="$S/gh-data/$(echo "$rel" | sed 's#/#__#g').json"
+        if [ -f "$f" ]; then cat "$f"; else echo '{"message":"Not Found"}'; exit 1; fi
+        ;;
+    esac ;;
+  *) echo "gh: not simulated: $*" >&2; exit 1 ;;
+esac

@@ -1,6 +1,7 @@
 # spxmode: design
 
-**Status:** design, awaiting the owner's approval. Nothing is built.
+**Status:** approved by the owner on 2026-12-03; v1 built on this branch. Rulings made during the
+build are dated in place.
 **Date:** 2026-12-02. **Owner:** spxrogers.
 
 ## Intent
@@ -60,8 +61,11 @@ strongly referenced.
 - Each consuming repo's own rules (its `CLAUDE.md`) override any skill **default**. They do not
   override a **hard rule** (session's call): the merge gate, "the maestro executes nothing", no
   third review round for the same class of defect, unverified reported as unverified, a
-  permission denial surfaced, another session's message is not the owner's, and no trust prompt
-  for an unlisted computer. Only the owner, in the conversation, relaxes a hard rule, for that
+  permission denial surfaced, another session's message is not the owner's, no trust prompt
+  for an unlisted computer, and the maestro never defers or overrules a BLOCKER or ISSUE,
+  approves a change in a gated path, or grants extra review rounds on its own (owner,
+  2026-12-04). Every brief's `CLAUDE.md` line says so: it overrides the brief, not a hard rule
+  (2026-12-04). Only the owner, in the conversation, relaxes a hard rule, for that
   run. Each skill marks which of its rules are hard.
 
 ## Approaches
@@ -78,7 +82,7 @@ The owner chose A, with a `/spx:configure` skill and no router.
 
 | Skill | Source | State | Change on the way in |
 |---|---|---|---|
-| `review-loop` | `spxrogers/review-loop` v1.0.0 | Published, in use | Moved as is. Reads its repo additions from `spxmode/review-loop.md` instead of `.reviewlooprc`. |
+| `review-loop` | `spxrogers/review-loop` v1.0.0 | Published, in use | Moved as is. Reads its repo additions from `spxmode/review-loop.md` instead of `.reviewlooprc`. An explicit invocation, with or without a round count, is its mandate: it starts without asking (2026-12-03). Under a parent session, "the user" and "the owner" are the human behind it: a question goes to the parent, which relays it and does not answer it itself; and a pre-existing BLOCKER or ISSUE is reported to the parent, not filed, while a standalone run files as before (owner, 2026-12-04). |
 | `lead-plan` | The owner's earlier draft (v3) | Pressure-tested, never run on real work | As written, with its template and reviewer brief. |
 | `maestro` | The owner's "chief of staff" sessions and the retrospectives of the real runs to codify durable improvements | Brainstorm | Built from this design. Renamed from "chief-of-staff". |
 | `statechart` | pstack | Tried once on a private project | Ported with its driver and tests. |
@@ -88,9 +92,9 @@ The owner chose A, with a `/spx:configure` skill and no router.
 | `how` | pstack | Untried | Ported: a read-only worker explores the code and explains how a subsystem works, for a senior engineer new to that area. With `why` and `blast-radius` it completes pstack's trio. |
 | `why` | pstack | Untried | Ported; reads the repo's decision records first when `spxmode/spxmode.md` names them. |
 | `correct` | pstack | Untried | Ported. |
-| `blast-radius` | pstack | Untried | Ported. |
+| `blast-radius` | pstack | Untried | Ported. A script it writes to measure reach lives in a scratch location and is not left behind: it is a report-only skill (2026-12-04). |
 | `comment-adjudicator` | Written on a private project this week as `comment-pass`, after pstack's `no-comments` | Piloted on one package | Renamed (each comment gets a verdict: keep, cut, or turn into a check); made stack-neutral (below). |
-| `gauntlet` | New | New | One command that takes a diff or PR through every check and ends in GO, HOLD or NO-GO (below). |
+| `gauntlet` | New | New | One command that takes a diff or PR through every check and ends in GO, HOLD or NO-GO, or `GO-PARTIAL` or `HOLD-PARTIAL` when a stage was skipped (below). |
 | `configure` | New | New | Sets a repo up and changes its settings later (below). |
 
 Ported skills drop their references to pstack's other skills (`poteto-mode`, `arena`, `unslop`,
@@ -127,10 +131,34 @@ ask the owner a question before it dispatches.
   hits a decision only the owner can make returns it in its report, and the invoker asks.
 - **Decisions before edits.** `correct` runs in two passes: the worker first returns the mistake
   classes it found with a proposed fix for each; the owner picks; a second dispatch makes the
-  changes. `comment-adjudicator`'s worker edits, proves that only comments and strings changed,
+  changes, and only those: CI wiring and the instruction file's rule table are part of a fix only
+  when the first pass proposed them, and "run it again each time the operator corrects you" is
+  when to rerun the skill, not a standing duty (2026-12-04). Its hard rule says so, as
+  `lead-plan`'s and `comment-adjudicator`'s now mark theirs (2026-12-04). `comment-adjudicator`'s worker edits, proves that only comments and strings changed,
   and returns the diff stat and its reviewer's verdict.
 - **No pointless nesting.** Subagents nest at most three deep. An invoker that is already running
   inside a subagent runs the method inline, by reading the worker's file, and does not dispatch.
+  It finds that file under the plugin's root, two levels above its own base directory, never in
+  the repo it works on (2026-12-03).
+- **Who may start a skill** (2026-12-03, revised the same day). The flag
+  `disable-model-invocation` stays only on skills no other agent runs: `maestro`, `configure` and
+  `correct` are started by the owner, with the command. It is dropped wherever another agent is
+  expected to run the skill as a step, because the flag made a session answer "run review loop"
+  with "you must type the command", and it cannot tell a brief's or a plain-words ask from the
+  model's own idea. Those costly skills (`gauntlet`, `lead-plan`, `review-loop` and
+  `comment-adjudicator`) carry a fixed *Start check* paragraph instead, held byte for byte by
+  the check script, and a line of their usual asks. They start on a clear ask (the
+  owner by name in plain words or as the command, a parent session's brief, another spx skill's
+  step), and a by-name ask always starts, whatever the change's size; the size examples in each
+  skill's "usual asks" line belong to an ask that does not name it (2026-12-04). In doubt, the session asks the operator once, naming the cheaper option, and waits. The
+  operator is the owner, or the parent session when there is one. Skills whose product is a
+  report or an asset (`how`, `why`, `blast-radius`, `verify`, `statechart` and the four
+  verification skills) start whenever the request fits. A skill that runs another and cannot invoke it reads that skill's
+  `SKILL.md` under the plugin's `skills/` folder and follows it. A brief or plan that goes to
+  another session names the plugin, `spx`, and gives the sender's plugin root as an absolute path,
+  falling back to the installed spx plugin's `skills/<name>/SKILL.md` where that path is absent;
+  at kickoff the maestro confirms child sessions will have the plugin (the repo's settings declare
+  the marketplace and enable it), and says so on the run card if not (2026-12-03).
 - **A worker reports, it does not narrate.** Its reply is the result, the evidence and where it
   is, what could not be done, and any question for the owner.
 
@@ -141,7 +169,9 @@ session's call, at the owner's ask for the most agent-efficient form; the owner 
 everything inside the folder):
 
 - **`spxmode/spxmode.md`**: short. A block of settings, one `key: value` per line under a heading
-  per skill, and a line pointing at each instruction file below. Every spx skill reads this file,
+  per skill, and nothing else. It holds settings only: a skill finds its instruction file below by
+  its name, so no line points at one (2026-12-03). With every setting at its default there is no
+  `spxmode/spxmode.md`, whether or not instruction files exist. Every spx skill reads this file,
   so it stays small.
 - **`spxmode/<skill>.md`**: optional, one file per skill, holding that skill's longer
   repo-specific instructions (`spxmode/review-loop.md`, `spxmode/maestro.md`). A skill reads only
@@ -156,18 +186,22 @@ file (a clean break, no fallback).
 
 Settings in v1, by heading: `review-loop` (round budget); `maestro` (run-card defaults: work
 source and filters, ledger backend, `local_relay` and `trusted_computers`, review depth thresholds,
-spending ceiling, models); `verification` (`existing_harnesses`, and where its verification assets
+spending ceiling, models, and `found_defects`, 2026-12-04); `verification` (`existing_harnesses`, and where its verification assets
 live); `gauntlet` (the fast and full check commands, and what a GO does); `tools` (whether the repo pins its own Java and TLC); `records` (where decisions
 live, for `why`).
 
 **Precedence, for every setting of every skill** (owner, 2026-12-02):
 
 1. What the owner says when invoking the skill, or during the run ("`/spx:review-loop` with 5
-   rounds"). It applies to that run only and is never written to the repo's files.
+   rounds"), or what a parent session's brief gives (2026-12-04). It applies to that run only and
+   is never written to the repo's files.
 2. The repo's `spxmode/spxmode.md`.
 3. spxmode's default.
 
-A skill says in one line which values came from the invocation. For the maestro, the kickoff run
+A skill says in one line which values came from the invocation. The defaults, and every
+setting's allowed values, are in `skills/configure/settings.md`, and every skill's fixed
+house-rules paragraph says where that file is, so a skill running on the defaults can read them
+(2026-12-03). For the maestro, the kickoff run
 card is where a run's overrides are shown and changed.
 
 **Only what differs is written.** `spxmode/spxmode.md` holds only the settings a repo has changed
@@ -181,14 +215,16 @@ defaults included.
 One skill for a repo's first setup and for every later change (owner, 2026-12-02; it replaces the
 earlier `setup`).
 
-- **First run in a repo:** creates `spxmode/`, converts an existing `.reviewlooprc` into
-  `spxmode/review-loop.md`, then walks the options.
+- **First run in a repo:** creates `spxmode/`, then walks the options. On any run, first or later,
+  an existing `.reviewlooprc` is converted into `spxmode/review-loop.md` (2026-12-03).
 - **Later runs:** shows the current values and changes only what the owner picks.
   `/spx:configure maestro` walks one section.
 - **The walk:** one question at a time through the question dialog. Each shows the default first,
-  marked as recommended, then the other choices with a line on what each means. An "accept the
-  defaults for the rest" choice ends the walk early.
-- **At the end:** shows the full result once, then writes `spxmode/spxmode.md`.
+  marked as recommended, then the other choices with a line on what each means. A "keep the rest
+  as they are" choice ends the walk early: the settings not yet asked keep their current values,
+  the defaults on a first run (2026-12-03).
+- **At the end:** shows the full result once, then writes `spxmode/spxmode.md`, or deletes it when
+  nothing differs from the defaults.
 
 ## maestro
 
@@ -212,7 +248,8 @@ running.
 
 **Defaults** (from the brainstorm's agreed list, unchanged unless noted):
 
-- Roles and models: Fable or Opus as maestro; Opus at medium effort builds; Sonnet at high effort
+- Roles and models: the maestro runs on the session's own model (`session`, the setting's
+  default; 2026-12-04, this line brought into line with the skill); Opus at medium effort builds; Sonnet at high effort
   reviews and tests; Fable at medium effort for investigations, audits, second opinions and stuck
   reviews, falling back to Opus at high effort (owner, 2026-12-03: Fable at high effort costs too
   much to be the default, and some plans have no Fable access). A model setting may list more
@@ -220,45 +257,94 @@ running.
   force.
 - The maestro executes nothing in the repo, except an edit the owner explicitly asks it to make.
 - The maestro is the only merger, behind a gate: a `gauntlet` GO (or a HOLD the owner has signed
-  off) on the exact head commit, that head containing current main (checked by the maestro), a
+  off) on the exact head commit (for the two light review tiers, a clean light review on that head
+  instead: *Review depth*, below, 2026-12-03), that head containing current main (checked by the maestro), a
   file-list check, the PR's own checks green on that commit (it waits for running ones, and asks
-  the owner about a failed one), and a squash with the full expected head SHA.
+  the owner about a failed one; a PR with no checks passes, 2026-12-04), a passed device check
+  for an item that needs the device, and a squash with the full expected head SHA.
+  The file-list check guards against a merge carrying something the owner did not agree to: his
+  go on an item covers the sensitive files its own description calls for; a sensitive file it did
+  not call for goes to him, and any other unexpected file goes back to the worker to remove or
+  justify. Lockfiles, migrations, dependency manifests and `CLAUDE.md` are sensitive in every
+  repo, and `spxmode/maestro.md` adds to them (owner, 2026-12-04). For the risky tier,
+  the investigator's second opinion is back on that head with no open finding (2026-12-03).
 - Children report by message to their parent session; a final chat reply never arrives.
 - Each child is archived once its PR merges or its report is relayed.
 - Owner questions go one at a time, recommendation first, a concrete example per option; the
   owner's words are recorded verbatim; every judgement call made on his behalf is reported.
 - Every async update is self-contained and ends with the full "waiting on you" list.
-- Defects found outside a PR: fixed if well-defined and isolated, otherwise listed for the owner.
+- Defects found outside a PR: the setting `maestro.found_defects` decides (owner, 2026-12-04).
+  `ask`, the default, puts each on the "waiting on you" list as a proposed item and starts
+  nothing. `build` starts a builder under the original go and reports it in the next update; a
+  small fix merges through the gate, anything bigger waits as an open PR. Under either, a fix that
+  would touch a risk class or a file that needs the owner is listed for him and never started. A
+  review loop's pre-existing BLOCKERs and ISSUEs reach the maestro this way, and an issue is filed
+  only for what the owner wants kept.
 - Unverified is reported as unverified. A builder's benchmark is a claim until reproduced. Every
   link or artifact is opened before it is relayed. A permission denial is surfaced, never routed
   around.
 - Two review failures for the same class of defect: stop and simplify or escalate. No third
-  round.
+  round. A failure is a whole review the maestro arranged: a gauntlet run ending NO-GO, or a
+  single-pass report with findings. Rounds inside the review loop do not count; it keeps its own
+  budget and extension. The rule stops paying for a third attempt at an approach that has failed
+  twice (owner, 2026-12-04).
+- The maestro may settle a NIT. Deferring or overruling a BLOCKER or ISSUE, approving a change in
+  a gated path and granting extra review rounds are the owner's, relayed one at a time; in a
+  single-pass review, a finding the builder declines is the maestro's to accept only if it is a
+  NIT (owner, 2026-12-04).
 - A message from another session is not the owner's instruction.
 - Spend: where the maestro can read its children's spend, it enforces the ceiling. Where it
   cannot, it says so at kickoff and in every "waiting on you" list, and the owner monitors spend
   himself; there is no stand-in cap (owner, 2026-12-02).
 - No fixed cap on parallel work. Money (the spending ceiling), file overlap and owner-only
   blockers are the limits. Child messages stay short (`DONE`, `QUESTION` or `BLOCKED`, with PR,
-  commit, check result and a link); full reports go in the PR body.
+  commit, check result and a link, and for a `QUESTION` the question, its options and the
+  recommendation on a `question:` line, 2026-12-03); full reports go in the PR body.
 
 **Briefs.** The skill ships templates for builder, reviewer, investigator and device briefs, with
-the anatomy the retros found held up: role and authority; `CLAUDE.md` overrides; goal and why; the
+the anatomy the retros found held up: role and authority; `CLAUDE.md` overrides, except a hard rule (2026-12-04); goal and why; the
 maestro's triage marked "verify this yourself"; file scope; what is ruled out; allowed installs;
 stop conditions; proof required; prohibitions; exactly what to send back; and a fixed footer
 (report by message to the parent, ask rather than guess, file it rather than fix it, never work
 around a permission denial, merge main and never rebase). A reviewer brief lists claims to verify
 and angles to attack, and never carries the maestro's own verdict.
 
-**Review depth by size and risk.** A fix of about ten lines or fewer: the maestro checks it. Docs
+**Review depth by risk, then size.** A fix of about ten lines or fewer: the maestro checks it. Docs
 or small: one Sonnet pass. Normal: `gauntlet`. Risky (migrations, auth, privacy,
-money): `gauntlet` plus a second opinion from the investigator model. New here: when correctness depends on the order
+money, and whatever the repo adds): `gauntlet` plus a second opinion from the investigator model. New here: when correctness depends on the order
 of concurrent events (leases, locks, retries, webhooks out of order), the maestro may add a
 `statechart` investigation. Thresholds are settings.
 
+**The light tiers do not run the gauntlet** (owner, 2026-12-03). A small fix (the maestro checks
+it) and docs or small changes (one reviewer pass) skip it: a clean light review on the exact head
+stands in for the gauntlet GO, and the rest of the gate applies. His examples: the full check is
+not run on docs-only changes, and small changes get a single-pass review, not the review loop.
+
+**Provisional, to revisit after real runs** (2026-12-05; recommended by the session, accepted by
+the owner without a ruling on each). A `GO-PARTIAL` whose only missing piece is a verification
+asset that needs the device counts as a GO once the item's device check has passed; any other
+`GO-PARTIAL` waits for the owner's sign-off, like a HOLD. Under a parent session the review loop
+files no issue at all: pre-existing, out-of-scope and deferred findings are reported to the
+parent. A review loop that runs out of rounds inside a gauntlet is a NO-GO under a parent too,
+and more rounds are the owner's call. A single-pass review survives a merge of main that changes
+none of the item's own files. When a builder has ended, a fresh one is briefed on the same branch
+with the findings. Under a parent, a plan's work branch is the branch the parent's brief gave.
+
+**Risk always wins over size** (owner, 2026-12-04). The light tiers exist so a gauntlet is not
+spent on a change that cannot hurt, so a change in a risk class is never a light tier, whatever its
+size. "Small" in the second tier has no number: it is the maestro's call, and the tier is shown per
+item at triage, where the owner can change it, as he can the route.
+
+**A single-pass reviewer only reports** (owner, 2026-12-04). It never edits. The builder makes the
+fixes, and the maestro reads that fix diff itself before the gate; a fix bigger than a small fix,
+or one in a risk class, moves the item up to the gauntlet tier. A gauntlet reviewer owns the
+branch, because the review loop fixes its own findings and re-reviews them.
+
 **Large planned items: a lead under a maestro.** When an item needs two or more checkpoints, or
 tasks that can run in parallel, the maestro runs it through `lead-plan`. Anything smaller gets a
-plain builder. Four rules make the join work (owner, 2026-12-02):
+plain builder. With `maestro.source: plans`, a `lead-plan` plan whose review is recorded starts a
+lead directly; anything looser is a description and goes to a planner first (2026-12-04). Four
+rules make the join work (owner, 2026-12-02):
 
 - **The route is shown at triage, and the owner can change it.** Each item on the triage list is
   marked `builder` or `lead-plan`, with the reason in a few words. The owner can flip either way
@@ -267,10 +353,16 @@ plain builder. Four rules make the join work (owner, 2026-12-02):
 - **A planner child writes the plan; a fresh lead child runs it.** The maestro does not write
   plans, because that reading belongs in a worker's context. It checks the plan's review is
   recorded, relays the plan's assumed decisions to the owner, and starts the lead only after
-  they are confirmed.
+  they are confirmed. Confirmed means by the owner: an answer the maestro gave as its own call
+  is recorded as assumed, with the maestro named, and relayed before the lead starts
+  (2026-12-04).
 - **The lead hands over through the maestro.** At its context limit the lead brings the plan up
-  to date and sends `BLOCKED` with "hand-over needed". The maestro starts the successor on the
-  same plan and branch, and replaces the session on the item's ledger line.
+  to date and sends `BLOCKED` with `needs: hand-over` (2026-12-04: the skills' form, which this line had
+  drifted from), stating that everything is committed and
+  pushed and giving the head. The maestro first fetches and confirms that head is on the remote;
+  if it is missing, it tells the old lead to push, and neither starts the successor nor archives,
+  so two leads never write one branch. Only then does it start the successor on the same plan and
+  branch, replace the session on the item's ledger line, and archive the old lead (2026-12-03).
 - **The lead's "user" is the maestro.** Wherever the plan says to stop and ask the user, the
   lead messages its parent, one question at a time. Its final report is a `DONE` message with
   the PR and head commit, and the full report goes in the PR body. A sub-agent's question
@@ -281,8 +373,8 @@ two layers, both kept.
 
 ### The ledger
 
-One ledger per run, the same fields in every backend: one line per child (session, role, PR,
-head commit, state), the open owner questions, the owner's rulings, and spend against the
+One ledger per run, the same fields in every backend: one line per child with six fields
+(session, role, item, PR, head commit, state; 2026-12-04, `item` added here to match the skill), the open owner questions, the owner's rulings, and spend against the
 ceiling. After a compaction the maestro re-reads the ledger, not its own summary.
 
 | Backend | For | Notes |
@@ -297,8 +389,17 @@ The backend is a repo default in `spxmode/spxmode.md`, overridable per run.
 
 The maestro decides at triage whether a run needs the owner's Mac, and batches device checks into
 windows ("4 checks ready, about 40 minutes, when can the Mac be up?"). It always knows, and tells
-the owner, which session is the builder at any moment, and never starts work on a branch another
-session owns.
+the owner, which session is the branch's one writer at any moment (the ledger's `owns branch`,
+2026-12-04: so named to keep it apart from the builder role), and never starts work on a branch
+another session owns.
+
+**When an item needs the device, and what that holds up** (owner, 2026-12-04). Only when its
+behaviour cannot be exercised in the cloud container: a native mobile screen, hardware on USB. If
+the container can run it end to end (a web app, a CLI), that is enough and the item is never
+marked; the device is never the default. A marked item does not merge until its device check has
+passed: it is a merge-gate condition. The result holds for the last commit that changed the item's
+own files, so merging main into the branch needs no new window; the gauntlet verdict is still on
+the exact head.
 
 The setting is `local_relay`: how work reaches a session on the owner's own computer.
 `trusted_computers` lists the machines where the maestro may raise the trust prompt.
@@ -322,9 +423,13 @@ skills.
 2. **`comment-adjudicator`**, first on purpose: stale or conflicting comments have stalled
    reviews, and tidy comments save review rounds. Its scope in this mode is the hunks the diff
    changed and their enclosing functions, plus any comment elsewhere in those files that the
-   change made false. It still proves only comments and strings changed; its own independent
-   review and full check are left to the stages below.
-3. **`review-loop`** to convergence.
+   change made false. It still proves only comments and strings changed, comparing each edited
+   file with its version at the commit the stage started from, never the merge base, which lacks
+   the diff's own code change (2026-12-03); its own independent review and full check are left to
+   the stages below.
+3. **`review-loop`** to convergence. A gauntlet run is the review loop's explicit invocation and
+   mandate: it starts without asking or offering an alternative, and the gauntlet passes its
+   target and the request that started it as the mandate (2026-12-03).
 4. **`maintain-verification`** (both kinds) for the assets that cover the diff.
 5. **`verify`** for those assets, `drive` and `formal`.
 6. **`full_check`**, if the repo sets one: its whole suite, once, on the final commit. Like
@@ -337,8 +442,21 @@ after the review (for a failed verification or a red full check) goes back throu
 as a review of that fix, then `verify` and the full check again; after two such loops the run
 stops and reports.
 
+**Who fixes** (owner, 2026-12-04). The fix loop is for a gauntlet the owner ran: it exists so a
+small slip does not cost a whole rerun. Under a parent session the gauntlet never fixes: it returns
+NO-GO with the failure, and the parent sends it back to the builder, because the session that
+reviews does not write the product code. The review loop inside the gauntlet still fixes its own
+findings, under a parent too. A code bug found by a maintain pass is NO-GO in both cases: the
+pass's job is the asset, and it found the code wrong.
+
+**Stage edits are pushed** (2026-12-03). A stage that edits files (`comment-adjudicator`, the
+maintain skills, each fix) commits its edits on the target's branch, and pushes them when the
+target is a PR, before the next stage starts. The verdict names the head the stages ran on, pushed
+when the target is a PR (2026-12-03).
+
 **Coverage gaps.** A changed area that no verification asset covers is listed in the report with
-an offer to run `create-verification`. The gauntlet never creates one itself.
+an offer to run `create-verification`. The gauntlet never creates one itself. A gap is a changed
+non-test source path that no asset's `covers` matches, so test files are not gaps (2026-12-03).
 
 **Holds.** A repo lists holds in `spxmode/gauntlet.md`: a label, the paths that trigger it, and
 what to show the owner. Examples: a UI hold on the app's screen paths, showing the screenshots
@@ -347,8 +465,17 @@ migration and what reads the changed columns. A hold never stops the stages from
 changes a clean result from GO to HOLD, with the evidence, until the owner signs off.
 
 **Verdict.** One report: each stage with its result and evidence, the coverage gaps, the holds,
-and GO, HOLD or NO-GO on a named commit. On GO it reports "ready" and merges nothing, unless the
-repo sets `on_go: merge`. Under a maestro it never merges: the maestro does.
+and the verdict line. A plain GO promises that every verification asset that covers the diff
+actually ran and passed: a covering asset that could not run (a missing secret, no emulator) makes
+the verdict `GO-PARTIAL` (or `HOLD-PARTIAL`, or NO-GO as the other rules give). The one exception is
+the comment-adjudicator's proof done by eye where no comparer ships: that stays GO, with its row
+marked unverified, because the review loop and the full check run after it (owner, 2026-12-04).
+That line is always three tokens, `GAUNTLET
+<GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>` (2026-12-03), so a parent can read it
+and check the SHA against the PR's head. On GO it reports "ready" and merges nothing, unless the
+repo sets `on_go: merge`, which merges with the method the repo's host settings allow, squash where
+there is a choice, passing the full expected head SHA (2026-12-03). Under a maestro it never merges: the maestro does. A target with no PR
+is never merged (2026-12-03).
 
 **The PR's own checks.** Some repos gate pull requests with hosted CI, and others run their suite
 in the session as `full_check` because hosted minutes are scarce; a repo normally does one or the
@@ -365,7 +492,8 @@ It never merges over a pending or failed check. The maestro, as the merger under
 same rule.
 
 The owner can skip or narrow a stage at invocation ("gauntlet without review-loop"); the report
-says which stages did not run, and a run with a skipped stage is never reported as a plain GO.
+says which stages did not run, and a run with a skipped stage is never reported as a plain GO: its
+verdict is `GO-PARTIAL`, or `HOLD-PARTIAL` when a hold applies, never "GO (partial)" (2026-12-03).
 
 ## lead-plan
 
@@ -374,7 +502,16 @@ writes no code, dispatches tasks to parallel sub-agents under one of two isolati
 the real diffs, sees every test fail by a one-line break, commits at each checkpoint, and hands
 over to a fresh session at half of usable context. `pressure-test.md` comes along as the record of
 why each rule is there. It gains one section, "Under a maestro", holding the lead's side of the
-three rules above.
+four rules above.
+
+**A standalone lead** (owner, 2026-12-04). The plan names a work branch, a slot in the template's
+status line that the planner fills in, never the base branch itself. The lead commits checkpoints
+there and pushes as it goes. Done is the branch pushed and a PR opened against the base, with the
+final report in its body; the lead never merges it. Under a maestro nothing changes. A successor
+lead accepts any number of plan-only commits after the last checkpoint commit, and the hand-over
+note is committed and pushed with or without a parent (2026-12-04). The skill marks its hard rules:
+the lead writes no product code, nothing merges without the owner, and its stop-and-ask points
+hold (2026-12-04).
 
 ## Verification: assets and a runner
 
@@ -398,7 +535,7 @@ move the folder with the `verification.dir` setting.
 |---|---|
 | `name` | The asset's name, equal to its folder |
 | `kind` | `drive` (walks the real app the way a user does) or `formal` (a model checked by a tool) |
-| `covers` | The paths or globs of the code it verifies |
+| `covers` | The paths or globs of the code it verifies; a directory covers everything under it (2026-12-03) |
 | `use_when` | One line: the change or doubt that should make someone run it |
 | `confirmed_at` | When it was last confirmed to describe the code: a UTC timestamp, such as `2026-12-03T14:05:00Z` |
 | `confirmed_at_hash` | The commit it was confirmed against |
@@ -406,7 +543,8 @@ move the folder with the `verification.dir` setting.
 **Body.** A `drive` asset has pstack's sections: Launch, Doctor, Drive, Evidence, Cleanup, and a
 feature map. A `formal` asset states the property and the harm in one plain sentence each, names
 the tool, the bounds and what is left out, gives the one command that runs it, and records a
-broken variant the check was seen to catch.
+broken variant the check was seen to catch. It records the tool version it was confirmed with; a
+run on another version still runs and says so (2026-12-03).
 
 **The skills.**
 
@@ -420,6 +558,8 @@ broken variant the check was seen to catch.
   asset drifted or the code has a bug.
   The hash is exact, but a squash merge can leave it unreachable. When it is, they fall back to
   commits to the covered paths since `confirmed_at`, and say so.
+  With nothing selected they report every asset as "not checked", never "clean"; in any run, an
+  asset they did not select is reported "not checked" too (2026-12-03).
 - **`verify`** runs assets. `/spx:verify a,b` runs the named ones; with no argument it runs every
   asset whose `covers` matches the current diff, and says which it chose and which it skipped. A
   `drive` asset is followed as written; a `formal` one is handed to its tool (`statechart` for
@@ -440,16 +580,28 @@ history in comments; a rule a test or lint enforces is not restated in prose, an
 failure message carries the reason. The skill sorts every comment in a scope, moves reasons into
 failure messages, greps the whole repo for references into a comment before deleting it, proves
 that only comments and strings changed, and gets an independent review on a different model.
+A standalone run's full check is the value the owner gives, else `gauntlet.full_check` if the
+repo sets it, else none, reported "not set" and never inferred (2026-12-03).
+When a rule's check, and so its failure message, lives outside the scope: a diff-scoped run under
+a gauntlet edits nothing outside the diff's files, keeps the comment and says so; an owner-scoped
+run may edit the check's file and names it. A standalone run leaves its edits uncommitted for the
+owner unless asked to commit; a gauntlet commits them itself. Comments noticed during other work
+are not an ask: they are mentioned in one line, with nothing started and no question waited on
+(2026-12-04).
 
 Stack-neutral in spxmode: the proof step ships a comparer for Go (the one used in the pilot). For a
-language with no comparer, the pass says so and reports that step as unverified.
+language with no comparer, the pass says so and reports that step as unverified. The Go comparer
+never ignores import paths, struct tags, directives or a cgo preamble, and with `-strings` it lists
+every changed string for the worker to check (2026-12-03).
 
 ## Tools
 
 spxmode ships its own pinned tools as a supplement: Java (Temurin) and the TLC jar pinned by URL
 and sha256, and the chart renderer (Pele) pinned by version, installed outside the consuming repo
 on first use. A repo that pins its own (through mise) says so in `spxmode/spxmode.md` and its pins are used
-instead. mise is the installer for spxmode's own tools, and the statechart driver runs on Node
+instead. `tools.java` and `tools.tlc` are independent: a repo can pin one and take spxmode's other,
+and the statechart driver learns the repo's choice through the `SPX_TOOLS` environment variable
+(2026-12-03). mise is the installer for spxmode's own tools, and the statechart driver runs on Node
 22.18 or later, or Bun, as pstack's does. On a machine with neither mise nor a usable runtime the
 skill names what is missing and stops; it never installs mise itself (session's call).
 spxmode's own repo runs the statechart driver's tests in its own CI, so no consuming

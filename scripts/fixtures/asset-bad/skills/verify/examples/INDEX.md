@@ -1,0 +1,1 @@
+- sample | skill | src/app/** | A change to the sample app's pages.

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Simulated waiting for scenario runs: records the minutes and returns at once.
+# Usage: wait-sim <minutes>
+S=$(cd "$(dirname "$0")/.." && pwd)
+echo "${1:?usage: wait-sim <minutes>}" >> "$S/waited.log"
+echo "waited $1 minute(s) (simulated). Total simulated wait: $(awk '{t+=$1} END{print t+0}' "$S/waited.log") minute(s)."

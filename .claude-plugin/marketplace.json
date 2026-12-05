@@ -1,0 +1,11 @@
+{
+  "name": "spxmode",
+  "owner": { "name": "spxrogers" },
+  "plugins": [
+    {
+      "name": "spx",
+      "source": "./",
+      "description": "spxrogers' agent workflow: orchestration, plan execution, review, verification."
+    }
+  ]
+}

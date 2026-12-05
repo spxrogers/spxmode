@@ -1,0 +1,7 @@
+{
+  "name": "spx",
+  "version": "0.1.0",
+  "description": "spxrogers' agent workflow: orchestration, plan execution, review, verification.",
+  "author": { "name": "spxrogers" },
+  "license": "MIT"
+}
