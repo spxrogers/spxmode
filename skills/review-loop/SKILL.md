@@ -591,10 +591,11 @@ converged — carries no weight.
      for it to be fixed here.
    - Each filed BLOCKER or ISSUE gets a follow-up issue at
      the run's next report (Step 5); a filed NIT is listed only.
-     Under a parent session, a *pre-existing* one gets no issue from
-     the loop: it is reported to the parent, which handles it as a
-     defect found outside the PR and files an issue only for what
-     the owner wants kept. Standalone, it is filed as below.
+     Under a parent session the loop files no issue at all: a
+     *pre-existing*, *out of scope* or deferred one is reported to
+     the parent, which handles it as a defect found outside the PR
+     and files an issue only for what the owner wants kept.
+     Standalone, it is filed as below.
      An *out of scope* one is ordinary follow-up work. Where the repo
      names a parent issue for pre-existing findings (`spxmode/review-loop.md`
      → *Reporting*), each pre-existing one is filed as a sub-issue of it, so one
@@ -828,7 +829,7 @@ step 4) before writing the report. A *pre-existing*, *out of
 scope* or
 deferred BLOCKER or ISSUE is follow-up work from the first report
 posted after it is recorded, and is filed once, then (under a parent
-session a *pre-existing* one is reported, not filed: Step 2, item 6); one still *held* becomes
+session each is reported, not filed: Step 2, item 6); one still *held* becomes
 follow-up work only once the run has ended (not at a report
 the owner may still answer with rounds). Follow-up work gets a
 GitHub issue written for a reader with none of the loop's context

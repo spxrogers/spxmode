@@ -12,7 +12,7 @@ Sets a repo up for spxmode on its first run, and changes its settings on every l
 
 Every setting of every skill resolves in this order:
 
-1. A value the owner gives when invoking a skill, or during the run. It applies to that run only and is never written to the repo's files.
+1. A value the owner, or a parent session's brief, gives when invoking a skill, or during the run. It applies to that run only and is never written to the repo's files.
 2. The repo's `spxmode/spxmode.md`.
 3. The default in `settings.md`.
 

@@ -17,7 +17,7 @@ question: <the question, the options and the recommendation; only with QUESTION>
 - The first line is one word: `DONE` (the work is finished and proven as the brief asks), `QUESTION` (the worker needs a decision to continue), or `BLOCKED` (it cannot continue: a permission denial, a failure it cannot explain, a hand-over).
 - Then the lines that apply, in this order: `pr:`, `head:`, `check:`, `needs:`, `link:`, `question:`. `head:` is always the full SHA, never a short one. `check:` names the commit it ran on; a check that could not run says so and why.
 - **One question per message.** A `QUESTION` carries exactly one question, on its `question:` line, with the options the worker sees and its recommendation. `question:` is used only with `QUESTION`. A second question waits for the first answer, or goes in a second message.
-- The message stays short. The full report (what was done, the evidence, what could not be verified, by name) goes in the PR body, or for work with no PR, in the file or link the brief names.
+- The message stays short. The full report (what was done, the evidence, what could not be verified, by name) goes in the PR body (a comment on the PR, for a reviewer that edits nothing), or for work with no PR, in the file or link the brief names.
 - A lead asking for its successor sends `BLOCKED` with `needs: hand-over` and `head:`, and states that everything is committed and pushed. The maestro confirms that head is on the remote branch before it starts the successor; if it is missing, it tells the lead to push, and starts and archives nothing until it is there.
 - A reviewer's `DONE` for a gauntlet run carries the gauntlet's verdict line, `GAUNTLET <verdict> <full head SHA>`, as its last line.
 

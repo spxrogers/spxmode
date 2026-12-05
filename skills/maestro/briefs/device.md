@@ -11,7 +11,7 @@ owner authorized these tasks in his standing prompt. Verify and report; do not d
 
 ## CLAUDE.md overrides
 Read CLAUDE.md in the checkout first. It overrides this task where they disagree, except a
-hard rule: the prohibitions below and the footer's rules.
+hard rule: never push to the branch, never merge, and the footer's rules.
 
 ## Goal and why
 <What these checks establish, and the item or PR that waits on them.>

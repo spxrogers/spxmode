@@ -37,8 +37,8 @@ not a finding.>
   GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>.
   Under a maestro the gauntlet makes no fix after its review: a failed verification or a red
   full check is a NO-GO, and <parent> sends it to the builder. The review loop inside it still
-  fixes its own findings. A pre-existing BLOCKER or ISSUE the loop finds goes in your report,
-  never into an issue: <parent> decides what is kept.
+  fixes its own findings. A BLOCKER or ISSUE the loop would file as follow-up work (pre-existing, out of scope or
+  deferred) goes in your report, never into an issue: <parent> decides what is kept.
 
 ## Claims to verify
 <Each claim the PR or its body makes that the merge depends on, one per line: a behaviour,

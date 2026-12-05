@@ -309,7 +309,7 @@ stop conditions; proof required; prohibitions; exactly what to send back; and a 
 around a permission denial, merge main and never rebase). A reviewer brief lists claims to verify
 and angles to attack, and never carries the maestro's own verdict.
 
-**Review depth by size and risk.** A fix of about ten lines or fewer: the maestro checks it. Docs
+**Review depth by risk, then size.** A fix of about ten lines or fewer: the maestro checks it. Docs
 or small: one Sonnet pass. Normal: `gauntlet`. Risky (migrations, auth, privacy,
 money, and whatever the repo adds): `gauntlet` plus a second opinion from the investigator model. New here: when correctness depends on the order
 of concurrent events (leases, locks, retries, webhooks out of order), the maestro may add a
@@ -319,6 +319,16 @@ of concurrent events (leases, locks, retries, webhooks out of order), the maestr
 it) and docs or small changes (one reviewer pass) skip it: a clean light review on the exact head
 stands in for the gauntlet GO, and the rest of the gate applies. His examples: the full check is
 not run on docs-only changes, and small changes get a single-pass review, not the review loop.
+
+**Provisional, to revisit after real runs** (2026-12-05; recommended by the session, accepted by
+the owner without a ruling on each). A `GO-PARTIAL` whose only missing piece is a verification
+asset that needs the device counts as a GO once the item's device check has passed; any other
+`GO-PARTIAL` waits for the owner's sign-off, like a HOLD. Under a parent session the review loop
+files no issue at all: pre-existing, out-of-scope and deferred findings are reported to the
+parent. A review loop that runs out of rounds inside a gauntlet is a NO-GO under a parent too,
+and more rounds are the owner's call. A single-pass review survives a merge of main that changes
+none of the item's own files. When a builder has ended, a fresh one is briefed on the same branch
+with the findings. Under a parent, a plan's work branch is the branch the parent's brief gave.
 
 **Risk always wins over size** (owner, 2026-12-04). The light tiers exist so a gauntlet is not
 spent on a change that cannot hurt, so a change in a risk class is never a light tier, whatever its

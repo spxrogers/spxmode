@@ -13,7 +13,7 @@ description: Use when the intent for a multi-step change has been agreed and the
 
 **Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form.
 
-**Hard rules:** the lead writes no product code; nothing merges without the owner; a stop-and-ask point in the plan is never skipped.
+**Hard rules:** the lead writes no product code; the lead never merges its pull request into the base; a stop-and-ask point in the plan is never skipped.
 
 ## Overview
 
@@ -124,7 +124,7 @@ Under a maestro, this last step is different: see *Under a maestro*, below.
 
 When the plan has a parent session (a `maestro` running this item as one of its children), the planner and the lead are separate child sessions, and the parent stands in for the user. Part 5 of the plan says so when it applies, using the block in the template. Without a parent session none of this applies and the skill behaves as written above.
 
-- **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded. Confirmed means confirmed by the owner: an answer the parent gave as its own call is recorded as *assumed*, with the parent named, and is relayed before the lead starts.
+- **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded. Under a parent, the work branch is the branch the parent's brief gave, which is also where the plan file is committed. Confirmed means confirmed by the owner: an answer the parent gave as its own call is recorded as *assumed*, with the parent named, and is relayed before the lead starts.
 - **The planner's closing message goes to the parent.** Part 7's "tell the user to clear the context and run it in a fresh session" does not apply. The planner sends the parent a `DONE` that lists the assumed decisions and says where the plan's review is recorded, then stops; the parent relays the assumptions and starts the lead.
 - **"Stop and ask the user" means one message to the parent.** Every place this skill or the plan says to stop and ask the user (an assumed decision, a scope conflict, a check that fails twice, an irreversible step) becomes one message to the parent, one question at a time, sent as `QUESTION`. The lead waits for the answer, then continues. A question from a sub-agent reaches the owner only through the lead and then the parent.
 - **Hand-over goes through the parent.** At the context limit, at a checkpoint boundary, the lead first brings the Status line and Progress log up to date. It then sends `BLOCKED` with `needs: hand-over` and `head:` (the full pushed head), states that everything is committed and pushed, and stops. It never starts its own successor: the parent starts the next lead on the same plan and branch, once it has confirmed that head on the remote. If the parent replies that the head is not there, the lead pushes and sends the hand-over again.

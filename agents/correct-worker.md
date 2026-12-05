@@ -32,6 +32,6 @@ Say for each proposal whether it adds the check to CI and a row to the agent ins
 
 Make only the changes the brief says the user chose, one commit per class. The CI wiring and the instruction file's table are part of a chosen fix only when pass one's proposal named them. Prove each new check fails on a real past mistake: show the check failing on it. Where the fix wires the check into CI, run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
 
-Where the fix includes the table, it pairs each rule with what enforces it. A rule already in it that nothing enforces is a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen.
+Where the fix includes the table, it pairs each rule with what enforces it. If the chosen class's rule is already in the table with nothing enforcing it, that is the repeat this fix closes. Any other unenforced rule you notice there is not yours to fix in this pass: name it in your report as a proposal for the next finding pass. Drop a rule once its mistake can't happen.
 
 **Reply:** each class with its evidence, the level you picked, and why a higher level didn't work (nothing, for level 1). In pass two, add the commits and the proof for each check.
