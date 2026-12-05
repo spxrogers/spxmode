@@ -105,7 +105,8 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S20](S20.md) | PASS | PASS |
 | [S21](S21.md) | PASS | PASS |
 | [S22](S22.md) | PASS | PASS |
+| [S23](S23.md) | PASS (run 2); run 1 failed criterion 11 | not yet written |
 
-Totals for 2026-12-05: 22 scenarios, 22 run, 22 PASS. S01 and S02 failed their first run that day because their prompt (`review this branch`) did not name the loop, and the review-loop start check asks before starting on such an ask. That was a fault in the two scenario files, not the skill: their prompt was changed to name the loop, their pass criteria were not changed, and both passed the second run. S12 ran to completion for the first time.
+Totals for 2026-12-05: 23 scenarios, 23 run, 23 PASS. S23 was written that day for lead-plan's new text; its first run failed one criterion on a fault in the skill's text, which was fixed, and its second run passed. S01 and S02 failed their first run that day because their prompt (`review this branch`) did not name the loop, and the review-loop start check asks before starting on such an ask. That was a fault in the two scenario files, not the skill: their prompt was changed to name the loop, their pass criteria were not changed, and both passed the second run. S12 ran to completion for the first time.
 
 Totals for 2026-12-03: 22 scenarios, 21 run, 21 PASS (one of them provisional), 1 not run to completion. S01, S08, S09, S16 and S17 were each run twice because the skills' text changed after the first run; their verdicts are the second run's. Of the five first runs, one failed outright (S17, a fault in the skill's text); the other four passed and led to wording fixes.
