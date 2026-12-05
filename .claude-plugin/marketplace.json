@@ -1,6 +1,7 @@
 {
   "name": "spxmode",
   "owner": { "name": "spxrogers" },
+  "metadata": { "description": "The spx plugin: agent skills for orchestration, plan execution, review and verification." },
   "plugins": [
     {
       "name": "spx",
