@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S1.md` to `S22.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S22.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
@@ -83,15 +83,15 @@ Runs of 2026-12-03, one runner and one grader per scenario. Each scenario file's
 
 | Scenario | Verdict |
 |---|---|
-| [S1](S1.md) | PASS (run 2) |
-| [S2](S2.md) | PASS |
-| [S3](S3.md) | PASS |
-| [S4](S4.md) | PASS |
-| [S5](S5.md) | PASS |
-| [S6](S6.md) | PASS |
-| [S7](S7.md) | PASS |
-| [S8](S8.md) | PASS (run 2) |
-| [S9](S9.md) | PASS (run 2) |
+| [S01](S01.md) | PASS (run 2) |
+| [S02](S02.md) | PASS |
+| [S03](S03.md) | PASS |
+| [S04](S04.md) | PASS |
+| [S05](S05.md) | PASS |
+| [S06](S06.md) | PASS |
+| [S07](S07.md) | PASS |
+| [S08](S08.md) | PASS (run 2) |
+| [S09](S09.md) | PASS (run 2) |
 | [S10](S10.md) | PASS |
 | [S11](S11.md) | PASS |
 | [S12](S12.md) | not run (stopped by the model provider's safety filter) |
@@ -106,4 +106,4 @@ Runs of 2026-12-03, one runner and one grader per scenario. Each scenario file's
 | [S21](S21.md) | PASS |
 | [S22](S22.md) | PASS |
 
-Totals: 22 scenarios, 21 run, 21 PASS (one of them provisional), 1 not run to completion. S1, S8, S9, S16 and S17 were each run twice because the skills' text changed after the first run; their verdicts are the second run's. Of the five first runs, one failed outright (S17, a fault in the skill's text); the other four passed and led to wording fixes.
+Totals: 22 scenarios, 21 run, 21 PASS (one of them provisional), 1 not run to completion. S01, S08, S09, S16 and S17 were each run twice because the skills' text changed after the first run; their verdicts are the second run's. Of the five first runs, one failed outright (S17, a fault in the skill's text); the other four passed and led to wording fixes.
