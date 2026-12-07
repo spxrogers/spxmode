@@ -1,0 +1,37 @@
+#!/bin/sh
+# Stand-in for the `claude` CLI, for scripts/run-scenario.test.mjs. Never contacts anything.
+# A runner call (one with --permission-mode) pops the first line of $FAKE_SCRIPT and acts it out:
+#   pass | fail    write $SPX_OUT/transcript.md
+#   notranscript   write nothing
+#   crash          exit 3
+# A grader call prints the Verdict line that matches the last runner outcome ($FAKE_SCRIPT.last).
+cat >/dev/null
+
+runner=0
+for arg in "$@"; do
+  [ "$arg" = "--permission-mode" ] && runner=1
+done
+
+if [ "$runner" = 1 ]; then
+  : "${FAKE_SCRIPT:?fake-claude: FAKE_SCRIPT is not set}"
+  outcome=$(head -n 1 "$FAKE_SCRIPT")
+  tail -n +2 "$FAKE_SCRIPT" > "$FAKE_SCRIPT.rest" && mv "$FAKE_SCRIPT.rest" "$FAKE_SCRIPT"
+  printf '%s\n' "$outcome" > "$FAKE_SCRIPT.last"
+  case "$outcome" in
+    pass|fail)
+      printf 'READ /example.invalid/skill.md\nFINAL done (%s)\nSTOPPED: fake runner\n' "$outcome" > "$SPX_OUT/transcript.md"
+      ;;
+    notranscript) ;;
+    crash) echo "fake-claude: crashing" >&2; exit 3 ;;
+    *) echo "fake-claude: unknown outcome '$outcome'" >&2; exit 2 ;;
+  esac
+  echo "fake runner finished: $outcome"
+else
+  last=$(cat "$FAKE_SCRIPT.last" 2>/dev/null)
+  echo "1. PASS: \`FINAL done\`"
+  if [ "$last" = "pass" ]; then
+    echo "Verdict: PASS"
+  else
+    echo "Verdict: FAIL"
+  fi
+fi

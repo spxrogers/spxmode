@@ -1,0 +1,180 @@
+name: audit
+
+# An agent audits the PR (missing or stale scenarios, and a review) and the judge weighs its verdict
+# against the override labels `scenarios-ok` and `review-ok`. The job `audit` is the required check.
+# A label change re-judges the stored output for the same head instead of running the agent again.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  reset-overrides:
+    # Runs on drafts too, so an override never survives a push made while the PR was a draft.
+    # Not on forks: their token is read-only, so this job would fail and skip `audit` instead of
+    # letting its fork check fail.
+    if: github.event.action == 'synchronize' && github.run_attempt == 1 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Remove the override labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          for label in scenarios-ok review-ok; do
+            status=$(gh api -i -X DELETE "repos/$REPO/issues/$N/labels/$label" 2>"$RUNNER_TEMP/err.txt" | awk 'NR == 1 { print $2 }') || true
+            case "$status" in
+              2??) echo "Removed $label" ;;
+              404) echo "$label was not set" ;;
+              *)
+                echo "::error::removing $label failed with HTTP ${status:-none}: $(cat "$RUNNER_TEMP/err.txt")"
+                exit 1
+                ;;
+            esac
+          done
+
+  audit:
+    needs: reset-overrides
+    if: ${{ !cancelled() && github.event.pull_request.draft == false && needs.reset-overrides.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      actions: read
+    steps:
+      - name: Fork check
+        id: fork
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::This PR is from a fork, so CI has no key to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm i -g @anthropic-ai/claude-code@2.1.337
+      - name: Preflight
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY is not set for this repo"
+            exit 1
+          fi
+      - name: Read the labels
+        id: labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          labels=$(gh api "repos/$REPO/issues/$N/labels?per_page=100" --jq '[.[].name] | join(",")')
+          echo "labels=$labels"
+          echo "labels=$labels" >> "$GITHUB_OUTPUT"
+      - name: Find the stored audit output
+        id: stored
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ACTION: ${{ github.event.action }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          stored=false
+          out="$RUNNER_TEMP/audit-output.txt"
+          if [ "$ACTION" = "labeled" ] || [ "$ACTION" = "unlabeled" ]; then
+            id=$(gh api "repos/$REPO/actions/artifacts?name=audit-output-$SHA&per_page=100" \
+              --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .id // empty') || id=""
+            if [ -n "$id" ]; then
+              mkdir -p "$RUNNER_TEMP/stored"
+              if gh api "repos/$REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/stored.zip" \
+                && unzip -o -q "$RUNNER_TEMP/stored.zip" -d "$RUNNER_TEMP/stored" \
+                && [ -f "$RUNNER_TEMP/stored/audit-output.txt" ]; then
+                cp "$RUNNER_TEMP/stored/audit-output.txt" "$out"
+                if node scripts/audit.mjs check --output "$out"; then
+                  stored=true
+                else
+                  rm -f "$out"
+                fi
+              fi
+            fi
+          fi
+          echo "stored=$stored"
+          echo "stored=$stored" >> "$GITHUB_OUTPUT"
+      - name: Fill the audit prompt
+        if: steps.stored.outputs.stored != 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git diff "$BASE...$HEAD" > "$RUNNER_TEMP/pr.diff"
+          node scripts/select-scenarios.mjs --list > "$RUNNER_TEMP/scenarios.json"
+          node scripts/audit.mjs prompt scripts/prompts/audit.md \
+            --diff "$RUNNER_TEMP/pr.diff" --list "$RUNNER_TEMP/scenarios.json" \
+            --plugin "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/audit-prompt.md"
+      - name: Run the audit agent
+        if: steps.stored.outputs.stored != 'true'
+        timeout-minutes: 20
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          claude -p --model opus --effort medium --tools Read,Grep,Glob --max-turns 40 \
+            --add-dir "$RUNNER_TEMP" \
+            --setting-sources project --strict-mcp-config --disable-slash-commands \
+            < "$RUNNER_TEMP/audit-prompt.md" > "$RUNNER_TEMP/audit-output.txt"
+      - name: Store the audit output
+        if: ${{ !cancelled() && steps.stored.outputs.stored != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-output-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/audit-output.txt
+          overwrite: true
+          if-no-files-found: ignore
+      - name: Judge
+        id: judge
+        if: ${{ !cancelled() && steps.fork.outcome != 'failure' }}
+        env:
+          LABELS: ${{ steps.labels.outputs.labels }}
+        run: |
+          set +e
+          node scripts/audit.mjs judge --output "$RUNNER_TEMP/audit-output.txt" --labels "$LABELS" > "$RUNNER_TEMP/audit.md"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/audit.md" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Post the comment
+        if: ${{ !cancelled() && steps.fork.outcome != 'failure' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          node scripts/ci-github.mjs comment --repo "$REPO" --pr "$PR" \
+            --marker "<!-- spx-ci:audit -->" --body-file "$RUNNER_TEMP/audit.md"
+      - name: Gate
+        if: ${{ !cancelled() && steps.fork.outcome != 'failure' }}
+        env:
+          CODE: ${{ steps.judge.outputs.code }}
+        run: exit "${CODE:-1}"
