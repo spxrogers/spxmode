@@ -18,7 +18,9 @@ concurrency:
 jobs:
   reset-overrides:
     # Runs on drafts too, so an override never survives a push made while the PR was a draft.
-    if: github.event.action == 'synchronize' && github.run_attempt == 1
+    # Not on forks: their token is read-only, so this job would fail and skip `audit` instead of
+    # letting its fork check fail.
+    if: github.event.action == 'synchronize' && github.run_attempt == 1 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       issues: write

@@ -35,6 +35,12 @@ test("AC7 parseVerdict takes the last Verdict line", () => {
   assert.equal(parseVerdict("2. FAIL: `CMD ls` runner deviation\nVerdict: FAIL").deviation, true);
 });
 
+test("parseVerdict: deviation only on a FAIL criterion line", () => {
+  assert.equal(parseVerdict("2. FAIL: `CMD ls` runner deviation\nVerdict: FAIL").deviation, true);
+  assert.equal(parseVerdict("1. PASS: `x`\n\nPASS: every criterion met; no runner deviation.\nVerdict: PASS").deviation, false);
+  assert.equal(parseVerdict("1. FAIL: `y`\nThis is not a runner deviation.\nVerdict: FAIL").deviation, false);
+});
+
 test("AC8 nextAction table", () => {
   const F = { verdict: "FAIL", deviation: false };
   const FD = { verdict: "FAIL", deviation: true };

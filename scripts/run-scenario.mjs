@@ -26,7 +26,8 @@ const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 export function parseVerdict(text) {
   const matches = [...String(text).matchAll(/^Verdict:\s*(PASS|FAIL)\b/gm)];
   const verdict = matches.length ? matches[matches.length - 1][1] : "NONE";
-  return { verdict, deviation: String(text).includes("runner deviation") };
+  const deviation = /^\s*\d+\.\s*FAIL\b.*runner deviation/m.test(String(text));
+  return { verdict, deviation };
 }
 
 export function nextAction(attempts) {
