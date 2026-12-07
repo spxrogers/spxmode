@@ -269,7 +269,13 @@ running.
   repo, and `spxmode/maestro.md` adds to them (owner, 2026-12-04). For the risky tier,
   the investigator's second opinion is back on that head with no open finding (2026-12-03).
 - Children report by message to their parent session; a final chat reply never arrives.
-- Each child is archived once its PR merges or its report is relayed.
+- Each child is archived once its PR merges or its report is relayed, with its whole tree:
+  archiving a session does not archive the sessions it started, so the maestro lists the child's
+  descendants, confirms each is finished with nothing left to push, archives from the leaves up,
+  the child last, and records them on the child's ledger line. A descendant still working blocks
+  the archive and is reported, never cut off. The fallback sweep also finds idle sessions whose
+  parent is archived: those under a child of the run are archived the same way, any other is
+  reported (2026-12-07, issue #7).
 - Owner questions go one at a time, recommendation first, a concrete example per option; the
   owner's words are recorded verbatim; every judgement call made on his behalf is reported.
 - Every async update is self-contained and ends with the full "waiting on you" list.
