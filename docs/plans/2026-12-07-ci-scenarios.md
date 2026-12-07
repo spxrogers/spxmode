@@ -18,7 +18,7 @@
 - **The job summary.** The full report also goes in the job summary, for the scenarios gate and for the audit.
 
 - **Agent calls.** Every agent call is `claude -p` with `--model opus --effort medium`.
-- **Auth.** The repo secret `ANTHROPIC_API_KEY`. The owner set it on 2026-12-07; it cannot be read from here, so the workflows check for it (T5's preflight).
+- **Auth.** The repo secret `CLAUDE_CODE_OAUTH_TOKEN`, a subscription token from `claude setup-token`; it cannot be read from here, so the workflows check for it (T5's preflight). *(Changed after the build, 2026-12-07: the plan was built and first run with `ANTHROPIC_API_KEY`, which the owner replaced, as the spec's Auth constraint records.)*
 - **Events.** Use `pull_request`, never `pull_request_target`.
 - **Check names.** The required gate jobs are named exactly `scenarios` and `audit`.
 - **Override labels:**
@@ -64,7 +64,7 @@
 | AC13b | `parseExtra` takes the last json array, drops unknown ids, and gives `[]` for invalid input. |
 | AC14 | `actionlint` reports no errors on `.github/workflows/*.yml`. |
 | AC15 | In `release-tag.yml`, the `tag` job `needs` a job that calls `scenarios-full.yml` on the commit to be tagged. |
-| AC16 | On a fork PR, the `scenarios` and `audit` jobs fail with the fork text, rather than being skipped. Both gate jobs use `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`. A run cancelled by a newer push opens no issue and posts no comment. This is checked by reading the workflows (part 6); a fork PR cannot be made from here. |
+| AC16 | On a fork PR, the `scenarios` and `audit` jobs fail with the fork text, rather than being skipped. Both gate jobs use `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`; the `audit` job adds `&& needs.reset-overrides.result != 'failure'`, and `reset-overrides` skips fork PRs, so a fork's push still reaches the fork text. A run cancelled by a newer push opens no issue and posts no comment. This is checked by reading the workflows (part 6); a fork PR cannot be made from here. |
 | AC17 | A real run, `node scripts/run-scenario.mjs S24 --out <dir>` with the real `claude`, ends with `outcome` `pass`, or with a real finding that the lead reports. |
 | AC18 | On the probe PR (part 6), `scenarios` runs S13 plus any `added` ids, and upserts one comment marked `<!-- spx-ci:scenarios -->`. `audit` upserts one comment marked `<!-- spx-ci:audit -->`. Both reports also appear in the job summary. |
 | AC19 | On the probe PR, whose audit fails on a deliberate broken path:<br>- adding `review-ok` turns `audit` green;<br>- pushing a commit then removes `review-ok`, and `audit` is red again;<br>- adding an unrelated label leaves `audit` red, because the stored audit output is judged again. |
@@ -342,10 +342,10 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
   - **`gh` steps.** Every step that runs `gh` or `ci-github.mjs` sets `env: GH_TOKEN: ${{ github.token }}`.
   - **Permissions.** The top level of each workflow is `permissions: contents: read`. A job asks for more only as listed below.
   - **The CLI** is installed with `npm i -g @anthropic-ai/claude-code@2.1.337`.
-  - **Preflight.** Any job that calls `claude` first fails with `ANTHROPIC_API_KEY is not set for this repo` when `secrets.ANTHROPIC_API_KEY` is empty.
+  - **Preflight.** Any job that calls `claude` first fails with `CLAUDE_CODE_OAUTH_TOKEN is not set for this repo` when `secrets.CLAUDE_CODE_OAUTH_TOKEN` is empty.
 - **The workflows:**
   - **`scenario-run.yml`** (`on: workflow_call`):
-    - Inputs: `ref` (a full sha) and `ids` (a JSON array string). Secret: `ANTHROPIC_API_KEY`, required.
+    - Inputs: `ref` (a full sha) and `ids` (a JSON array string). Secret: `CLAUDE_CODE_OAUTH_TOKEN`, required.
     - Job `run`:
       - `permissions: contents: read`;
       - `if: inputs.ids != '[]'`;
@@ -354,7 +354,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
       1. The preflight.
       2. Check out `ref` with `persist-credentials: false`, then set up Node 22.
       3. Install the CLI.
-      4. Run `node scripts/run-scenario.mjs ${{ matrix.id }} --out "$RUNNER_TEMP/out"`, with env `ANTHROPIC_API_KEY`.
+      4. Run `node scripts/run-scenario.mjs ${{ matrix.id }} --out "$RUNNER_TEMP/out"`, with env `CLAUDE_CODE_OAUTH_TOKEN`.
       5. Upload the artifact `scenario-${{ matrix.id }}` from `$RUNNER_TEMP/out`, with `if: always()`.
   - **`scenarios.yml`:**
     - **Trigger:** `on: pull_request: types: [opened, synchronize, reopened, ready_for_review]`.
@@ -389,7 +389,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
         7. Only when `needs.run.result` is `success` or `failure` (it produced results): run `ci-github.mjs flag` for each failed id, with the last two attempts' `grader.txt` as details.
         8. `exit 1` if `failed` is non-empty, or if `needs.run.result` is `failure` or `cancelled`.
   - **`scenarios-full.yml`:**
-    - **Triggers:** `workflow_dispatch` with input `ref`, default `main`; and `workflow_call` with input `ref` (a full sha) and the secret `ANTHROPIC_API_KEY`.
+    - **Triggers:** `workflow_dispatch` with input `ref`, default `main`; and `workflow_call` with input `ref` (a full sha) and the secret `CLAUDE_CODE_OAUTH_TOKEN`.
     - **Job `list`:** checks out `ref`, and resolves it to a full sha with `git rev-parse HEAD`. It outputs that `sha`, and every id from `select-scenarios.mjs --list`. Job `run` gets that sha, never the branch name.
     - **Job `run`:** calls `scenario-run.yml` with all ids, `permissions: contents: read` and `secrets: inherit`.
     - **Job `full-suite`:**

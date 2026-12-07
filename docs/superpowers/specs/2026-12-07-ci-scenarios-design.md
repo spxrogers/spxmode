@@ -33,14 +33,15 @@ These would make it a failure even if it technically worked:
 ## Constraints
 
 - **Model.** Every agent run uses Claude Code headless (`claude -p`) with `--model opus --effort medium`.
-- **Auth.** An Anthropic API key in the repo secret `ANTHROPIC_API_KEY`. The owner adds it:
+- **Auth.** A long-lived OAuth token from the owner's Claude subscription, in the repo secret `CLAUDE_CODE_OAUTH_TOKEN`. The owner makes it on their own machine and adds it:
 
   ```bash
-  gh secret set ANTHROPIC_API_KEY --repo spxrogers/spxmode
+  claude setup-token
+  gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo spxrogers/spxmode
   ```
 
-  (`gh` prompts for the value, so it stays out of shell history.)
-- **Forks.** Runs use the `pull_request` event, never `pull_request_target`, so a PR from a fork gets no secret, and fork code never runs with the key. Same-repo PRs are the owner's or his agents', and are trusted. On a fork PR the `scenarios` and `audit` gates **fail**, never skip, because GitHub counts a skipped required check as passed. The failure says to push the branch into this repo after reading it, which runs the checks there. *(Builder's call, 2026-12-07.)*
+  (`gh` prompts for the value, so it stays out of shell history.) No job may also set `ANTHROPIC_API_KEY`, because the CLI prefers an API key over the token. *(Owner, 2026-12-07: this replaced the API key the first runs used, after one day of runs crossed the API spend alert.)*
+- **Forks.** Runs use the `pull_request` event, never `pull_request_target`, so a PR from a fork gets no secret, and fork code never runs with the token. Same-repo PRs are the owner's or his agents', and are trusted. On a fork PR the `scenarios` and `audit` gates **fail**, never skip, because GitHub counts a skipped required check as passed. The failure says to push the branch into this repo after reading it, which runs the checks there. *(Builder's call, 2026-12-07.)*
 - **Enforcement needs branch protection.** The owner makes the new gate jobs required checks on `main` (named below). CI alone cannot stop a merge.
 - **Branches must be up to date before merging** (set on `main` by the owner, 2026-12-07). A PR that falls behind main merges main in, which reruns its selected scenarios on the new head, so a verdict is never stale against main.
 - **The scenario rules stay the source of truth.** The runner and grader follow `docs/scenarios/README.md` exactly as a person running a scenario does today. CI wraps that process and does not restate it.

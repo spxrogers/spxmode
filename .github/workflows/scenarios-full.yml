@@ -18,7 +18,7 @@ on:
         required: true
         type: string
     secrets:
-      ANTHROPIC_API_KEY:
+      CLAUDE_CODE_OAUTH_TOKEN:
         required: true
 
 permissions:

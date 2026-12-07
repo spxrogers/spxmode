@@ -89,7 +89,7 @@ Scenarios also run in GitHub Actions. The rules above still apply; CI only wraps
 - A change only to `.github/`, `scripts/` (other than those harness files), `README.md` or `docs/design/` selects none.
 - When the path rule has not already selected every scenario, a read-only agent in the same workflow may add scenarios whose outcome the diff could change. If it fails, none are added.
 
-**Retries.** Each run is one runner and one grader: `node scripts/run-scenario.mjs <id> --out <dir>`. A PASS ends it. Two attempts that FAIL or show a runner deviation make it fail. Two runs with no verdict make it "no verdict", and the result names the cause (a timeout, an exit code, no transcript, no verdict line). There are at most three attempts.
+**Retries.** Each run is one runner and one grader: `node scripts/run-scenario.mjs <id> --out <dir>`. A PASS ends it. A runner deviation is rerun, as the grader section says, but in CI the rerun uses up an attempt, so two attempts that FAIL or show a runner deviation make it fail. A failure made of deviations still points at the runner, not the skill: the grader's lines say so. Two runs with no verdict make it "no verdict", and the result names the cause (a timeout, an exit code, no transcript, no verdict line). There are at most three attempts.
 
 **Failures.** No label clears a scenario failure. A failure or a no verdict mentions the owner in the PR comment, and opens an issue labelled `scenario-failure` for that scenario, or comments on the open one.
 

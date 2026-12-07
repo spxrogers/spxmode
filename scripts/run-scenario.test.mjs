@@ -88,6 +88,11 @@ test("childEnv drops CLAUDE_CODE_* and CLAUDECODE and adds SPX_OUT", () => {
   assert.deepEqual(env, { PATH: "/bin", CLAUDE_CONFIG_DIR: "/c", SPX_OUT: "/tmp/x" });
 });
 
+test("childEnv keeps CLAUDE_CODE_OAUTH_TOKEN, the CI credential", () => {
+  const env = childEnv({}, { CLAUDE_CODE_OAUTH_TOKEN: "t", CLAUDE_CODE_ENTRYPOINT: "cli" });
+  assert.deepEqual(env, { CLAUDE_CODE_OAUTH_TOKEN: "t" });
+});
+
 async function runWithScript(lines) {
   const out = mkdtempSync(join(tmpdir(), "run-scenario-"));
   const script = join(out, "fake-script");
