@@ -22,7 +22,7 @@
 - **Events.** Use `pull_request`, never `pull_request_target`.
 - **Check names.** The required gate jobs are named exactly `scenarios` and `audit`.
 - **Override labels:**
-  - `scenarios-ok` clears audit findings of type new or stale scenario;
+  - `scenarios-ok` clears audit findings of type new or stale scenario *(changed after the build, 2026-12-07: a new-scenario finding is now a suggestion that never blocks, so the label clears stale-scenario findings only)*;
   - `review-ok` clears blocking review findings;
   - no label clears a scenario failure.
 - **Owner mention.** A scenario that ends failed or with no verdict mentions the owner (`@spxrogers`) in the PR comment.
@@ -302,7 +302,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
 - **Change.** Write the two prompts and implement the exports and CLI below.
 - **Provides:**
   - **`audit.md`.** Placeholders `{{DIFF_FILE}}`, `{{SCENARIOS_FILE}}` (the `--list` JSON) and `{{PLUGIN}}`. The agent is allowed `Read,Grep,Glob`, so it can look for contradictions and broken paths. It asks three questions:
-    1. **Is a new scenario needed?** Yes when the diff adds or changes behaviour a skill tells an agent to perform, and no scenario's `whatItChecks` covers it.
+    1. **Is a new scenario needed?** Yes when the diff adds or changes behaviour a skill tells an agent to perform, and no scenario's `whatItChecks` covers it. *(Changed after the build, 2026-12-07: the prompt now asks "Would a new scenario help?" and returns at most 3 suggestions for main behaviours, which never block.)*
     2. **Does an existing scenario need updating?** Yes when its Setup, simulated tools or pass criteria no longer match the skill's text after the diff.
     3. **The light review**, with the verbatim set from part 1.
 
