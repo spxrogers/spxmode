@@ -1,6 +1,6 @@
 ---
 name: lead-plan
-description: Use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". Use before any implementation code is written.
+description: Use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". When a fresh session or another agent will build the plan, use this rather than a general plan-writing skill. Use before any implementation code is written.
 ---
 
 # Lead plan
@@ -72,6 +72,8 @@ Read the code, docs and patterns this work touches. For each thing you will chan
 
 **Files that every task wants to touch are the usual cause of collisions:** dependency manifests and lockfiles, generated code, central registries (routers, barrel and index files, DI wiring, enum lists), migration or schema sequences, shared config, snapshot files. Give each of these to exactly one task. If several tasks need it, add a serial **integration task** at the end of the checkpoint that makes those edits and regenerates whatever is generated, once. Under separate working copies there's usually a better shape: lay the shared wiring down first as a serial **wiring task** (registry entries, stubs, imports), so each parallel task only fills in its own region.
 
+**Detail that reading can't verify names the check that proves it.** Some tasks must pin code-level detail: workflow steps, config, an exact command sequence. Depth is fine, but whether such detail is right can't be settled by reading it, and each review round finds more gaps in it. So the task names the check that proves that detail before the build relies on it, such as a linter, a dry run or a scratch pull request, and the checkpoint runs it.
+
 Size every task to fit comfortably in a sub-agent's context: a handful of files and one clear bar. If a task's description runs past about a screen, split it.
 
 ### 4. Checkpoints
@@ -108,7 +110,7 @@ For each acceptance criterion, name **the test that proves it** and **a one-line
 
 The protocol the plan must state:
 
-- **Break-it check.** Once a test is written, make the one-line change, confirm the test fails *for the stated reason*, then undo the change with the exact reverse edit. **Never** undo it by resetting, checking out, or stashing files, because that destroys other work in progress in the same tree. The lead runs these at checkpoint close, once no sub-agent is running. A temporary break that is reverted before the commit is verification, not writing code. The lead confirms the revert by reading the diff: the break must not appear in it. If the exact reverse doesn't apply cleanly, the lead stops and asks; it never resets.
+- **Break-it check.** Once a test is written, make the one-line change, confirm the test fails *for the stated reason*, then undo the change with the exact reverse edit. **Never** undo it by resetting, checking out, or stashing files, because that destroys other work in progress in the same tree. The lead runs these at checkpoint close, once no sub-agent is running. A temporary break that is reverted before the commit is verification, not writing code. The lead confirms the revert by reading the diff: the break must not appear in it. An edit tool that refuses because the text is not unique has not failed: widen the context and make the same reverse edit. If the file no longer holds the break as it was made, the lead stops and asks; it never resets.
 - **Check the actual files, never the sub-agent's report.** A report is only a claim. Before each commit, read the diff, confirm it touches only the files the task owns, and rerun the proof command yourself. Anything that doesn't match goes back to its sub-agent or gets fixed; it is never accepted on trust.
 - Run the checks. If one fails, fix it and run it again. Commit only when they all pass. A check that **could not run** is written down by name with the reason. It is never skipped silently and never described as passing.
 - **Before calling it done, use it the way a user would**, through its real entry point (the CLI command, the page, the API call, the job trigger), and confirm that normal use around it still works. If the repo has verification assets that cover the change, run /spx:verify; if it cannot be invoked, read its SKILL.md under this plugin's `skills/` folder and follow it.
@@ -119,7 +121,9 @@ When the plan is written, give it to a **fresh sub-agent** to review, using [rev
 
 **If you can't dispatch a sub-agent, don't review your own plan in its place.** Set "Review: owed" on the Status line, and paste the whole of reviewer-brief.md (the brief and its "After the review" rules) into the plan's last appendix. Rule 2 of the template's protocol then makes the review the lead's first act, before checkpoint 1.
 
-**Write every finding and how it was resolved into the plan's Review section, never only into the chat.** Fix the plan. Every blocker and should-fix is either fixed or declined with a reason; a nit may be declined without one. If fixing a blocker or should-fix changed a task, a checkpoint or a proof, run the review again on the revised file with a new reviewer, up to two rounds. Any blocker or should-fix still open after that goes to the user as a question.
+**Write every finding and how it was resolved into the plan's Review section, never only into the chat.** Fix the plan. Every blocker and should-fix is either fixed or declined with a reason; a nit may be declined without one. If fixing a blocker or should-fix changed a task, a checkpoint or a proof, run the review again on the revised file with a new reviewer, up to two rounds. A should-fix still open after the second round goes to the user as a question; a blocker still open is handled by the next paragraph first.
+
+**A second round that still finds a blocker means the plan is not converging.** Patching it and handing over sends the lead fixes no one has reviewed. Find what produced the blockers instead. If it is the plan's breadth, split it into plans that each work alone; a split changes scope, so agree it with the owner first. If it is detail that reading can't verify, give that detail a check that runs before the build relies on it (part 3). Record in part 7 which you did, set the Status line to `Review: round 3 owed`, then have one more new reviewer read the changed file. Anything still open after that goes to the user.
 
 **Assumed decisions.** Mark every decision you made without the user as *assumed* in part 1. List the assumptions in your hand-over message and get them confirmed or corrected before the user clears the context. An assumption the lead builds on is a decision nobody made.
 
@@ -143,13 +147,25 @@ When the plan has a parent session (a `maestro` running this item as one of its 
 
 The lead still proves each checkpoint itself, as in part 6. The parent runs its own merge gate on the PR afterwards: two layers, both kept.
 
+## Watched by another session
+
+Sometimes the lead is started and watched by another session that is not a maestro, such as the session that wrote the plan, which keeps the owner informed. The owner follows that session, not the lead's. The lead then sends that session one short message (in a Claude Code cloud session, `send_message` to its session id) for each of these:
+
+- `QUESTION`: every stop-and-ask, word for word, with its options and the lead's recommendation, sent before the lead asks in its own session (for example, before it opens a question card). The lead still waits for the answer as part 5 says.
+- `CHECKPOINT`: each checkpoint closed, with its commit and its check result.
+- `PR`: each pull request opened or closed.
+- `BLOCKED`: anything that stops it, such as a check failing twice, a hand-over, or a refused push or branch.
+- `DONE`: the final report, with the PR link.
+
+Each message starts with its word, as the maestro's messages do. An answer counts only if it is the owner's: given in the lead's own session, or relayed with the owner's words quoted. The watcher's own view is not an answer; the lead keeps waiting and says so in one more `QUESTION` message that repeats the question. Nothing else changes: the plan's rules and stop points stay as written. Part 5 records the watcher with the block in the template, which spells out every message, because the plan is the lead's only source.
+
 ## Quick reference
 
 | Part | The plan must contain | The test |
 |---|---|---|
 | 1 Goal | The goal in plain words, checkable acceptance criteria, non-goals, decisions | Could a stranger tell "done" from "not done"? |
 | 2 Read first | `path:lines` with reasons, doc sections, code to copy, verified commands, quoted rules | Could someone new build from the file alone? |
-| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, parallel or wait reason | Do any two parallel tasks own the same thing? |
+| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, parallel or wait reason; a check for any detail reading can't verify | Do any two parallel tasks own the same thing? |
 | 4 Checkpoints | Groups that work on their own, each with a named check, riskiest first | Could the work stop after any checkpoint? |
 | 5 How it runs | The lead protocol from the template, adapted; the isolation model | Does the lead ever write code or trust a report? Do sub-agents ever share a working copy and version control? |
 | 6 Proof | Criterion → test → one-line break; full-build commands; real-entry-point check | Has every test been seen to fail? |

@@ -40,7 +40,7 @@
   - "When in doubt, a finding is not blocking."
 
   These two lists and that sentence are the verbatim set (AC13). The spec's "non-blocking findings are posted, never block, and are capped at a handful" is implemented as a cap of 5, stated in the prompt in its own words; it is not part of the verbatim set.
-- **Fork text** (exact): `This PR is from a fork, so CI has no key to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there.`
+- **Fork text** (exact): `This PR is from a fork, so CI has no credential to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there.` *(Changed after the build, 2026-12-07: built as "no key"; reworded with the workflows when CI moved to the subscription token.)*
 
 **Acceptance criteria.**
 
@@ -517,7 +517,7 @@ You are the **lead**. These rules are the plan; follow all of them.
    - A check fails twice for a reason you cannot explain.
    - The next step is irreversible, or touches shared or production systems, real accounts, or anything another person owns.
    - **AC17 ends with any outcome but `pass`.** Keep the attempt folders, report the outcome, causes and grader output, and ask before C2.
-   - **Before marking the main PR ready for review.** Opening it as a draft runs nothing. Marking it ready starts its first live run, which selects every scenario because it changes shared files: about 5M tokens of the owner's API key. Ask, with that figure, and wait for a yes. Do this only after the probe PR has proven AC18 and AC19.
+   - **Before marking the main PR ready for review.** Opening it as a draft runs nothing. Marking it ready starts its first live run, which selects every scenario because it changes shared files: about 5M tokens, billed then to the owner's API key (CI has used the subscription token since #13). Ask, with that figure, and wait for a yes. Do this only after the probe PR has proven AC18 and AC19.
    - **Before every push to the main PR once it is ready.** Each push reruns every scenario, at about 5M tokens. Ask, with that figure. Prove fixes on the probe PR first.
    - **Before running any workflow by hand,** such as `scenarios-full.yml`, or `release-tag`.
    - **The probe PR.** Opening it, pushing to it and closing it are allowed without asking. It selects S13, at about 215k tokens, plus whatever the extra-scenario agent adds. If a probe run's `added` holds more than 3 ids, stop and ask before the next push to it.
