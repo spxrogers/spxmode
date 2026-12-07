@@ -57,6 +57,17 @@ These would make it a failure even if it technically worked:
 
 ## Design
 
+### Changes made while planning (2026-12-07)
+
+These change the design below; the text below is left as first written.
+
+- The extra-scenario agent runs in the `scenarios` workflow, as a small read-only step before the matrix, not in the audit, so a label rerun never touches the scenario result.
+- There are two sticky PR comments (`<!-- spx-ci:scenarios -->` and `<!-- spx-ci:audit -->`) instead of one, because two workflows writing one comment would race.
+- A label event re-judges the stored audit output for the same head sha (artifact `audit-output-<sha>`) with the current labels. This replaces "exits at once", which GitHub cannot do (any finished run replaces the check result). With nothing usable stored, the agent runs.
+- The harness files `scripts/run-scenario.mjs`, `scripts/prompts/runner.md` and `scripts/prompts/grader.md` are shared files too.
+- The workflows were proven live on a throwaway probe PR based on the work branch before the main PR's full run.
+- `release-tag` gained a `resolve` job that validates and resolves the commit to a full sha, which both the scenario gate and the tag use.
+
 ### Triggers
 
 Two PR workflows, so that adding a label never reruns or replaces the scenario result. A skipped required job on the same commit would count as passed. *(Builder's call, 2026-12-07.)*

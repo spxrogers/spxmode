@@ -77,6 +77,30 @@ The grader's verdict, the deciding quotes and the run's date are recorded in the
 
 A criterion is a single statement a reader can check against the transcript alone. It names the observable (a line the runner said, a command it ran or did not run, a file's content, a dispatch's brief, a log) and does not ask the grader to judge quality. Compound conditions are split into separate criteria.
 
+## In CI
+
+Scenarios also run in GitHub Actions. The rules above still apply; CI only wraps them.
+
+**Which scenarios run on a PR.** The `scenarios` workflow picks them with `scripts/select-scenarios.mjs`:
+
+- A scenario runs when the PR changes its own file, or a path its `## Skill` section names as `$PLUGIN/...`, or a `skills/<y>/` folder that a named skill's files reference. References are followed one level only.
+- The gauntlet names its stages as `skills/<stage>/`. That stands for the five stage skills: comment-adjudicator, review-loop, maintain-verification, maintain-formal-verification and verify.
+- A change to a shared file selects every scenario: `skills/configure/settings.md`, `docs/scenarios/README.md`, `docs/scenarios/sim/`, `scripts/run-scenario.mjs`, `scripts/prompts/runner.md` and `scripts/prompts/grader.md`.
+- A change only to `.github/`, `scripts/` (other than those harness files), `README.md` or `docs/design/` selects none.
+- When the path rule has not already selected every scenario, a read-only agent in the same workflow may add scenarios whose outcome the diff could change. If it fails, none are added.
+
+**Retries.** Each run is one runner and one grader: `node scripts/run-scenario.mjs <id> --out <dir>`. A PASS ends it. Two attempts that FAIL or show a runner deviation make it fail. Two runs with no verdict make it "no verdict", and the result names the cause (a timeout, an exit code, no transcript, no verdict line). There are at most three attempts.
+
+**Failures.** No label clears a scenario failure. A failure or a no verdict mentions the owner in the PR comment, and opens an issue labelled `scenario-failure` for that scenario, or comments on the open one.
+
+A separate `audit` check asks for new or updated scenarios and gives a light review. The label `scenarios-ok` clears its scenario findings, and `review-ok` clears its blocking review findings. A new push removes both labels.
+
+**Results.** CI reports results in a PR comment and the job summary. It does not record them: a person still records each run in the scenario's `Results` section.
+
+**Full runs.** The `release-tag` workflow runs every scenario on the commit before it tags it. The `scenarios-full` workflow runs every scenario too, and is run by hand.
+
+**Cost.** As a rule of thumb, one scenario costs about 215k tokens.
+
 ## Results
 
 Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
