@@ -128,7 +128,20 @@ sweep
 
 # --- Merge ----------------------------------------------------------------------------------------
 # --match-head-commit: refuse if someone pushed after the sweep.
-gh pr merge "$N" -R "$REPO" --squash --delete-branch --match-head-commit "$SHA"
+# Inside a checkout of the same repo, leave out -R: gh then also cleans up locally (switches off the
+# merged branch to the updated base and deletes it). With -R it deletes only the remote branch.
+local_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null || true)
+merge_args=(--squash --delete-branch --match-head-commit "$SHA")
+if [[ $local_repo == "$REPO" ]]; then
+  merge_cmd=(gh pr merge "$N" "${merge_args[@]}")
+else
+  merge_cmd=(gh pr merge "$N" -R "$REPO" "${merge_args[@]}")
+fi
+if ! "${merge_cmd[@]}"; then
+  # gh exits non-zero when the merge went through but its local cleanup failed (uncommitted changes).
+  [[ $(gh pr view "$N" -R "$REPO" --json state --jq .state) == MERGED ]] || die "merge failed."
+  echo "force-merge-pr: merged, but gh's local cleanup failed; tidy the checkout by hand." >&2
+fi
 say "merged $URL"
 
 restore

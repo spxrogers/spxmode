@@ -33,7 +33,9 @@ The script does, in order:
 3. Disables each active repo ruleset that requires status checks on the base branch.
 4. Adds the `force-merged` label, creating it if the repo lacks it. A label can start new runs
    (`audit.yml` runs on `labeled`), so it cancels runs again.
-5. Squash-merges and deletes the branch, only if the head is still the commit it swept.
+5. Squash-merges and deletes the branch, only if the head is still the commit it swept. Run from a
+   checkout of the same repo, it also switches that checkout to the updated base branch and
+   deletes the local branch.
 6. Re-enables exactly the rulesets it disabled. That also happens on any failure or Ctrl-C after
    step 3. If a re-enable fails, the script prints the command to run by hand: tell the owner
    right away, because main is unguarded until then.
