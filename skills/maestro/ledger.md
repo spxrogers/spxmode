@@ -14,7 +14,7 @@ The same fields in every backend, in this order.
 |---|---|---|---|---|---|
 | the session's id or name (for a sub-agent, its label) | `builder`, `reviewer`, `investigator`, `planner`, `lead`, `device` | the item's number and outcome in a few words | the PR, or `none` | the full head SHA last checked, or `none` | one state, below |
 
-States: `briefed`, `building`, `in review`, `asking` (a question is open), `blocked`, `at gate`, `held` (waiting on the owner's sign-off), `merged`, `relayed` (a report-only item, delivered), `archived`. The line also says, while true, `owns branch`: the session that is the branch's one writer right now. The line also keeps `last message`: the last message taken from that session, as its word, `pr:`, `head:`, `check:`, `needs:` and, for a `QUESTION`, its `question:` text, so a duplicate can be told from news ([messages.md](messages.md)). A lead replaced at hand-over keeps the line; only `session` changes, and `last message` is cleared. It is also cleared when the maestro tells a lead to push before a hand-over.
+States: `briefed`, `building`, `in review`, `asking` (a question is open), `blocked`, `at gate`, `held` (waiting on the owner's sign-off), `merged`, `relayed` (a report-only item, delivered), `archived`. The line also says, while true, `owns branch`: the session that is the branch's one writer right now. The line also keeps `last message`: the last message taken from that session, as its word, `pr:`, `head:`, `check:`, `needs:` and, for a `QUESTION`, its `question:` text, so a duplicate can be told from news ([messages.md](messages.md)). Once the archive step runs, the line also keeps `descendants`: the id of every session found under it (SKILL.md, *The loop*, step 6), each marked archived or kept open, or `none`; one kept open says what it is still doing. A lead replaced at hand-over keeps the line; only `session` changes, and `last message` is cleared. It is also cleared when the maestro tells a lead to push before a hand-over.
 
 **Open questions for the owner:** each question not yet answered, one per line, with the item it blocks.
 
@@ -36,7 +36,7 @@ On a public repo the issue is public, Rulings included. The maestro says so at k
 
 ### `artifact`
 
-For dashboard check-ins on larger runs. A private artifact page whose rows live in the artifact's own database, so the maestro updates a row in place instead of republishing the page (in Claude Code, the `ArtifactData` tool, after the page declares the database capability). One collection per section: `children` (one document per child, carrying every field its line carries in the other backends: the six columns, `owns branch` while true, and `last message`), `questions`, `rulings`, `spend`, and a `run` document for the header. The page reads them and draws the four sections.
+For dashboard check-ins on larger runs. A private artifact page whose rows live in the artifact's own database, so the maestro updates a row in place instead of republishing the page (in Claude Code, the `ArtifactData` tool, after the page declares the database capability). One collection per section: `children` (one document per child, carrying every field its line carries in the other backends: the six columns, `owns branch` while true, `last message`, and `descendants`), `questions`, `rulings`, `spend`, and a `run` document for the header. The page reads them and draws the four sections.
 
 **Unproven:** the `artifact` ledger, including whether the page shows the rows as intended and whether a session on the owner's own computer can read it.
 
