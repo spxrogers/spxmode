@@ -64,7 +64,7 @@ A skill reads `spxmode/spxmode.md` and its own file, never another skill's. A se
 
 ## Status
 
-This is v0.1.6. The scenario runs in `docs/scenarios/` are the only testing so far: 27 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.1.7. The scenario runs in `docs/scenarios/` are the only testing so far: 27 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 
