@@ -60,5 +60,5 @@ write "<question>: no findings".
 ## After the review
 
 - Every finding goes into part 7 of the plan with its resolution: what changed, or why the finding was declined. Never leave a finding only in the chat.
-- If a finding changed a task, a checkpoint or a proof, send the revised file to a **new** fresh reviewer. Stop after two rounds, and take any finding still open to the user as a question.
-- If the second round still finds a blocker, the plan is not converging. Do not patch it and hand it over: split the plan, or give the detail that produced the blockers a check that runs before the build relies on it. Record which in part 7, and have one more new reviewer read the changed file.
+- If a finding changed a task, a checkpoint or a proof, send the revised file to a **new** fresh reviewer. Stop after two rounds, and take any should-fix still open to the user as a question.
+- If the second round still finds a blocker, this rule comes first: the plan is not converging. Do not patch it and hand it over: split the plan, or give the detail that produced the blockers a check that runs before the build relies on it. Record which in part 7, and have one more new reviewer read the changed file.
