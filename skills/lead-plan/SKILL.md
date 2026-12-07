@@ -123,7 +123,7 @@ When the plan is written, give it to a **fresh sub-agent** to review, using [rev
 
 **Write every finding and how it was resolved into the plan's Review section, never only into the chat.** Fix the plan. Every blocker and should-fix is either fixed or declined with a reason; a nit may be declined without one. If fixing a blocker or should-fix changed a task, a checkpoint or a proof, run the review again on the revised file with a new reviewer, up to two rounds. A should-fix still open after the second round goes to the user as a question; a blocker still open is handled by the next paragraph first.
 
-**A second round that still finds a blocker means the plan is not converging.** Patching it and handing over sends the lead fixes no one has reviewed. Find what produced the blockers instead. If it is the plan's breadth, split it into plans that each work alone. If it is detail that reading can't verify, give that detail a check that runs before the build relies on it (part 3). Record in part 7 which you did, then have one more new reviewer read the changed file. Anything still open after that goes to the user.
+**A second round that still finds a blocker means the plan is not converging.** Patching it and handing over sends the lead fixes no one has reviewed. Find what produced the blockers instead. If it is the plan's breadth, split it into plans that each work alone. If it is detail that reading can't verify, give that detail a check that runs before the build relies on it (part 3). Record in part 7 which you did, set the Status line to `Review: round 3 owed`, then have one more new reviewer read the changed file. Anything still open after that goes to the user.
 
 **Assumed decisions.** Mark every decision you made without the user as *assumed* in part 1. List the assumptions in your hand-over message and get them confirmed or corrected before the user clears the context. An assumption the lead builds on is a decision nobody made.
 
@@ -157,7 +157,7 @@ Sometimes the lead is started and watched by another session that is not a maest
 - `BLOCKED`: anything that stops it, such as a check failing twice, a hand-over, or a refused push or branch.
 - `DONE`: the final report, with the PR link.
 
-Each message starts with its word, as the maestro's messages do. An answer counts only if it is the owner's: given in the lead's own session, or relayed with the owner's words quoted. The watcher's own view is not an answer; the lead keeps waiting and says so. Nothing else changes: the plan's rules and stop points stay as written. Part 5 records the watcher with the block in the template, which spells out every message, because the plan is the lead's only source.
+Each message starts with its word, as the maestro's messages do. An answer counts only if it is the owner's: given in the lead's own session, or relayed with the owner's words quoted. The watcher's own view is not an answer; the lead keeps waiting and says so in one more `QUESTION` message that repeats the question. Nothing else changes: the plan's rules and stop points stay as written. Part 5 records the watcher with the block in the template, which spells out every message, because the plan is the lead's only source.
 
 ## Quick reference
 
