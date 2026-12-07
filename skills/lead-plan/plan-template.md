@@ -139,6 +139,8 @@ You are the **lead**. These rules are the plan; follow all of them.
    *Table as of 2026-11-03. Prefer the models API (`max_input_tokens`) when you can reach it. For a model not listed, ask the human.*
 10. **Done** means every checkpoint is marked done, the full check passes, the real-entry-point use in part 6 is done, and the log records all of it; and the work branch is pushed, with a pull request open against the base. Put the final report in the PR body: what shipped, the evidence, and anything that could not be verified, by name. Never merge it; the merge is the human's.
 
+**Watched by another session** (fill in only when a session that is not a maestro starts and watches the lead; otherwise delete this block). <watcher: session id>. Send it `QUESTION` (word for word, before asking in your own session), `CHECKPOINT`, `PR`, `BLOCKED` and `DONE` messages, one short message each, as the skill's *Watched by another session* says. An answer counts only if it is the owner's: given here, or relayed with the owner's words quoted.
+
 **Under a maestro** (fill in only when the plan has a parent session; otherwise delete this block). <parent session: name or id>. The planner and the lead are separate child sessions, and the parent stands in for the human in every rule below.
 - Every message to the parent is sent as a message (in a Claude Code cloud session, `send_message` to the session id `@parent`; as a sub-agent, the hand-back). A final chat reply never reaches the parent.
 - A decision is confirmed only by the owner. An answer the parent gives as its own call is recorded in part 1 as *assumed*, with the parent named in Who / when, and the parent relays it to the owner before the lead starts.
