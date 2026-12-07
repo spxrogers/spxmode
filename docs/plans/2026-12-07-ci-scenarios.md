@@ -1,6 +1,6 @@
 # Plan: scenario runs, an audit and a light review in CI
 
-> **Status:** Next: Checkpoint 1 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: none · Review: done · Updated: 2026-12-07
+> **Status:** Next: Checkpoint 2 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 03b52b7 (C1) · Review: done · Updated: 2026-12-07
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -566,10 +566,10 @@ You are the **lead**. These rules are the plan; follow all of them.
 | AC4 | "a .github or README change selects nothing" | Add `.github/` to `SHARED` | ☐ |
 | AC5 | "a rename counts under both paths" | In `parseNameStatus`, keep only the last field | ☐ |
 | AC6 | "a Skill section with no $PLUGIN path is selected only by its own file" | In `selectScenarios`, add `skills/` to every scenario's paths | ☐ |
-| AC7 | `run-scenario.test.mjs`: "parseVerdict takes the last Verdict line" | Use the first match instead of the last | ☐ |
-| AC8 | "nextAction table" | Change the FAIL threshold from 2 to 3 | ☐ |
-| AC8b | "the grader prompt fixes the Verdict line" | Delete the `Verdict:` sentence from `grader.md` | ☐ |
-| AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, record cause `""` instead of `exit <code>` | ☐ |
+| AC7 | `run-scenario.test.mjs`: "parseVerdict takes the last Verdict line" | Use the first match instead of the last || ☑ C1 |
+| AC8 | "nextAction table" | Change the FAIL threshold from 2 to 3 || ☑ C1 |
+| AC8b | "the grader prompt fixes the Verdict line" | Delete the `Verdict:` sentence from `grader.md` || ☑ C1 |
+| AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, record cause `""` instead of `exit <code>` || ☑ C1 |
 | AC10 | `scenario-report.test.mjs`: "a fail and a no-verdict mention the owner" | Filter `failed` on `fail` only | ☐ |
 | AC10b | `ci-github.test.mjs`: "recreate deletes then posts" | With `recreate`, PATCH instead of DELETE then POST | ☐ |
 | AC11 | `audit.test.mjs`: "parseAudit returns null for bad input" and "judgeAudit null fails as no verdict" | In `parseAudit`, return `{}` instead of null on a JSON error | ☐ |
@@ -705,6 +705,7 @@ Append only. One entry per checkpoint closed, or per stop.
 | When | Checkpoint | Commit | Commands run → result | Notes |
 |---|---|---|---|---|
 | 2026-12-07 | start | none | `node --test scripts/*.test.mjs` → 38 pass; `node scripts/check.mjs` → ok: 16 skills; actionlint 1.7.12 → clean | Owner confirmed every assumed decision before this run (run prompt). Work branch `ci/scenarios` at 1320c8e (= head of `cc/great-galileo-o5op40`), already on origin. Review: done. Starting C1. |
+| 2026-12-07 | C1 | 03b52b7 | auth probe (part 2) → exit 0, output; `node --test scripts/*.test.mjs` → 51 pass, 0 fail; `node scripts/check.mjs` → ok: 16 skills; break-its AC7 (first match), AC8 (threshold 3), AC8b (Verdict sentence deleted), AC9 (cause "") → each failed its named test, each reverted and re-run green; `node scripts/run-scenario.mjs S24 --out <scratch>/ac17` → `S24: pass`, exit 0, 1 attempt, grader 16/16 PASS | AC17 passed. Two reverse edits first failed to apply (non-unique string); restored by exact targeted edits and confirmed by reading the lines and re-running tests. Context at close: 175k of 1M (session jsonl). |
 
 ## Changes during the build
 
@@ -712,6 +713,7 @@ Scope changes and discoveries, recorded before they are built.
 
 | When | Change | Affects | Why |
 |---|---|---|---|
+| 2026-12-07 | T2 additions beyond the brief: `fillPrompt` and `childEnv` exported; an id not matching `^[A-Za-z0-9][A-Za-z0-9_-]*$` returns `no-verdict` without running (guards the clear-first step); an unstartable claude is cause `exit 127`; the grader runs when a transcript exists even after a runner timeout or non-zero exit (the runner's cause still wins); optional `timeouts` option; CLI exits 2 on bad usage | T2 | Safety and testability; no AC changes |
 
 ## Appendix: sub-agent brief
 
