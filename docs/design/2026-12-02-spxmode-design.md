@@ -272,8 +272,9 @@ running.
 - Each child is archived once its PR merges or its report is relayed, with its whole tree:
   archiving a session does not archive the sessions it started, so the maestro lists the child's
   descendants, confirms each is finished with nothing left to push, archives from the leaves up,
-  the child last, and records them on the child's ledger line. A descendant still working blocks
-  the archive and is reported, never cut off. The fallback sweep also finds idle sessions whose
+  the child last, and records them on the child's ledger line. A descendant still working, and
+  every session above it, stays open and is reported, never cut off; the finished rest is
+  archived. The fallback sweep also finds idle sessions whose
   parent is archived: those under a child of the run are archived the same way, any other is
   reported (2026-12-07, issue #7).
 - Owner questions go one at a time, recommendation first, a concrete example per option; the
