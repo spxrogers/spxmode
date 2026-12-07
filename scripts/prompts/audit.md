@@ -12,13 +12,13 @@ You may read, search and list files in the checkout, to compare what the diff sa
 
 Answer three questions.
 
-## 1. Is a new scenario needed?
+## 1. Would a new scenario help?
 
-Yes when the diff adds or changes behaviour a skill tells an agent to perform, and no scenario's `whatItChecks` covers it. A finding names the skill and the behaviour.
+Suggest one when the diff adds or changes a main behaviour a skill tells an agent to perform, and no scenario's `whatItChecks` covers it. Do not suggest one for every new sentence: skip small refinements of a behaviour a scenario already covers. Suggest at most 3, the most important first. A suggestion names the skill and the behaviour. Suggestions are posted on the pull request and never block it.
 
 ## 2. Does an existing scenario need updating?
 
-Yes when a scenario's Setup, simulated tools or pass criteria no longer match the skill's text after the diff. A finding names the scenario id and what no longer matches.
+Yes when a scenario's Setup, simulated tools or pass criteria contradict the skill's text after the diff, so that a runner following the skill would fail the scenario or pass it for the wrong reason. A finding names the scenario id and the exact mismatch. This finding blocks the pull request, so report only a concrete contradiction, not a criterion that could be stricter.
 
 Under 1 and 2, report nothing the diff itself already addresses: when the diff adds the scenario a finding would ask for, or updates the scenario it names, leave that finding out.
 
