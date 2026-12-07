@@ -1,6 +1,6 @@
 # Plan: scenario runs, an audit and a light review in CI
 
-> **Status:** Next: Checkpoint 1 · Base: `main@582382e4d610be0c7965c2e5b0e770190ee1fa6c` · Work branch: `ci/scenarios` (from the commit that adds this plan; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: none · Review: owed · Updated: 2026-12-07
+> **Status:** Next: Checkpoint 1 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the commit that adds this plan; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: none · Review: owed · Updated: 2026-12-07
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -15,8 +15,10 @@
 
 **Values fixed by the source** (copy these exactly):
 
+- **The job summary.** The full report also goes in the job summary, for the scenarios gate and for the audit.
+
 - **Agent calls.** Every agent call is `claude -p` with `--model opus --effort medium`.
-- **Auth.** The repo secret `ANTHROPIC_API_KEY`. It is already set.
+- **Auth.** The repo secret `ANTHROPIC_API_KEY`. The owner set it on 2026-12-07; it cannot be read from here, so the workflows check for it (T5's preflight).
 - **Events.** Use `pull_request`, never `pull_request_target`.
 - **Check names.** The required gate jobs are named exactly `scenarios` and `audit`.
 - **Override labels:**
@@ -35,7 +37,9 @@
     - a factual error about what code or a tool does;
     - a scenario whose criteria the diff makes wrong.
   - **Never blocking:** wording, style, length, "could be clearer", a claim that cannot be verified by running code, or a missing test for prose.
-  - "When in doubt, a finding is not blocking. Non-blocking findings are posted, never block, and are capped at a handful."
+  - "When in doubt, a finding is not blocking."
+
+  These two lists and that sentence are the verbatim set (AC13). The spec's "non-blocking findings are posted, never block, and are capped at a handful" is implemented as a cap of 5, stated in the prompt in its own words; it is not part of the verbatim set.
 - **Fork text** (exact): `This PR is from a fork, so CI has no key to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there.`
 
 **Acceptance criteria.**
@@ -43,24 +47,27 @@
 | ID | Criterion |
 |---|---|
 | AC1 | `selectScenarios` on the real tree, given `["skills/maestro/ledger.md"]`, returns exactly the scenarios whose Skill section names `skills/maestro/`: S03, S04, S06, S08, S16 and S24. `all` is false. |
-| AC2 | Given any one path in the shared list (below), it returns all 24 ids and `all: true`. |
-| AC3 | Given `["skills/review-loop/SKILL.md"]` on the real tree, it returns S01, S02, S10 (the review-loop scenarios) and S17, whose Skill section names `skills/<stage>/`. It returns no other id. |
+| AC2 | Given any one path in T1's `SHARED`, it returns every id `listScenarios` finds and `all: true`. The test lists the six shared paths as literals and does not loop over the exported `SHARED`. |
+| AC3 | Given `["skills/review-loop/SKILL.md"]` on the real tree, it returns exactly S01, S02, S10 (the review-loop scenarios) and S17 to S22 (the gauntlet scenarios, whose skill runs stages). |
 | AC4 | Given only `[".github/workflows/ci.yml", "README.md"]`, it returns no ids. |
 | AC5 | `parseNameStatus` turns a rename line `R100\told\tnew` into both `old` and `new`, and a deletion line `D\tpath` into `path`. |
-| AC6 | A Skill section that names no `$PLUGIN/` path is selected only by a change to its own scenario file or a shared file. |
+| AC6 | A scenario is selected by a change to its own file. A Skill section that names no `$PLUGIN/` path is selected only that way, or by a shared file. |
 | AC7 | `parseVerdict` takes the last line starting `Verdict:`. A criterion line quoting `Verdict: PASS` above a final `Verdict: FAIL` gives FAIL. With no such line, it gives NONE. |
 | AC8 | `nextAction` returns the table's outcome for each sequence in T2. |
+| AC8b | The filled grader prompt tells the grader to end with one line that is exactly `Verdict: PASS` or `Verdict: FAIL`, at the start of the line, with no markup. |
 | AC9 | `runScenario`, run with the fake `claude`, gives `pass` after one attempt for `pass`; `fail` after two attempts for `fail,fail`; `pass` for `fail,pass`; and `no-verdict` for `crash,crash`, with a cause that contains `exit 3`. It never throws. |
 | AC10 | `renderReport` mentions `@spxrogers` exactly when some outcome is `fail` or `no-verdict`, and lists those ids in `failed`. With nothing selected, it prints `No scenario touches this change.` |
+| AC10b | `ci-github.mjs`, run against a fake `gh`:<br>- `upsertComment` PATCHes the comment carrying the marker, or POSTs one when there is none.<br>- With `recreate: true`, it DELETEs and then POSTs, so a mention notifies.<br>- `flagFailure` comments on an open issue with the exact title, or creates one with label `scenario-failure`.<br>- `ensureLabel` treats an HTTP 422 (the label exists) as success. |
 | AC11 | `parseAudit` returns null for missing JSON, invalid JSON, or a missing key. `judgeAudit(null, [])` fails with reason `no verdict`. |
 | AC12 | `judgeAudit` behaves as follows:<br>- A new-scenario or stale-scenario finding fails without `scenarios-ok` and passes with it, listing the override.<br>- A blocking finding fails without `review-ok` and passes with it.<br>- `scenarios-ok` does not clear a blocking finding.<br>- Non-blocking findings alone pass. |
 | AC13 | `scripts/prompts/audit.md` contains every blocking and never-blocking line above, verbatim. |
 | AC14 | `actionlint` reports no errors on `.github/workflows/*.yml`. |
 | AC15 | In `release-tag.yml`, the `tag` job `needs` a job that calls `scenarios-full.yml` on the commit to be tagged. |
-| AC16 | On a fork PR, the `scenarios` and `audit` jobs fail with the fork text, rather than being skipped. This is checked by reading the workflows (part 6); a fork PR cannot be made from here. |
+| AC16 | On a fork PR, the `scenarios` and `audit` jobs fail with the fork text, rather than being skipped. Both gate jobs use `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`. A run cancelled by a newer push opens no issue and posts no comment. This is checked by reading the workflows (part 6); a fork PR cannot be made from here. |
 | AC17 | A real run, `node scripts/run-scenario.mjs S24 --out <dir>` with the real `claude`, ends with `outcome` `pass`, or with a real finding that the lead reports. |
-| AC18 | On the live PR, `scenarios` runs every selected scenario and upserts one comment marked `<!-- spx-ci:scenarios -->`. `audit` upserts one comment marked `<!-- spx-ci:audit -->`. |
-| AC19 | On the live PR, adding `review-ok` and then pushing a commit removes `review-ok`. Adding an unrelated label never turns a failing `audit` green: the stored audit output is judged again. |
+| AC18 | On the probe PR (part 6), `scenarios` runs the one scenario the probe selects, and upserts one comment marked `<!-- spx-ci:scenarios -->`. `audit` upserts one comment marked `<!-- spx-ci:audit -->`. Both reports also appear in the job summary. |
+| AC19 | On the probe PR, whose audit fails on a deliberate broken path:<br>- adding `review-ok` turns `audit` green;<br>- pushing a commit then removes `review-ok`, and `audit` is red again;<br>- adding an unrelated label leaves `audit` red, because the stored audit output is judged again. |
+| AC20 | `docs/scenarios/README.md` has a `## In CI` section, and the version is 0.1.4 in `.claude-plugin/plugin.json` and in `README.md`. |
 
 **Non-goals.**
 
@@ -88,9 +95,10 @@
 | No verdict? | It is retried once; then the job fails, saying "no verdict" and naming the cause | confirmed | owner approved the design with this, 2026-12-07 |
 | Where does the agent that adds extra scenarios run? | In the `scenarios` workflow, as a small Read-only agent step before the matrix, not in the audit. This keeps the scenario result out of label reruns. The spec places it in the audit. | assumed | planner, 2026-12-07 |
 | One PR comment or two? | Two sticky comments, `<!-- spx-ci:scenarios -->` and `<!-- spx-ci:audit -->`, because two workflows writing one comment would race. The spec says one. | assumed | planner, 2026-12-07 |
-| A label event on the audit? | On any `labeled` or `unlabeled` event, the audit judges again the stored agent output for the same head sha (artifact `audit-output-<sha>`) with the current labels, without running the agent. If none is stored, it runs the agent. An unrelated label can therefore never turn a failing audit green. | assumed | planner, 2026-12-07 |
+| A label event on the audit? | On any `labeled` or `unlabeled` event, the audit judges again the stored agent output for the same head sha (artifact `audit-output-<sha>`) with the current labels, without running the agent. If none is stored, or the stored output parses to nothing, it runs the agent. An unrelated label can therefore never turn a failing audit green. The spec says "A run for any other label exits at once without replacing the earlier result", which GitHub cannot do: any finished run of the job replaces the result. | assumed | planner, 2026-12-07 |
 | More shared files? | The harness files also select every scenario: `scripts/run-scenario.mjs`, `scripts/prompts/runner.md` and `scripts/prompts/grader.md`. A change to them can break any scenario. | assumed | planner, 2026-12-07 |
 | A real local run before the live PR? | Yes: one real run of S24 through the harness (AC17), about 215k tokens, if `claude` is authenticated in the lead's session. Otherwise it is listed as could-not-run. | assumed | planner, 2026-12-07 |
+| Proving the workflows live? | On a throwaway **probe PR** whose base is the work branch, not `main`, so its diff holds only the probe. It selects one scenario and fails the audit on purpose. All live fixes are proven there before the main PR is marked ready, so the main PR pays for the full suite once. The probe PR is closed unmerged at the end. | assumed | planner, 2026-12-07 |
 | Version? | Bump to 0.1.4 in `.claude-plugin/plugin.json` and the `README.md` "This is v…" line, as every recent PR has | assumed | planner, 2026-12-07 |
 
 ## 2. Read first
@@ -112,7 +120,7 @@
 
 **Docs.** `claude --help`, for these flags, each checked on CLI 2.1.337:
 
-- `-p`, `--model`, `--effort`, `--permission-mode`, `--tools`, `--allowedTools`, `--disallowedTools`, `--output-format`;
+- `-p`, `--model`, `--effort`, `--permission-mode`, `--tools`, `--add-dir`, `--setting-sources`, `--strict-mcp-config`, `--disable-slash-commands`;
 - `--max-turns`, which is print mode only, documented at code.claude.com/docs/en/cli-reference.
 
 **Code to copy.**
@@ -124,14 +132,16 @@
 
 | Purpose | Command | Notes |
 |---|---|---|
-| Set up | none | No dependencies; Node 22 is built in |
+| Set up | `go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12` | Installs to `$(go env GOPATH)/bin`, outside the repo. Run it before C2. Node 22 needs nothing. |
 | Test, all | `node --test scripts/*.test.mjs` | Was 38 pass, 0 fail at base |
 | Test, one file | `node --test scripts/select-scenarios.test.mjs` | *Expected, not yet runnable* |
 | Repo check | `node scripts/check.mjs` | Was `ok: 16 skills` at base |
-| Workflow lint | `go install github.com/rhysd/actionlint/cmd/actionlint@latest && "$(go env GOPATH)/bin/actionlint" .github/workflows/*.yml` | Was clean at base (actionlint 1.7.12, go 1.24.7). Installs outside the repo. |
+| Workflow lint | `"$(go env GOPATH)/bin/actionlint" .github/workflows/*.yml` | Was clean at base (actionlint 1.7.12, go 1.24.7) |
 | Full check | `node --test scripts/*.test.mjs && node scripts/check.mjs && "$(go env GOPATH)/bin/actionlint" .github/workflows/*.yml` | The final gate |
 | Run it like a user | `node scripts/run-scenario.mjs S24 --out "$(mktemp -d)"` | *Expected, not yet runnable.* It needs `claude` on PATH and authenticated (CLI 2.1.337 was present). |
-| Install the CLI in CI | `npm i -g @anthropic-ai/claude-code` | npm had 2.1.337 |
+| Install the CLI in CI | `npm i -g @anthropic-ai/claude-code@2.1.337` | Pinned to the version whose flags were checked |
+| Open a PR | `gh api repos/spxrogers/spxmode/pulls -f title=… -f head=… -f base=… -F body=@file -F draft=true` | `gh pr` commands fail with HTTP 403 in the cloud session, because GraphQL is blocked |
+| Mark a PR ready | `gh api -X POST repos/spxrogers/spxmode/pulls/<n>/ccr/ready_for_review` | The same reason |
 
 **Project rules the builder must obey** (from the repo's conventions and its last PRs):
 
@@ -143,7 +153,10 @@
 
 - **`docs/` is not checked.** `scripts/check.mjs` scans `skills/`, `agents/` and `README.md`, so prompt files under `scripts/prompts/` and docs under `docs/` are not link-checked.
 - **The statechart CI job needs `npm ci`** in `skills/statechart/scripts`. Leave it alone.
-- **Actions permissions are blocked here.** In the cloud session that planned this, the GitHub Actions secrets and variables API was refused by the proxy. Reading runs and check-runs worked.
+- **Actions permissions are blocked here.** In the cloud session that planned this, the GitHub Actions secrets and variables API was refused by the proxy, so the secret's presence could not be read. The owner said he set it. Reading runs and check-runs worked.
+- **`gh` in Actions** needs `GH_TOKEN: ${{ github.token }}` in each step's env.
+
+**Agent isolation.** Every `claude -p` call in this plan carries the **isolation flags** `--setting-sources project --strict-mcp-config --disable-slash-commands`. Without them, a call made in a developer's environment loads that user's installed plugins (for example an older installed `spx`, whose skill text would be tested instead of the checkout's), their settings and their MCP connectors, with every permission bypassed. `--bare` is not used, because it accepts only `ANTHROPIC_API_KEY`, and the C1 run may authenticate another way.
 
 **Known noise in version-control status:** none.
 
@@ -157,13 +170,13 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
   - `scripts/select-scenarios.mjs`
   - `scripts/select-scenarios.test.mjs`
   - `scripts/fixtures/select/` (a mini tree: `skills/a/SKILL.md`, which references `skills/b/`; `skills/b/SKILL.md`; `skills/gauntlet/SKILL.md`; `skills/review-loop/SKILL.md`; and `docs/scenarios/` holding `S01.md` for a, `S02.md` for b, `S03.md` naming `skills/gauntlet/` and `skills/<stage>/`, and `S04.md` with no `$PLUGIN/` path)
-- **Change.** Implement the exports and CLI below, with prefix matching: a folder path ends in `/`, and a file path matches exactly.
+- **Change.** Implement the exports and CLI below, with prefix matching: a folder path ends in `/`, and a file path matches exactly. A scenario is always selected by a change to its own file.
 - **Provides:**
   - `GAUNTLET_STAGES: string[]`, which is `["comment-adjudicator", "review-loop", "maintain-verification", "maintain-formal-verification", "verify"]`.
   - `SHARED: string[]`, which is `["skills/configure/settings.md", "docs/scenarios/README.md", "docs/scenarios/sim/", "scripts/run-scenario.mjs", "scripts/prompts/runner.md", "scripts/prompts/grader.md"]`.
   - `listScenarios(root: string): Array<{ id: string, file: string, paths: string[], whatItChecks: string }>`.
     - `paths` are repo-relative: every `$PLUGIN/<path>` in the `## Skill` section, with `skills/<stage>/` expanded to `GAUNTLET_STAGES`.
-    - For each `skills/<x>/` among them, it adds every `skills/<y>/` string found in files under `skills/<x>/`, ignoring the `skills/<stage>/` literal and `skills/configure/`, which is covered by SHARED.
+    - For each `skills/<x>/` among them, it adds every `skills/<y>/` string found in files under `skills/<x>/`, skipping `skills/configure/`, which SHARED covers. A `skills/<stage>/` literal found there expands to `GAUNTLET_STAGES` too, so the gauntlet's scenarios depend on its stages.
     - `file` is repo-relative.
     - `whatItChecks` is the first paragraph under `## What it checks`.
   - `parseNameStatus(text: string): string[]`, over `git diff --name-status` output. It gives both paths of `R`/`C` lines.
@@ -177,7 +190,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
   - The real S17 Skill line has `$PLUGIN/skills/<stage>/`, with angle brackets.
   - Skill lines contain trailing prose and backticks, so match `\$PLUGIN/([^\s\`)]+)`.
   - `skills/statechart/` contains `node_modules` when `npm ci` has run; skip it as `check.mjs` does.
-- **Proof:** `node --test scripts/select-scenarios.test.mjs` passes, with tests for AC1–AC6. AC1–AC4 use the real tree; AC5 and AC6 use the fixture.
+- **Proof:** `node --test scripts/select-scenarios.test.mjs` passes, with tests for AC1–AC6. AC1–AC4 use the real tree; AC5 and AC6 use the fixture. AC1 and AC3 pin literal ids. AC2 compares against `listScenarios(root)`, so adding a scenario later breaks no test.
 - **Runs:** parallel.
 
 ### T2: Run one scenario, with retries
@@ -195,13 +208,13 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
     - `deviation` is true when the text contains `runner deviation`.
   - `nextAction(attempts: Array<{ verdict: string, deviation: boolean }>): "pass" | "fail" | "no-verdict" | "retry"`. The rules, in order:
     1. The last attempt is PASS: `pass`.
-    2. Two or more attempts are FAIL, or have a deviation: `fail`.
+    2. Two or more attempts are each FAIL or have a deviation: `fail`.
     3. Two or more attempts are NONE: `no-verdict`.
     4. Otherwise: `retry`.
   - `runScenario({ id: string, root: string, out: string, claude?: string }): Promise<{ id, outcome, attempts: Array<{ verdict, deviation, cause, dir }> }>`.
     - Attempt n runs in `<out>/<id>/attempt-<n>/`. The result is also written to `<out>/<id>/result.json`.
-    - **Runner call:** `<claude> -p --model opus --effort medium --permission-mode bypassPermissions --max-turns 200`, with `runner.md` filled in on stdin, and a 30-minute timeout.
-    - **Grader call:** `<claude> -p --model opus --effort medium --tools Read --max-turns 30`, with `grader.md` filled in on stdin, and a 10-minute timeout. The grader's stdout is saved to `grader.txt` in the attempt's folder.
+    - **Runner call:** `<claude> -p --model opus --effort medium --permission-mode bypassPermissions --max-turns 200` plus the isolation flags (part 2), with `runner.md` filled in on stdin, a 30-minute timeout, cwd the attempt folder, and env `SPX_OUT=<attempt folder>`.
+    - **Grader call:** `<claude> -p --model opus --effort medium --tools Read --max-turns 30 --add-dir <root>` plus the isolation flags, with `grader.md` filled in on stdin, a 10-minute timeout, and cwd the attempt folder. Its stdout is saved to `grader.txt` in the attempt's folder.
     - **`cause`:** one of `timeout`, `exit <code>`, `no transcript`, `no verdict line`, or `""`.
     - A missing `transcript.md` after the runner means the grader is not called; that attempt's verdict is NONE.
   - **The prompts.** Placeholders `{{SCENARIO}}` (an absolute path), `{{PLUGIN}}` (the repo root), `{{OUT}}` (the attempt's folder) and `{{TRANSCRIPT}}`.
@@ -214,18 +227,18 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
     - `grader.md` tells the agent to:
       - read only the sections "The grader" and "Writing a criterion", the scenario file and `{{TRANSCRIPT}}`;
       - grade against Pass criteria and ignore any earlier Results;
-      - output exactly the README's grader format.
+      - output the README's grader lines, then end with one line that is exactly `Verdict: PASS` or `Verdict: FAIL`, at the start of the line, with no bold or other markup (the README gives no line format; this prompt fixes it).
   - **CLI:** `node scripts/run-scenario.mjs <id> --out <dir> [--claude <path>]`.
     - It appends a `### <id>: <outcome>` heading and the last attempt's `grader.txt` to `$GITHUB_STEP_SUMMARY`, when that is set.
     - It exits 0 on `pass` and 1 otherwise.
   - **The fake `claude`:**
-    - It pops the first line of the file named by `$FAKE_SCRIPT` on each call that has `--permission-mode` (a runner call). For that outcome, `pass` and `fail` write a transcript to the `{{OUT}}` path found in stdin; `notranscript` writes nothing; `crash` exits 3.
+    - It pops the first line of the file named by `$FAKE_SCRIPT` on each call that has `--permission-mode` (a runner call). For that outcome, `pass` and `fail` write `$SPX_OUT/transcript.md`; `notranscript` writes nothing; `crash` exits 3.
     - On a grader call, it prints `Verdict: PASS` or `Verdict: FAIL` to match the last runner outcome, which it records in `$FAKE_SCRIPT.last`.
 - **Copy:** `scripts/check.mjs`, for the CLI shape.
 - **Pitfalls:**
   - Use `child_process.spawn` with a timeout and a kill. Never `execSync`: a hung CLI must become `timeout`, not a hung job.
   - Never throw out of `runScenario`; record causes instead.
-- **Proof:** `node --test scripts/run-scenario.test.mjs` passes, with tests for AC7–AC9 and this `nextAction` table:
+- **Proof:** `node --test scripts/run-scenario.test.mjs` passes, with tests for AC7–AC9, AC8b (the filled grader prompt contains `Verdict: PASS` and `Verdict: FAIL` and the no-markup instruction), and this `nextAction` table:
 
   | Attempts | Outcome |
   |---|---|
@@ -233,6 +246,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
   | `[FAIL]` | `retry` |
   | `[FAIL, PASS]` | `pass` |
   | `[FAIL, FAIL]` | `fail` |
+  | `[FAIL+deviation]` | `retry` |
   | `[FAIL+deviation, FAIL]` | `fail` |
   | `[NONE]` | `retry` |
   | `[NONE, NONE]` | `no-verdict` |
@@ -242,8 +256,8 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
 
 ### T3: The scenarios report
 
-- **Owns:** `scripts/scenario-report.mjs` and `scripts/scenario-report.test.mjs`.
-- **Change.** Implement the export and CLI below.
+- **Owns:** `scripts/scenario-report.mjs`, `scripts/scenario-report.test.mjs`, `scripts/ci-github.mjs`, `scripts/ci-github.test.mjs` and `scripts/fixtures/fake-gh/gh`.
+- **Change.** Implement the exports and CLIs below. `ci-github.mjs` holds every GitHub call the workflows make, so that logic is tested rather than left in YAML shell.
 - **Provides:**
   - `renderReport({ selected: { all: boolean, ids: string[] }, added: string[], results: Array<{ id, outcome, attempts }>, runUrl: string, owner: string }): { markdown: string, failed: string[] }`.
     - The markdown's first line is `<!-- spx-ci:scenarios -->`.
@@ -251,12 +265,21 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
     - With no ids, it prints `No scenario touches this change.`
     - If `failed` is non-empty, a line: `@<owner>: <ids> failed or gave no verdict. No label clears this; see the run: <runUrl>`.
     - A selected id with no result counts as `no-verdict`, with cause `no result`.
+  - **`ci-github.mjs`.** Every function takes `gh(args: string[]): Promise<{ status: number, json: any }>` as its last argument; the default runs `gh api` (with `-i` to read the status) and needs `GH_TOKEN` in the environment.
+    - `upsertComment({ repo, pr, marker, body, recreate = false }, gh): Promise<void>`. It finds the issue comment whose body contains `marker`, and PATCHes it. With none, it POSTs one. With `recreate`, it DELETEs the old one and POSTs a new one, because GitHub sends no notification for a mention added by an edit.
+    - `ensureLabel({ repo, name: "scenario-failure", color: "B60205" }, gh): Promise<void>`. It POSTs the label, and treats HTTP 422 (already exists) as success.
+    - `flagFailure({ repo, id, pr, sha, runUrl, details }, gh): Promise<void>`. It calls `ensureLabel`, finds an open issue labelled `scenario-failure` titled exactly `Scenario <id> failed in CI`, and comments on it, or creates it with that title and label. The body holds the PR link, the sha, the run URL and `details` (the last two attempts' `grader.txt`).
+    - CLI:
+      - `node scripts/ci-github.mjs comment --repo <r> --pr <n> --marker <m> --body-file <f> [--recreate]`
+      - `node scripts/ci-github.mjs flag --repo <r> --pr <n> --sha <s> --run-url <u> --id <id> --details-file <f>`
+    - **The fake `gh`:** it appends its argv to `$FAKE_GH_LOG` and answers from `$FAKE_GH_ANSWERS`, a JSON map from `<METHOD> <path>` to `{ status, json }`.
   - CLI: `node scripts/scenario-report.mjs --results <dir> --selected <json> --added <json> --run-url <url> [--owner spxrogers]`.
+    - `--selected` is the `{"all":…,"ids":[…]}` JSON that T1's CLI prints.
     - It reads `<dir>/**/result.json` and prints the markdown.
     - It writes `failed=<json>` to `$GITHUB_OUTPUT`, when that is set.
 - **Copy:** `scripts/check.mjs`.
 - **Pitfalls:** results come from downloaded artifacts in nested folders, so search recursively.
-- **Proof:** `node --test scripts/scenario-report.test.mjs` passes, with AC10's cases plus `a selected id with no result is no-verdict`.
+- **Proof:** `node --test scripts/scenario-report.test.mjs scripts/ci-github.test.mjs` passes, with AC10's cases, `a selected id with no result is no-verdict`, and AC10b's four cases.
 - **Runs:** parallel.
 
 ### T4: The audit prompt and judging it
@@ -264,10 +287,10 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
 - **Owns:** `scripts/prompts/audit.md`, `scripts/prompts/select-extra.md`, `scripts/audit.mjs` and `scripts/audit.test.mjs`.
 - **Change.** Write the two prompts and implement the exports and CLI below.
 - **Provides:**
-  - **`audit.md`.** Placeholders `{{DIFF_FILE}}`, `{{SCENARIOS_FILE}}` (the `--list` JSON) and `{{PLUGIN}}`. It is allowed Read only. It asks three questions:
+  - **`audit.md`.** Placeholders `{{DIFF_FILE}}`, `{{SCENARIOS_FILE}}` (the `--list` JSON) and `{{PLUGIN}}`. The agent is allowed `Read,Grep,Glob`, so it can look for contradictions and broken paths. It asks three questions:
     1. **Is a new scenario needed?** Yes when the diff adds or changes behaviour a skill tells an agent to perform, and no scenario's `whatItChecks` covers it.
     2. **Does an existing scenario need updating?** Yes when its Setup, simulated tools or pass criteria no longer match the skill's text after the diff.
-    3. **The light review**, with the blocking and never-blocking lists from part 1, word for word, and "When in doubt, a finding is not blocking."
+    3. **The light review**, with the verbatim set from part 1.
 
     A finding under 1 or 2 that the diff itself already addresses (it adds or updates that scenario) is not reported. Non-blocking findings are capped at 5. The output ends with one fenced `json` block:
 
@@ -281,11 +304,13 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
     - The markdown's first line is `<!-- spx-ci:audit -->`. It then has sections for the scenario findings, blocking findings, non-blocking findings, and overrides in force.
     - `null` gives `{ pass: false, reason: "no verdict" }`.
   - CLI:
-    - `node scripts/audit.mjs judge --output <agent stdout file> --labels <comma list>` prints the markdown, and exits 0 on pass and 1 on fail.
-    - `node scripts/audit.mjs extra --output <file> --known <json>` prints the JSON array.
+    - `node scripts/audit.mjs prompt <template path> --diff <file> --list <file> --plugin <dir> [--selected <ids json>]` prints the template with its placeholders filled, for the workflows to pipe into `claude -p`.
+    - `node scripts/audit.mjs judge --output <agent stdout file> --labels <comma list>` prints the markdown, and exits 0 on pass and 1 on fail. A missing or empty output file judges as `null`.
+    - `node scripts/audit.mjs extra --output <file> --known <json>` prints the JSON array; a missing file prints `[]`.
+    - `node scripts/audit.mjs check --output <file>` exits 0 when `parseAudit` returns an object, and 1 otherwise. The workflow uses it to decide whether a stored output is usable.
 - **Copy:** `scripts/check.mjs`.
-- **Pitfalls:** read the review lists into the test from part 1 of this plan file, so the test fails if the prompt drifts from the plan.
-- **Proof:** `node --test scripts/audit.test.mjs` passes, with AC11–AC13 and `parseExtra drops unknown ids`.
+- **Pitfalls:** the AC13 test reads the lists from `docs/superpowers/specs/2026-12-07-ci-scenarios-design.md` (point 3 of *The audit and the light review*), a durable file, not from this plan.
+- **Proof:** `node --test scripts/audit.test.mjs` passes, with AC11–AC13, `parseExtra drops unknown ids`, and `prompt fills every placeholder`.
 - **Runs:** parallel.
 
 ### T5: The workflows
@@ -298,70 +323,99 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
   - `.github/workflows/release-tag.yml`
 - **Change.** Write the five workflows below.
 - **Uses:** the CLIs of T1–T4, exactly as named there.
+- **Rules for every workflow:**
+  - **Agent calls.** Every `claude -p` call carries `--model opus --effort medium` and the isolation flags (part 2).
+  - **`gh` steps.** Every step that runs `gh` or `ci-github.mjs` sets `env: GH_TOKEN: ${{ github.token }}`.
+  - **Permissions.** The top level of each workflow is `permissions: contents: read`. A job asks for more only as listed below.
+  - **The CLI** is installed with `npm i -g @anthropic-ai/claude-code@2.1.337`.
+  - **Preflight.** Any job that calls `claude` first fails with `ANTHROPIC_API_KEY is not set for this repo` when `secrets.ANTHROPIC_API_KEY` is empty.
 - **The workflows:**
   - **`scenario-run.yml`** (`on: workflow_call`):
-    - Inputs: `ref` (a string) and `ids` (a JSON array string). Secret: `ANTHROPIC_API_KEY`, required.
+    - Inputs: `ref` (a full sha) and `ids` (a JSON array string). Secret: `ANTHROPIC_API_KEY`, required.
     - Job `run`:
+      - `permissions: contents: read`;
       - `if: inputs.ids != '[]'`;
       - `strategy: { fail-fast: false, max-parallel: 6, matrix: { id: ${{ fromJSON(inputs.ids) }} } }`, with `timeout-minutes: 120`.
     - Steps:
-      1. Check out `ref`, then set up Node 22.
-      2. Run `npm i -g @anthropic-ai/claude-code`.
-      3. Run `node scripts/run-scenario.mjs ${{ matrix.id }} --out out`, with env `ANTHROPIC_API_KEY`.
-      4. Upload the artifact `scenario-${{ matrix.id }}` from `out/`, with `if: always()`.
+      1. The preflight.
+      2. Check out `ref` with `persist-credentials: false`, then set up Node 22.
+      3. Install the CLI.
+      4. Run `node scripts/run-scenario.mjs ${{ matrix.id }} --out "$RUNNER_TEMP/out"`, with env `ANTHROPIC_API_KEY`.
+      5. Upload the artifact `scenario-${{ matrix.id }}` from `$RUNNER_TEMP/out`, with `if: always()`.
   - **`scenarios.yml`:**
     - **Trigger:** `on: pull_request: types: [opened, synchronize, reopened, ready_for_review]`.
     - **Concurrency:** `scenarios-${{ github.event.pull_request.number }}`, with cancel-in-progress.
-    - **Permissions:** `contents: read`, `pull-requests: write`, `issues: write`, `actions: read`.
     - **Job `select`:**
       - `if: github.event.pull_request.draft == false`.
-      - Check out with `fetch-depth: 0`.
-      - It runs the T1 CLI on the PR's base sha and head sha.
-      - Unless `all` is set, or the PR is from a fork, it runs `claude -p --model opus --effort medium --tools Read --max-turns 30` with `select-extra.md`, then `audit.mjs extra`.
-      - **Fork check:** `github.event.pull_request.head.repo.full_name != github.repository` means a fork.
-      - Outputs: `ids` (the union, sorted), `added` (the extra ids) and `fork`.
+      - Check out the head sha with `fetch-depth: 0` and `persist-credentials: false`.
+      - **Fork check:** `github.event.pull_request.head.repo.full_name != github.repository` means a fork. On a fork, it outputs `fork=true` and stops there.
+      - Otherwise:
+        1. The preflight.
+        2. Run the T1 CLI on the PR's base sha and head sha.
+        3. Unless `all` is set: write the diff (`git diff <base>...<head>`) and the `--list` JSON under `$RUNNER_TEMP`, then fill `select-extra.md` with `audit.mjs prompt`.
+        4. Run `claude -p --tools Read,Grep,Glob --max-turns 30 --add-dir "$RUNNER_TEMP"` with that prompt, then `audit.mjs extra`.
+        5. If that agent step fails or times out (10 minutes), the extras are `[]`, with a `::warning::`. It never fails the job.
+      - Outputs: `selected` (T1's `{"all":…,"ids":[…]}`), `ids` (the union of T1's ids and the extras, sorted), `added` (the extra ids) and `fork`.
     - **Job `run`:**
       - `needs: select`;
       - `if: needs.select.outputs.fork != 'true' && needs.select.outputs.ids != '[]'`;
+      - `permissions: contents: read`;
       - `uses: ./.github/workflows/scenario-run.yml`, with `ref` the head sha, `ids`, and `secrets: inherit`.
     - **Job `scenarios`:**
-      - `needs: [select, run]`, with `if: always() && github.event.pull_request.draft == false`.
+      - `needs: [select, run]`;
+      - `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`;
+      - `permissions: contents: read, pull-requests: write, issues: write`.
       - Steps:
         1. If fork, print the fork text and `exit 1`.
-        2. Download all `scenario-*` artifacts.
-        3. Run `scenario-report.mjs`.
-        4. Upsert the sticky comment, via `gh api`: list `issues/<n>/comments`, find the body containing `<!-- spx-ci:scenarios -->`, then PATCH it, or POST a new one.
-        5. For each failed id, find an open issue titled `Scenario <id> failed in CI` with label `scenario-failure` (search `issues?labels=scenario-failure&state=open`), then comment on it, or create it. The body holds the PR link, the head sha, the run URL, and the last two attempts' `grader.txt`, from the artifact.
-        6. `exit 1` if `failed` is non-empty, or if `needs.select.result` or `needs.run.result` is `failure` or `cancelled`.
+        2. If `needs.select.result` is not `success`, `exit 1` with "selection failed", posting nothing.
+        3. Download all `scenario-*` artifacts.
+        4. Run `scenario-report.mjs` with `--selected '${{ needs.select.outputs.selected }}'`, `--added`, and the run URL. Append the markdown to `$GITHUB_STEP_SUMMARY`.
+        5. Run `ci-github.mjs comment` with marker `<!-- spx-ci:scenarios -->`, and `--recreate` when `failed` is non-empty, so the mention notifies.
+        6. Only when `needs.run.result` is `success` or `failure` (it produced results): run `ci-github.mjs flag` for each failed id, with the last two attempts' `grader.txt` as details.
+        7. `exit 1` if `failed` is non-empty, or if `needs.run.result` is `failure` or `cancelled`.
   - **`scenarios-full.yml`:**
-    - **Triggers:** `workflow_dispatch` with input `ref`, default `main`; and `workflow_call` with input `ref` and the secret `ANTHROPIC_API_KEY`.
-    - **Job `list`:** outputs every id, from `select-scenarios.mjs --list`.
-    - **Job `run`:** calls `scenario-run.yml` with all ids.
-    - **Job `full-suite`:** `if: always()`. It downloads the artifacts, writes `scenario-report.mjs` output to `$GITHUB_STEP_SUMMARY`, and fails on any failure. It posts no comment and opens no issue.
+    - **Triggers:** `workflow_dispatch` with input `ref`, default `main`; and `workflow_call` with input `ref` (a full sha) and the secret `ANTHROPIC_API_KEY`.
+    - **Job `list`:** checks out `ref` and outputs every id, from `select-scenarios.mjs --list`.
+    - **Job `run`:** calls `scenario-run.yml` with all ids, `permissions: contents: read` and `secrets: inherit`.
+    - **Job `full-suite`:**
+      - `if: ${{ !cancelled() }}`;
+      - it downloads the artifacts, and writes `scenario-report.mjs` output (selected = `{"all":true,"ids":[…all…]}`) to `$GITHUB_STEP_SUMMARY`;
+      - it fails on any failure;
+      - it posts no comment and opens no issue.
   - **`audit.yml`:**
     - **Trigger:** `on: pull_request: types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]`.
     - **Concurrency:** `audit-${{ github.event.pull_request.number }}`, with cancel-in-progress.
-    - **Permissions:** `contents: read`, `pull-requests: write`, `issues: write`, `actions: read`.
-    - **Job `audit`:** `if: github.event.pull_request.draft == false`. Steps:
-      1. If fork, print the fork text and `exit 1`.
-      2. If the action is `synchronize`, run `gh api -X DELETE repos/$REPO/issues/$N/labels/scenarios-ok` and the same for `review-ok`, each with `|| true`.
-      3. Read the current labels from the API, not from the event payload.
-      4. If the action is `labeled` or `unlabeled`, look for an artifact named `audit-output-<head sha>` (`gh api "repos/$REPO/actions/artifacts?name=audit-output-<sha>"`), and download the newest one that has not expired. If found, skip to step 7.
-      5. Otherwise: check out with `fetch-depth: 0`, write `git diff <base>...<head>` to a file, and the `--list` JSON to another. Then run `claude -p --model opus --effort medium --tools Read --max-turns 40` with `audit.md`, with a 20-minute step timeout, saving stdout to `audit-output.txt`.
-      6. Upload `audit-output.txt` as `audit-output-<head sha>`.
-      7. Run `node scripts/audit.mjs judge --output audit-output.txt --labels <labels>`.
-      8. Upsert the `<!-- spx-ci:audit -->` comment.
-      9. Exit with the judge's code.
+    - **Job `audit`:**
+      - `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`;
+      - `permissions: contents: read, pull-requests: write, issues: write, actions: read`.
+      - Steps:
+        1. If fork, print the fork text and `exit 1`.
+        2. The preflight.
+        3. If the action is `synchronize` and `github.run_attempt == 1`, delete both override labels, with `gh api -X DELETE repos/$REPO/issues/$N/labels/<label>`. Treat HTTP 404 as success; any other error fails the step.
+        4. Read the current labels from the API, not from the event payload.
+        5. If the action is `labeled` or `unlabeled`, look for the newest unexpired artifact named `audit-output-<head sha>` (`gh api "repos/$REPO/actions/artifacts?name=audit-output-<sha>"`). Download it, and keep it only if `audit.mjs check` passes on it.
+        6. If no usable stored output:
+           1. Check out the head sha with `fetch-depth: 0` and `persist-credentials: false`.
+           2. Write the diff and the `--list` JSON under `$RUNNER_TEMP`, and fill `audit.md` with `audit.mjs prompt`.
+           3. Run `claude -p --tools Read,Grep,Glob --max-turns 40 --add-dir "$RUNNER_TEMP"` in the checkout, with a 20-minute step timeout, saving stdout to `$RUNNER_TEMP/audit-output.txt`.
+           4. Upload it as `audit-output-<head sha>`, with `overwrite: true`.
+        7. Run `node scripts/audit.mjs judge --output "$RUNNER_TEMP/audit-output.txt" --labels <labels>`. This runs under `if: ${{ !cancelled() }}`, so a timed-out agent judges as `no verdict`. Append the markdown to `$GITHUB_STEP_SUMMARY`.
+        8. Run `ci-github.mjs comment` with marker `<!-- spx-ci:audit -->`.
+        9. Exit with the judge's code.
   - **`release-tag.yml`:**
-    - Add job `scenarios`: `uses: ./.github/workflows/scenarios-full.yml`, with `ref: ${{ inputs.commit || 'main' }}` and `secrets: inherit`.
-    - Add `needs: scenarios` to job `tag`.
-    - Keep every existing step of `tag` unchanged.
+    - The top level becomes `permissions: contents: read`.
+    - **New job `resolve`** (first). It holds the existing validation, unchanged in meaning: the tag format, the commit exists, the commit is on main, `plugin.json`'s version matches, and the tag does not exist yet. It resolves `inputs.commit` (or main's HEAD) to a full sha, and outputs `sha`.
+    - **New job `scenarios`:**
+      - `needs: resolve`, `permissions: contents: read`;
+      - `uses: ./.github/workflows/scenarios-full.yml`, with `ref: ${{ needs.resolve.outputs.sha }}` and `secrets: inherit`.
+    - **Job `tag`:**
+      - `needs: [resolve, scenarios]`, `permissions: contents: write`;
+      - it tags `needs.resolve.outputs.sha`, never `HEAD` again, with the existing message and push steps.
 - **Copy:** `.github/workflows/ci.yml:10-17` and `.github/workflows/release-tag.yml`.
 - **Pitfalls:**
-  - **Reusable workflows and permissions.** A reusable workflow gets the caller's permissions, so the caller must grant `actions: read` for the artifact download.
+  - **A reusable workflow cannot get more permissions than its caller's job grants.** Keep `scenario-run.yml` at `contents: read`.
   - **The pull request number.** Use `github.event.pull_request.number`, never `github.ref`, for the PR number.
-  - **The default branch of a reusable call.** `inputs.commit || 'main'` in `release-tag.yml` resolves before `tag`'s own validation, which still runs.
-  - **Artifact names must be unique per run.** `audit-output-<sha>` is uploaded once per audit run with the agent.
+  - **`actions/upload-artifact@v4`** fails on a duplicate name in one run without `overwrite: true`.
 - **Proof:** the full check in part 2 passes, including actionlint with no errors. Part 6 also lists the checks done by reading.
 - **Runs:** after T1–T4 (C2), because it calls their CLIs by name and the full check must pass on the result.
 
@@ -369,7 +423,13 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
 
 - **Owns:**
   - `docs/scenarios/README.md`: a new section `## In CI`, placed before `## Results`.
-  - `docs/superpowers/specs/2026-12-07-ci-scenarios-design.md`: a dated note, under *Design*, on the three assumed changes in part 1.
+  - `docs/superpowers/specs/2026-12-07-ci-scenarios-design.md`: a dated note, under *Design*, on the part 1 rows that change the spec:
+    - where the extra-scenario agent runs;
+    - two comments instead of one;
+    - label events judged again from the stored output, replacing "exits at once";
+    - the harness files that are shared;
+    - the probe PR;
+    - the `resolve` job in `release-tag`.
   - `.claude-plugin/plugin.json`: the version, `0.1.4`.
   - `README.md`: the line `This is v0.1.3.`, which becomes `This is v0.1.4.`.
 - **Change.** The `## In CI` section says, in prose matching the README's style:
@@ -381,7 +441,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
   - the cost rule of thumb: about 215k tokens per scenario.
 - **Copy:** the style of `docs/scenarios/README.md`'s *Tools the runner lacks* section.
 - **Pitfalls:** this edit to `docs/scenarios/README.md` makes this PR select every scenario (part 5, rule 8).
-- **Proof:** `node scripts/check.mjs` passes, and `grep -n "## In CI" docs/scenarios/README.md` finds the section.
+- **Proof (AC20):** `node scripts/check.mjs` passes. `grep -n "## In CI" docs/scenarios/README.md` finds the section. `grep -n 0.1.4 .claude-plugin/plugin.json README.md` finds both lines.
 - **Runs:** in C3, after T5, because it describes the workflows as built.
 
 ## 4. Checkpoints
@@ -390,7 +450,7 @@ T1 to T4 own disjoint new files and run in parallel. T5 wires them into workflow
 |---|---|---|---|
 | C1 | T2, then the real run (AC17) | The scenario harness, proven on a real scenario with the real CLI | `node --test scripts/*.test.mjs && node scripts/check.mjs`, then `node scripts/run-scenario.mjs S24 --out "$(mktemp -d)"` |
 | C2 | T1 ∥ T3 ∥ T4, then T5 | Selection, report and audit scripts, plus all the workflows, lint-clean | The full check in part 2 |
-| C3 | T6, then the PR (draft), the stop-and-ask, and the live run | The docs, the version, and CI proven live on the PR | The full check, then AC18 and AC19 observed on the PR |
+| C3 | T6, then the main PR (draft), the probe PR, live fixes, the stop-and-ask, and the main PR's full run | The docs, the version, and CI proven live: cheaply on the probe PR, then once in full on the main PR | The full check, then AC18 and AC19 on the probe PR, then the main PR's run |
 
 **Riskiest first.** C1 proves that `claude -p` can follow the README's runner rules unattended and produce a transcript the grader can judge. If that fails, the whole design needs another runner shape before anything else is built.
 
@@ -434,8 +494,11 @@ You are the **lead**. These rules are the plan; follow all of them.
    - A decision belongs to the human.
    - A check fails twice for a reason you cannot explain.
    - The next step is irreversible, or touches shared or production systems, real accounts, or anything another person owns.
-   - **Before marking the PR ready for review.** Opening it as a draft runs nothing. Marking it ready starts the first live run, which selects every scenario because this PR changes shared files: about 5M tokens of the owner's API key. Ask, with that figure, and wait for a yes.
+   - **AC17 ends with any outcome but `pass`.** Keep the attempt folders, report the outcome, causes and grader output, and ask before C2.
+   - **Before marking the main PR ready for review.** Opening it as a draft runs nothing. Marking it ready starts its first live run, which selects every scenario because it changes shared files: about 5M tokens of the owner's API key. Ask, with that figure, and wait for a yes. Do this only after the probe PR has proven AC18 and AC19.
+   - **Before every push to the main PR once it is ready.** Each push reruns every scenario, at about 5M tokens. Ask, with that figure. Prove fixes on the probe PR first.
    - **Before running any workflow by hand,** such as `scenarios-full.yml`, or `release-tag`.
+   - **The probe PR.** Opening it, pushing to it and closing it are allowed without asking: it selects one scenario per push, at about 215k tokens. If a push to it would select more than one scenario, ask first.
    - **Before any change to the repo's rulesets or settings.** That is the owner's: tell him to add `scenarios` and `audit` to the ruleset "main: require up-to-date branches" after this PR merges, not before.
 9. **Context budget.** At every checkpoint boundary, and never in the middle of a checkpoint, first bring the Status line and the Progress log up to date, so a fresh session could take over from exactly here. Then work out how full you are, using the first of these that works:
    - **Measured usage.** If your harness records per-turn token usage, find your own record by text from your first message (the run prompt naming this plan; with several such records, the newest). Take its latest turn after any compaction.
@@ -474,24 +537,27 @@ You are the **lead**. These rules are the plan; follow all of them.
 | AC | Test | One-line break | Seen failing? |
 |---|---|---|---|
 | AC1 | `select-scenarios.test.mjs`: "a maestro file selects the maestro scenarios" | In `selectScenarios`, compare paths with `===` instead of a prefix match | ☐ |
-| AC2 | "each SHARED path selects every scenario" | Remove `docs/scenarios/README.md` from `SHARED` | ☐ |
-| AC3 | "a gauntlet stage change selects S17" | Make `GAUNTLET_STAGES` `[]` | ☐ |
+| AC2 | "each shared path selects every scenario" (the paths as literals) | Remove `docs/scenarios/README.md` from `SHARED` | ☐ |
+| AC3 | "a review-loop change selects its scenarios and the gauntlet's" | Make `GAUNTLET_STAGES` `[]` | ☐ |
 | AC4 | "a .github or README change selects nothing" | Add `.github/` to `SHARED` | ☐ |
 | AC5 | "a rename counts under both paths" | In `parseNameStatus`, keep only the last field | ☐ |
 | AC6 | "a Skill section with no $PLUGIN path is selected only by its own file" | In `selectScenarios`, add `skills/` to every scenario's paths | ☐ |
 | AC7 | `run-scenario.test.mjs`: "parseVerdict takes the last Verdict line" | Use the first match instead of the last | ☐ |
 | AC8 | "nextAction table" | Change the FAIL threshold from 2 to 3 | ☐ |
-| AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, rethrow a spawn error instead of recording `exit <code>` | ☐ |
+| AC8b | "the grader prompt fixes the Verdict line" | Delete the `Verdict:` sentence from `grader.md` | ☐ |
+| AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, record cause `""` instead of `exit <code>` | ☐ |
 | AC10 | `scenario-report.test.mjs`: "a fail and a no-verdict mention the owner" | Filter `failed` on `fail` only | ☐ |
+| AC10b | `ci-github.test.mjs`: "recreate deletes then posts" | With `recreate`, PATCH instead of DELETE then POST | ☐ |
 | AC11 | `audit.test.mjs`: "parseAudit returns null for bad input" and "judgeAudit null fails as no verdict" | In `parseAudit`, return `{}` instead of null on a JSON error | ☐ |
 | AC12 | `audit.test.mjs`: the label cases | Make `scenarios-ok` also clear blocking findings | ☐ |
 | AC13 | `audit.test.mjs`: "audit.md contains the review lists verbatim" | Delete one never-blocking word from `audit.md` | ☐ |
 | AC14 | actionlint over `.github/workflows/*.yml` | In `scenarios.yml`, refer to `needs.selct.outputs.ids` | ☐ |
 | AC15 | `grep -n "needs: scenarios" .github/workflows/release-tag.yml` and actionlint | Delete the `needs:` line | ☐ |
-| AC16 | Read both workflows: the fork step runs before any secret-using step, has no `continue-on-error`, and the gate job has `if: always()` | Not breakable by test: checked by reading, and recorded as such | n/a |
+| AC16 | Read both workflows: the fork step runs before any secret-using step and has no `continue-on-error`; both gate jobs use `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`; issues are flagged only when `needs.run.result` is `success` or `failure` | Not breakable by test: checked by reading, and recorded as such | n/a |
 | AC17 | The real run in C1 | Not broken on purpose: it costs a real run | n/a |
-| AC18 | Observed on the live PR: comment ids and the job list | n/a | n/a |
-| AC19 | Observed on the live PR. Add `review-ok`, push a commit, and see the label gone. Add a label `test-unrelated` to a PR whose audit fails, and see `audit` stay red. | n/a | n/a |
+| AC18 | Observed on the probe PR: the job list, the two comments, and both job summaries | n/a | n/a |
+| AC19 | Observed on the probe PR, in order: `audit` red; add `review-ok`, and it turns green; push a commit, and the label is gone and `audit` is red again; add the label `test-unrelated`, and `audit` stays red | n/a | n/a |
+| AC20 | T6's grep commands | Revert the version line in `README.md` | ☐ |
 
 **Break-it procedure.** Apply the one-line change, run the test, and confirm it fails *for the stated reason*. Then undo the change **with the exact reverse edit**. Never reset, check out or stash files, because that wipes other work in progress.
 
@@ -504,10 +570,17 @@ node --test scripts/*.test.mjs && node scripts/check.mjs && "$(go env GOPATH)/bi
 **Use it like a user.**
 
 - **C1.** Run the harness on S24 with the real CLI (AC17).
-- **C3.** Use the real PR:
-  1. Open it as a draft, and see no agent job run.
-  2. After the owner's yes, mark it ready. See `scenarios` select all 24 (shared files changed), run them, and post its comment. See `audit` post its comment.
-  3. Then run the AC19 label checks.
+- **C3.**
+  1. **Open the main PR** from the work branch into `main`, as a draft. See that no agent job runs.
+  2. **Open the probe PR.** Create the branch `ci/probe` from the work branch, with one commit. That commit:
+     - adds a trailing blank line to `docs/scenarios/S13.md`, which selects only S13;
+     - adds one line to `docs/design/2026-12-02-spxmode-design.md` that cites a path that does not exist, `skills/nonexistent/SKILL.md`. That is a blocking broken reference, and the path selects nothing.
+
+     Open it with **base `ci/scenarios`**, not `main`, so its diff is only the probe and its workflows come from the work branch. Mark it ready.
+  3. **Check the probe run.** `scenarios` runs S13 alone and comments; `audit` fails on the broken path and comments (AC18).
+  4. **Then run AC19's sequence** on the probe PR.
+  5. **Fixes.** Any workflow fix goes to the work branch first, then into `ci/probe` by a merge (never a rebase), and is proven there.
+  6. **The full run.** Once AC18 and AC19 hold, close the probe PR unmerged, then ask (rule 8) and mark the main PR ready. See all 24 scenarios run, and both comments.
 
 **Normal use still works:** `check`, `statechart` and `go` still run and pass on the PR.
 
@@ -524,6 +597,42 @@ Findings from a fresh reviewer, and how each was resolved.
 
 | # | Severity | Section | Finding | Resolution |
 |---|---|---|---|---|
+| 1 | blocker | Status, §5 rule 2 | The base was main@582382e, but three spec commits sit before the plan commit, so rule 2's tree match fails on the first start | Base set to `cc/great-galileo-o5op40@962ba89` |
+| 2 | blocker | §3 T2, AC7 | The README defines no `Verdict:` line, so every real run would give NONE | grader.md now fixes the final line; AC8b tests the filled prompt |
+| 3 | blocker | §3 T5, AC16 | An `always()` gate runs on a cancelled run: partial results, mentions and up to 24 issues | Both gates use `!cancelled()`; issues only when `run` produced results; AC16 updated |
+| 4 | blocker | §3 T2, C1 | A runner with permissions bypassed in the lead's environment loads user plugins (an older spx) and MCP connectors; its cwd was unset | Isolation flags on every call (part 2); the runner's cwd is the attempt folder |
+| 5 | blocker | §5 rule 8, §6, AC19 | Every push after ready reruns all 24 (5M tokens), unasked; AC19 needed a failing audit nobody made | The probe PR proves the workflows at one scenario per push; ask before marking ready and before every later push to the main PR |
+| 6 | should-fix | §3 T5 | `gh` needs `GH_TOKEN` | Rule added; `|| true` removed, with 404 handled |
+| 7 | should-fix | §3 T5 release-tag | A short sha cannot be checked out; HEAD resolved twice; a full run before validation | New `resolve` job; scenarios and tag use its sha |
+| 8 | should-fix | §3 T5 permissions | Write tokens reach a bypass-permissions agent | Per-job permissions; `contents: read` for runs; `persist-credentials: false` |
+| 9 | should-fix | §3 T2, T5 | Read-only agents cannot read outside their cwd | cwd fixed; `--add-dir` for the repo and `$RUNNER_TEMP` |
+| 10 | should-fix | §3 T5 | `--out out` sits inside `{{PLUGIN}}` | `--out "$RUNNER_TEMP/out"` |
+| 11 | should-fix | §3 T2 | Rule 2 of `nextAction` read as "any deviation fails" | Reworded; `[FAIL+deviation]` → `retry` row added |
+| 12 | should-fix | §6 AC9 | The break would not fail the tests | The break is now recording cause `""` |
+| 13 | should-fix | AC2 | The break fails nothing if the test loops over `SHARED`; "the shared list (below)" did not exist | The test lists paths as literals; AC2 points at T1's `SHARED` |
+| 14 | should-fix | §3 T1 | Pinning "all 24" breaks CI when a scenario is added | AC2 compares against `listScenarios` |
+| 15 | should-fix | AC3, T1 | Stage expansion missed S18–S22, against the spec | `skills/<stage>/` in a skill's own files expands too; AC3 now S01, S02, S10, S17–S22 |
+| 16 | should-fix | §3 T4, T5 | Prompt filling and `--selected` were undefined | `audit.mjs prompt`; `select` outputs `selected` |
+| 17 | should-fix | §3 T4 | Read alone cannot search for contradictions | `Read,Grep,Glob` |
+| 18 | should-fix | §1, T5 | Undecided failures: extras error, audit timeout, an unparseable stored output, a rerun stripping labels | Extras fall back to `[]`; judge under `!cancelled()`; `audit.mjs check` makes the agent run again; labels removed only on `run_attempt == 1` |
+| 19 | should-fix | §1 vs T4, AC13 | "a handful" vs 5 | The verbatim set is defined; the cap of 5 is outside it |
+| 20 | should-fix | T3, T5 | An edited comment does not notify a mention | `--recreate` when anything failed |
+| 21 | should-fix | T5 | The label may not exist | `ensureLabel` creates it, treating 422 as success |
+| 22 | should-fix | §2, T5 | The secret could not be checked | A preflight step in every job that calls `claude`; no issues without results |
+| 23 | should-fix | T5 | GitHub logic was untested shell | `ci-github.mjs` with a fake `gh`, AC10b |
+| 24 | should-fix | C1, AC17 | No stop if AC17 fails | Added to rule 8 |
+| 25 | should-fix | §2, §6 | `gh pr` commands fail with 403 | `gh api` commands for create and ready, in part 2 |
+| 26 | should-fix | T6 | "three assumed changes" was wrong; the label row did not cite the spec | T6 names the rows; the label row quotes the spec |
+| 27 | nit | §2 | actionlint not installed; unpinned | Set up installs `@v1.7.12` |
+| 28 | nit | T5 | The CLI was unpinned | `@2.1.337` |
+| 29 | nit | T5 | No secrets were passed in the full suite | `secrets: inherit` |
+| 30 | nit | T2 | The fake's OUT path was ambiguous | `SPX_OUT` env |
+| 31 | nit | T4 | The test read this plan | It reads the spec |
+| 32 | nit | T6, §1 | T6 served no AC; the job summary was missing | AC20; summary writes in both gates |
+| 33 | nit | T1 | The own-file rule was only implied; `select` checked out the merge commit | Stated; `select` checks out the head sha |
+| 34 | nit | Appendix | The heading pointed at part 7 | It points at the Status line |
+
+Round 1, 2026-12-07: 34 findings; every one fixed. The fixes changed tasks, checkpoints and proofs, so round 2 goes to a new reviewer.
 
 ## Progress log
 
@@ -579,7 +688,7 @@ NOT VERIFIED: <what you could not check; or "none">
 QUESTIONS: <or "none">
 ```
 
-## Appendix: reviewer brief (only when part 7 says "Review owed")
+## Appendix: reviewer brief (only when the Status line says "Review: owed")
 
 Send this to a **fresh** sub-agent: one that has not seen the planning conversation. Give it the plan's path only. Never paste the plan into the brief and never summarise it: the review is only worth something if the reviewer reads the actual file, the way the lead will.
 
