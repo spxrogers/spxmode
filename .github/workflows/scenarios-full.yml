@@ -1,0 +1,110 @@
+name: scenarios-full
+
+# Runs every scenario on one commit and reports in the job summary. Run by hand, or called by
+# release-tag.yml on the commit it would tag. It posts no comment and opens no issue.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ref to run every scenario on"
+        required: false
+        default: main
+        type: string
+  workflow_call:
+    inputs:
+      ref:
+        description: "Full sha to run every scenario on"
+        required: true
+        type: string
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.list.outputs.sha }}
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: List every scenario
+        id: list
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          node scripts/select-scenarios.mjs --list > "$RUNNER_TEMP/scenarios.json"
+          ids=$(node -e 'const l = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); process.stdout.write(JSON.stringify(l.map((s) => s.id).sort()))' "$RUNNER_TEMP/scenarios.json")
+          echo "sha=$sha ids=$ids"
+          {
+            echo "sha=$sha"
+            echo "ids=$ids"
+          } >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: list
+    permissions:
+      contents: read
+    uses: ./.github/workflows/scenario-run.yml
+    with:
+      ref: ${{ needs.list.outputs.sha }}
+      ids: ${{ needs.list.outputs.ids }}
+    secrets: inherit
+
+  full-suite:
+    needs: [list, run]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: List check
+        if: needs.list.result != 'success'
+        run: |
+          echo "::error::listing the scenarios failed"
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.list.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: scenario-*
+          path: ${{ runner.temp }}/results
+      - name: Build the report
+        id: report
+        env:
+          IDS: ${{ needs.list.outputs.ids }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node scripts/scenario-report.mjs --results "$RUNNER_TEMP/results" \
+            --selected "{\"all\":true,\"ids\":$IDS}" --added '[]' --run-url "$RUN_URL" > "$RUNNER_TEMP/scenarios.md"
+          cat "$RUNNER_TEMP/scenarios.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Gate
+        env:
+          FAILED: ${{ steps.report.outputs.failed }}
+          RUN_RESULT: ${{ needs.run.result }}
+          IDS: ${{ needs.list.outputs.ids }}
+        run: |
+          if [ "$FAILED" != "[]" ]; then
+            echo "::error::scenarios failed or gave no verdict: $FAILED"
+            exit 1
+          fi
+          if [ "$RUN_RESULT" != "success" ] && ! { [ "$RUN_RESULT" = "skipped" ] && [ "$IDS" = "[]" ]; }; then
+            echo "::error::the scenario run ended with $RUN_RESULT"
+            exit 1
+          fi

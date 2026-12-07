@@ -3,6 +3,7 @@ name: release-tag
 # Run by hand to create an annotated tag and push it. The tag must be
 # `v` plus the version in .claude-plugin/plugin.json at the commit tagged.
 # The commit must be on main; with none given, the latest main is tagged.
+# Every scenario must pass on that commit first.
 
 on:
   workflow_dispatch:
@@ -18,17 +19,21 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  tag:
+  resolve:
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: Create and push the tag
+          persist-credentials: false
+      - name: Validate the tag and resolve the commit
+        id: resolve
         env:
           TAG: ${{ inputs.tag }}
           COMMIT: ${{ inputs.commit }}
@@ -50,8 +55,38 @@ jobs:
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
             echo "::error::tag $TAG already exists"; exit 1
           fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  scenarios:
+    needs: resolve
+    permissions:
+      contents: read
+    uses: ./.github/workflows/scenarios-full.yml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+    secrets: inherit
+
+  tag:
+    needs: [resolve, scenarios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Create and push the tag
+        env:
+          TAG: ${{ inputs.tag }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::tag $TAG already exists"; exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "spx ${TAG#v}" "$sha"
+          git tag -a "$TAG" -m "spx ${TAG#v}" "$SHA"
           git push origin "refs/tags/$TAG"
-          echo "Tagged $sha as $TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tagged $SHA as $TAG" >> "$GITHUB_STEP_SUMMARY"

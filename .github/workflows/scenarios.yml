@@ -1,0 +1,242 @@
+name: scenarios
+
+# Picks the scenarios a PR can affect (path rules, plus extras an agent names), runs them, and
+# reports in one PR comment. The job `scenarios` is the required check. Never pull_request_target:
+# a fork PR gets no secret, so its gate fails and says how to get the checks run.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scenarios-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  select:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    outputs:
+      selected: ${{ steps.paths.outputs.selected }}
+      ids: ${{ steps.union.outputs.ids }}
+      added: ${{ steps.union.outputs.added }}
+      fork: ${{ steps.fork.outputs.fork }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fork check
+        id: fork
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "fork=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fork=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.fork.outputs.fork != 'true'
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        if: steps.fork.outputs.fork != 'true'
+        run: npm i -g @anthropic-ai/claude-code@2.1.337
+      - name: Preflight
+        if: steps.fork.outputs.fork != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY is not set for this repo"
+            exit 1
+          fi
+      - name: Select by path
+        id: paths
+        if: steps.fork.outputs.fork != 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          selected=$(node scripts/select-scenarios.mjs --base "$BASE" --head "$HEAD")
+          echo "$selected"
+          all=$(SELECTED="$selected" node -e 'process.stdout.write(String(JSON.parse(process.env.SELECTED).all === true))')
+          {
+            echo "selected=$selected"
+            echo "all=$all"
+          } >> "$GITHUB_OUTPUT"
+      - name: Fill the select-extra prompt
+        id: prompt
+        if: steps.fork.outputs.fork != 'true' && steps.paths.outputs.all != 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          SELECTED: ${{ steps.paths.outputs.selected }}
+        run: |
+          set -euo pipefail
+          git diff "$BASE...$HEAD" > "$RUNNER_TEMP/pr.diff"
+          node scripts/select-scenarios.mjs --list > "$RUNNER_TEMP/scenarios.json"
+          ids=$(SELECTED="$SELECTED" node -e 'process.stdout.write(JSON.stringify(JSON.parse(process.env.SELECTED).ids))')
+          node scripts/audit.mjs prompt scripts/prompts/select-extra.md \
+            --diff "$RUNNER_TEMP/pr.diff" --list "$RUNNER_TEMP/scenarios.json" \
+            --plugin "$GITHUB_WORKSPACE" --selected "$ids" > "$RUNNER_TEMP/select-extra-prompt.md"
+          known=$(node -e 'const l = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); process.stdout.write(JSON.stringify(l.map((s) => s.id)))' "$RUNNER_TEMP/scenarios.json")
+          echo "known=$known" >> "$GITHUB_OUTPUT"
+      - name: Ask an agent for extra scenarios
+        id: agent
+        if: steps.fork.outputs.fork != 'true' && steps.paths.outputs.all != 'true'
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KNOWN: ${{ steps.prompt.outputs.known }}
+        run: |
+          set -euo pipefail
+          claude -p --model opus --effort medium --tools Read,Grep,Glob --max-turns 30 \
+            --add-dir "$RUNNER_TEMP" \
+            --setting-sources project --strict-mcp-config --disable-slash-commands \
+            < "$RUNNER_TEMP/select-extra-prompt.md" > "$RUNNER_TEMP/select-extra-output.txt"
+          extras=$(node scripts/audit.mjs extra --output "$RUNNER_TEMP/select-extra-output.txt" --known "$KNOWN")
+          echo "extras=$extras"
+          echo "extras=$extras" >> "$GITHUB_OUTPUT"
+      - name: Union of the selections
+        id: union
+        if: steps.fork.outputs.fork != 'true'
+        env:
+          SELECTED: ${{ steps.paths.outputs.selected }}
+          ALL: ${{ steps.paths.outputs.all }}
+          AGENT: ${{ steps.agent.outcome }}
+          EXTRAS: ${{ steps.agent.outputs.extras }}
+        run: |
+          set -euo pipefail
+          extras='[]'
+          if [ "$ALL" != "true" ]; then
+            if [ "$AGENT" = "success" ] && [ -n "$EXTRAS" ]; then
+              extras=$EXTRAS
+            else
+              echo "::warning::The extra-scenario agent failed or timed out, so no extra scenarios were added."
+            fi
+          fi
+          EXTRAS="$extras" node -e '
+            const ids = JSON.parse(process.env.SELECTED).ids;
+            const added = JSON.parse(process.env.EXTRAS).filter((id) => !ids.includes(id)).sort();
+            const all = [...new Set([...ids, ...added])].sort();
+            const fs = require("fs");
+            const lines = "ids=" + JSON.stringify(all) + "\n" + "added=" + JSON.stringify(added) + "\n";
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, lines);
+            process.stdout.write(lines);
+          '
+
+  run:
+    needs: select
+    if: needs.select.outputs.fork != 'true' && needs.select.outputs.ids != '[]'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/scenario-run.yml
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      ids: ${{ needs.select.outputs.ids }}
+    secrets: inherit
+
+  scenarios:
+    needs: [select, run]
+    if: ${{ !cancelled() && github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Fork check
+        if: needs.select.outputs.fork == 'true' || github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::This PR is from a fork, so CI has no key to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Selection check
+        if: needs.select.result != 'success'
+        run: |
+          echo "::error::selection failed"
+          exit 1
+      - name: Download the results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: scenario-*
+          path: ${{ runner.temp }}/results
+      - name: Build the report
+        id: report
+        env:
+          SELECTED: ${{ needs.select.outputs.selected }}
+          ADDED: ${{ needs.select.outputs.added }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node scripts/scenario-report.mjs --results "$RUNNER_TEMP/results" \
+            --selected "$SELECTED" --added "$ADDED" --run-url "$RUN_URL" > "$RUNNER_TEMP/scenarios.md"
+          cat "$RUNNER_TEMP/scenarios.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Post the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          FAILED: ${{ steps.report.outputs.failed }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$FAILED" != "[]" ]; then args+=(--recreate); fi
+          node scripts/ci-github.mjs comment --repo "$REPO" --pr "$PR" \
+            --marker "<!-- spx-ci:scenarios -->" --body-file "$RUNNER_TEMP/scenarios.md" "${args[@]}"
+      - name: Flag failed scenarios
+        if: needs.run.result == 'success' || needs.run.result == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED: ${{ steps.report.outputs.failed }}
+        run: |
+          set -euo pipefail
+          FAILED="$FAILED" node -e 'for (const id of JSON.parse(process.env.FAILED)) console.log(id)' > "$RUNNER_TEMP/failed.txt"
+          while IFS= read -r id; do
+            [ -n "$id" ] || continue
+            details="$RUNNER_TEMP/details-$id.md"
+            : > "$details"
+            find "$RUNNER_TEMP/results" -type f -path "*/$id/attempt-*/grader.txt" 2>/dev/null \
+              | awk -F/ '{ n = $(NF-1); sub(/^attempt-/, "", n); print n "\t" $0 }' \
+              | sort -n | tail -n 2 | cut -f2- > "$RUNNER_TEMP/graders-$id.txt" || true
+            while IFS= read -r f; do
+              attempt=$(basename "$(dirname "$f")")
+              { printf '### %s\n\n' "$attempt"; cat "$f"; printf '\n\n'; } >> "$details"
+            done < "$RUNNER_TEMP/graders-$id.txt"
+            if [ ! -s "$details" ]; then echo "No grader output was found." > "$details"; fi
+            node scripts/ci-github.mjs flag --repo "$REPO" --pr "$PR" --sha "$SHA" \
+              --run-url "$RUN_URL" --id "$id" --details-file "$details"
+          done < "$RUNNER_TEMP/failed.txt"
+      - name: Gate
+        env:
+          FAILED: ${{ steps.report.outputs.failed }}
+          RUN_RESULT: ${{ needs.run.result }}
+        run: |
+          if [ "$FAILED" != "[]" ]; then
+            echo "::error::scenarios failed or gave no verdict: $FAILED"
+            exit 1
+          fi
+          if [ "$RUN_RESULT" = "failure" ] || [ "$RUN_RESULT" = "cancelled" ]; then
+            echo "::error::the scenario run ended with $RUN_RESULT"
+            exit 1
+          fi

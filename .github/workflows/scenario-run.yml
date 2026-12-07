@@ -1,0 +1,65 @@
+name: scenario-run
+
+# Runs the given scenarios on one commit, one matrix leg per scenario, and uploads each
+# scenario's results as the artifact `scenario-<id>`. Called by scenarios.yml and scenarios-full.yml.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Full sha to run the scenarios on"
+        required: true
+        type: string
+      ids:
+        description: "JSON array of scenario ids"
+        required: true
+        type: string
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    if: inputs.ids != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        id: ${{ fromJSON(inputs.ids) }}
+    steps:
+      - name: Preflight
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY is not set for this repo"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm i -g @anthropic-ai/claude-code@2.1.337
+      - name: Run the scenario
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ID: ${{ matrix.id }}
+        run: node scripts/run-scenario.mjs "$ID" --out "$RUNNER_TEMP/out"
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenario-${{ matrix.id }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
