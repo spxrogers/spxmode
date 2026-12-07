@@ -115,7 +115,7 @@ A gate job, **`scenarios`**, depends on the matrix and is green only when every 
 
 One job, **`audit`**, also a required check. It is a single `claude -p` run given the PR's diff, the list of scenarios with their `What it checks` lines, and the selected list. It answers three things:
 
-1. **Is a new scenario needed?** Yes when the diff adds or changes behaviour a skill tells an agent to perform, and no scenario's `What it checks` covers it. The finding names the behaviour and the skill.
+1. **Would a new scenario help?** Suggested when the diff adds or changes a main behaviour a skill tells an agent to perform, and no scenario's `What it checks` covers it; at most 3. The suggestion names the behaviour and the skill. Suggestions are posted and never block. *(Owner, 2026-12-07: "I nearly never want to be in the business of manually adding PR labels." A blocking version asked for a different set of scenarios on each run of one PR.)*
 2. **Do existing scenarios need updating?** Yes when a scenario's Setup, simulated tools or pass criteria no longer match the skill's text after the diff. The finding names the scenario and what no longer matches. It may also add scenarios to run that the path rule missed. Those run in the same PR, as extra matrix entries, through a second stage of the `scenarios` gate.
 3. **The light review:** one pass, blocking only on clear defects.
    - **Blocking:**
@@ -129,7 +129,7 @@ One job, **`audit`**, also a required check. It is a single `claude -p` run give
 
 A finding under 1 or 2 is satisfied when the same PR adds or changes the scenario it names. The audit runs on the full diff, so a scenario added in a later push clears it.
 
-**Overrides.** A maintainer clears a finding with a label: `scenarios-ok` for findings under 1 and 2, `review-ok` for blocking review findings.
+**Overrides.** A maintainer clears a finding with a label: `scenarios-ok` for findings under 2, `review-ok` for blocking review findings. Findings under 1 need no label. Both should be rare.
 
 - Adding or removing one of the two labels re-runs only the `audit` workflow, which reads the labels.
 - An override covers only the head it was granted on: on each new push (`synchronize`), the `audit` workflow removes both labels before it runs. *(Builder's call, 2026-12-07.)*

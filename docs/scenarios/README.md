@@ -93,7 +93,7 @@ Scenarios also run in GitHub Actions. The rules above still apply; CI only wraps
 
 **Failures.** No label clears a scenario failure. A failure or a no verdict mentions the owner in the PR comment, and opens an issue labelled `scenario-failure` for that scenario, or comments on the open one.
 
-A separate `audit` check asks for new or updated scenarios and gives a light review. The label `scenarios-ok` clears its scenario findings, and `review-ok` clears its blocking review findings. A new push removes both labels.
+A separate `audit` check suggests new scenarios, asks for updates to scenarios the diff makes wrong, and gives a light review. Its suggestions never block. The label `scenarios-ok` clears its findings about scenarios to update, and `review-ok` clears its blocking review findings; both should be rare. A new push removes both labels.
 
 **Results.** CI reports results in a PR comment and the job summary. It does not record them: a person still records each run in the scenario's `Results` section.
 

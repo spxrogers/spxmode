@@ -61,10 +61,11 @@ export function judgeAudit(audit, labels) {
   }
   const { new_scenarios: added, stale_scenarios: stale } = audit;
   const { blocking, non_blocking: nonBlocking } = audit.review;
-  const scenarioFindings = added.length + stale.length > 0;
+  // A new-scenario suggestion is posted but never blocks: the owner should almost never need a label.
+  // A stale scenario contradicts the skill after the diff, a defect that can be checked, so it blocks.
   const overrides = [];
   const failures = [];
-  if (scenarioFindings) {
+  if (stale.length) {
     if (has.has(SCENARIOS_OK)) overrides.push(`\`${SCENARIOS_OK}\`: clears the scenario findings`);
     else failures.push(`scenario findings without \`${SCENARIOS_OK}\``);
   }
@@ -80,7 +81,7 @@ export function judgeAudit(audit, labels) {
     "",
     pass ? `**PASS**${overrides.length ? " (with overrides)" : ""}` : `**FAIL:** ${failures.join("; ")}`,
     "",
-    "### New scenarios needed",
+    "### New scenarios suggested (not blocking)",
     ...list(added, (f) => `**${oneLine(f.skill)}**: ${oneLine(f.behaviour)}`),
     "",
     "### Scenarios to update",

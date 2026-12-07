@@ -68,22 +68,30 @@ test("judgeAudit: no findings pass", () => {
   const r = judgeAudit(empty(), []);
   assert.equal(r.pass, true);
   assert.equal(r.markdown.split("\n")[0], "<!-- spx-ci:audit -->");
-  for (const h of ["New scenarios needed", "Scenarios to update", "Blocking review findings", "Non-blocking review findings", "Overrides in force"]) {
+  for (const h of ["New scenarios suggested (not blocking)", "Scenarios to update", "Blocking review findings", "Non-blocking review findings", "Overrides in force"]) {
     assert.ok(r.markdown.includes(h), h);
   }
 });
 
-for (const kind of ["added", "stale"]) {
-  test(`judgeAudit: a ${kind} scenario finding fails without scenarios-ok and passes with it`, () => {
-    const a = withFindings({ [kind]: true });
-    assert.equal(judgeAudit(a, []).pass, false);
-    assert.equal(judgeAudit(a, ["review-ok"]).pass, false);
-    const ok = judgeAudit(a, ["scenarios-ok"]);
-    assert.equal(ok.pass, true);
-    const overrides = ok.markdown.split("### Overrides in force")[1];
-    assert.match(overrides, /scenarios-ok/);
-  });
-}
+test("judgeAudit: a stale scenario finding fails without scenarios-ok and passes with it", () => {
+  const a = withFindings({ stale: true });
+  assert.equal(judgeAudit(a, []).pass, false);
+  assert.equal(judgeAudit(a, ["review-ok"]).pass, false);
+  const ok = judgeAudit(a, ["scenarios-ok"]);
+  assert.equal(ok.pass, true);
+  const overrides = ok.markdown.split("### Overrides in force")[1];
+  assert.match(overrides, /scenarios-ok/);
+});
+
+test("judgeAudit: a new-scenario suggestion alone passes with no label, and is listed", () => {
+  const a = withFindings({ added: true });
+  const r = judgeAudit(a, []);
+  assert.equal(r.pass, true);
+  assert.match(r.markdown, /\*\*PASS\*\*/);
+  const suggested = r.markdown.split("### New scenarios suggested (not blocking)")[1].split("###")[0];
+  assert.match(suggested, /reads the index first/);
+  assert.match(r.markdown.split("### Overrides in force")[1], /None\./);
+});
 
 test("judgeAudit: a blocking finding fails without review-ok and passes with it", () => {
   const a = withFindings({ blocking: true });
@@ -95,8 +103,8 @@ test("judgeAudit: a blocking finding fails without review-ok and passes with it"
   assert.match(ok.markdown, /skills\/verify\/SKILL\.md:3/);
 });
 
-test("judgeAudit: scenario and blocking findings need both labels", () => {
-  const a = withFindings({ added: true, blocking: true });
+test("judgeAudit: stale scenario and blocking findings need both labels", () => {
+  const a = withFindings({ stale: true, blocking: true });
   assert.equal(judgeAudit(a, ["scenarios-ok"]).pass, false);
   assert.equal(judgeAudit(a, ["review-ok"]).pass, false);
   assert.equal(judgeAudit(a, ["scenarios-ok", "review-ok"]).pass, true);
