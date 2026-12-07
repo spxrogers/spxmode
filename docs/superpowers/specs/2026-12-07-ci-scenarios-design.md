@@ -42,6 +42,7 @@ These would make it a failure even if it technically worked:
   (`gh` prompts for the value, so it stays out of shell history.)
 - **Forks.** Runs use the `pull_request` event, never `pull_request_target`, so a PR from a fork gets no secret, and fork code never runs with the key. Same-repo PRs are the owner's or his agents', and are trusted. On a fork PR the `scenarios` and `audit` gates **fail**, never skip, because GitHub counts a skipped required check as passed. The failure says to push the branch into this repo after reading it, which runs the checks there. *(Builder's call, 2026-12-07.)*
 - **Enforcement needs branch protection.** The owner makes the new gate jobs required checks on `main` (named below). CI alone cannot stop a merge.
+- **Branches must be up to date before merging** (set on `main` by the owner, 2026-12-07). A PR that falls behind main merges main in, which reruns its selected scenarios on the new head, so a verdict is never stale against main.
 - **The scenario rules stay the source of truth.** The runner and grader follow `docs/scenarios/README.md` exactly as a person running a scenario does today. CI wraps that process and does not restate it.
 
 ## Approaches
@@ -90,6 +91,9 @@ Each selected scenario is one matrix job:
    - A `Verdict: FAIL`, or a grader line marked `runner deviation`, gets one rerun with a fresh runner and a fresh grader.
    - The job fails only if the rerun also fails.
    - Both runs' grader output is kept.
+   - **No override.** There is no label that clears a scenario failure. A scenario that fails twice, or ends with no verdict, blocks the PR until it passes, or until the owner bypasses branch protection as admin. It is rare, and the owner wants to know each time (owner, 2026-12-07):
+     - the PR comment mentions the owner (`@spxrogers`) on that failure;
+     - the job opens an issue labelled `scenario-failure` for that scenario, or comments on the open one, with the PR, the head, both grader outputs and the run link, so a scenario that keeps failing shows up as a pattern.
    - **No verdict.** A run that ends with no `Verdict:` line (an API error, the turn limit, a provider refusal) is an infrastructure failure, not a FAIL. It is retried once more, and if it still has no verdict the job fails and says "no verdict", naming the cause it saw. *(Builder's call, 2026-12-07.)*
 5. **Outputs.** Transcripts are uploaded as artifacts. The grader's lines go in the job summary.
 
