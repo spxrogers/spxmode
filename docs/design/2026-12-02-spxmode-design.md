@@ -651,3 +651,4 @@ Each is marked unproven in the skill's own text until a real run confirms it.
 - The exact setting names in `spxmode/spxmode.md`, and the wording of `configure`'s questions.
 - How ported skills are adapted from Cursor's tool names to Claude Code's.
 - The versioning scheme and the CI for the driver's tests.
+The audit for this probe should flag this reference: see `skills/nonexistent/SKILL.md` for the details.
