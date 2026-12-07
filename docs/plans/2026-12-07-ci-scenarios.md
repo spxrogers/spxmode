@@ -1,6 +1,6 @@
 # Plan: scenario runs, an audit and a light review in CI
 
-> **Status:** Next: Checkpoint 2 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 03b52b7 (C1) · Review: done · Updated: 2026-12-07
+> **Status:** Next: Checkpoint 3 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 3de2785 (C2) · Review: done · Updated: 2026-12-07
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -560,24 +560,24 @@ You are the **lead**. These rules are the plan; follow all of them.
 
 | AC | Test | One-line break | Seen failing? |
 |---|---|---|---|
-| AC1 | `select-scenarios.test.mjs`: "a maestro file selects the maestro scenarios" | In `selectScenarios`, compare paths with `===` instead of a prefix match | ☐ |
-| AC2 | "each shared path selects every scenario" (the paths as literals) | Remove `docs/scenarios/README.md` from `SHARED` | ☐ |
-| AC3 | "a review-loop change selects its scenarios and the gauntlet's" | Make `GAUNTLET_STAGES` `[]` | ☐ |
-| AC4 | "a .github or README change selects nothing" | Add `.github/` to `SHARED` | ☐ |
-| AC5 | "a rename counts under both paths" | In `parseNameStatus`, keep only the last field | ☐ |
-| AC6 | "a Skill section with no $PLUGIN path is selected only by its own file" | In `selectScenarios`, add `skills/` to every scenario's paths | ☐ |
-| AC7 | `run-scenario.test.mjs`: "parseVerdict takes the last Verdict line" | Use the first match instead of the last || ☑ C1 |
-| AC8 | "nextAction table" | Change the FAIL threshold from 2 to 3 || ☑ C1 |
-| AC8b | "the grader prompt fixes the Verdict line" | Delete the `Verdict:` sentence from `grader.md` || ☑ C1 |
-| AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, record cause `""` instead of `exit <code>` || ☑ C1 |
-| AC10 | `scenario-report.test.mjs`: "a fail and a no-verdict mention the owner" | Filter `failed` on `fail` only | ☐ |
-| AC10b | `ci-github.test.mjs`: "recreate deletes then posts" | With `recreate`, PATCH instead of DELETE then POST | ☐ |
-| AC11 | `audit.test.mjs`: "parseAudit returns null for bad input" and "judgeAudit null fails as no verdict" | In `parseAudit`, return `{}` instead of null on a JSON error | ☐ |
-| AC12 | `audit.test.mjs`: the label cases | Make `scenarios-ok` also clear blocking findings | ☐ |
-| AC13 | `audit.test.mjs`: "audit.md contains the review lists verbatim" | Delete one never-blocking word from `audit.md` | ☐ |
-| AC13b | `audit.test.mjs`: "parseExtra drops unknown ids" | Return the parsed array without filtering | ☐ |
-| AC14 | actionlint over `.github/workflows/*.yml` | In `scenarios.yml`, refer to `needs.selct.outputs.ids` | ☐ |
-| AC15 | `grep -nE 'needs: \[resolve, scenarios\]' .github/workflows/release-tag.yml` and actionlint | Delete the `needs:` line | ☐ |
+| AC1 | `select-scenarios.test.mjs`: "a maestro file selects the maestro scenarios" | In `selectScenarios`, compare paths with `===` instead of a prefix match || ☑ C2 |
+| AC2 | "each shared path selects every scenario" (the paths as literals) | Remove `docs/scenarios/README.md` from `SHARED` || ☑ C2 |
+| AC3 | "a review-loop change selects its scenarios and the gauntlet's" | Make `GAUNTLET_STAGES` `[]` || ☑ C2 |
+| AC4 | "a .github or README change selects nothing" | Add `.github/` to `SHARED` || ☑ C2 |
+| AC5 | "a rename counts under both paths" | In `parseNameStatus`, keep only the last field || ☑ C2 |
+| AC6 | "a Skill section with no $PLUGIN path is selected only by its own file" | In `selectScenarios`, add `skills/` to every scenario's paths || ☑ C2 |
+| AC7 | `run-scenario.test.mjs`: "parseVerdict takes the last Verdict line" | Use the first match instead of the last | ☑ C1 |
+| AC8 | "nextAction table" | Change the FAIL threshold from 2 to 3 | ☑ C1 |
+| AC8b | "the grader prompt fixes the Verdict line" | Delete the `Verdict:` sentence from `grader.md` | ☑ C1 |
+| AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, record cause `""` instead of `exit <code>` | ☑ C1 |
+| AC10 | `scenario-report.test.mjs`: "a fail and a no-verdict mention the owner" | Filter `failed` on `fail` only || ☑ C2 |
+| AC10b | `ci-github.test.mjs`: "recreate deletes then posts" | With `recreate`, PATCH instead of DELETE then POST || ☑ C2 |
+| AC11 | `audit.test.mjs`: "parseAudit returns null for bad input" and "judgeAudit null fails as no verdict" | In `parseAudit`, return `{}` instead of null on a JSON error || ☑ C2 |
+| AC12 | `audit.test.mjs`: the label cases | Make `scenarios-ok` also clear blocking findings || ☑ C2 |
+| AC13 | `audit.test.mjs`: "audit.md contains the review lists verbatim" | Delete one never-blocking word from `audit.md` || ☑ C2 |
+| AC13b | `audit.test.mjs`: "parseExtra drops unknown ids" | Return the parsed array without filtering || ☑ C2 |
+| AC14 | actionlint over `.github/workflows/*.yml` | In `scenarios.yml`, refer to `needs.selct.outputs.ids` || ☑ C2 |
+| AC15 | `grep -nE 'needs: \[resolve, scenarios\]' .github/workflows/release-tag.yml` and actionlint | Delete the `needs:` line || ☑ C2 |
 | AC16 | Read both workflows: the fork step runs before any secret-using step and has no `continue-on-error`; both gate jobs use `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`; issues are flagged only when `needs.run.result` is `success` or `failure` | Not breakable by test: checked by reading, and recorded as such | n/a |
 | AC17 | The real run in C1 | Not broken on purpose: it costs a real run | n/a |
 | AC18 | Observed on the probe PR: the job list, the two comments, and both job summaries | n/a | n/a |
@@ -706,6 +706,7 @@ Append only. One entry per checkpoint closed, or per stop.
 |---|---|---|---|---|
 | 2026-12-07 | start | none | `node --test scripts/*.test.mjs` → 38 pass; `node scripts/check.mjs` → ok: 16 skills; actionlint 1.7.12 → clean | Owner confirmed every assumed decision before this run (run prompt). Work branch `ci/scenarios` at 1320c8e (= head of `cc/great-galileo-o5op40`), already on origin. Review: done. Starting C1. |
 | 2026-12-07 | C1 | 03b52b7 | auth probe (part 2) → exit 0, output; `node --test scripts/*.test.mjs` → 51 pass, 0 fail; `node scripts/check.mjs` → ok: 16 skills; break-its AC7 (first match), AC8 (threshold 3), AC8b (Verdict sentence deleted), AC9 (cause "") → each failed its named test, each reverted and re-run green; `node scripts/run-scenario.mjs S24 --out <scratch>/ac17` → `S24: pass`, exit 0, 1 attempt, grader 16/16 PASS | AC17 passed. Two reverse edits first failed to apply (non-unique string); restored by exact targeted edits and confirmed by reading the lines and re-running tests. Context at close: 175k of 1M (session jsonl). |
+| 2026-12-07 | C2 | 3de2785 | `node --test scripts/*.test.mjs` → 88 pass, 0 fail; `node scripts/check.mjs` → ok: 16 skills; actionlint 1.7.12 on `.github/workflows/*.yml` → clean; break-its AC1–AC6, AC10, AC10b, AC11, AC12, AC13, AC13b → each failed its named test, reverted, 88 pass again; AC14 (`needs.selct`) → actionlint exit 1, reverted; AC15 (delete `needs:` line) → grep exit 1 and actionlint exit 1, restored, grep matches line 70; real `gh api -i` through `defaultGh` → 200 and 404 parsed | AC16 checked by reading: the fork step is the first step of both gates, before any secret, with no continue-on-error; both gates use `!cancelled() && github.event.pull_request.draft == false` (audit adds the reset-overrides clause); flags only when `needs.run.result` is success or failure. Context at close: about 230k of 1M. |
 
 ## Changes during the build
 
@@ -714,6 +715,9 @@ Scope changes and discoveries, recorded before they are built.
 | When | Change | Affects | Why |
 |---|---|---|---|
 | 2026-12-07 | T2 additions beyond the brief: `fillPrompt` and `childEnv` exported; an id not matching `^[A-Za-z0-9][A-Za-z0-9_-]*$` returns `no-verdict` without running (guards the clear-first step); an unstartable claude is cause `exit 127`; the grader runs when a transcript exists even after a runner timeout or non-zero exit (the runner's cause still wins); optional `timeouts` option; CLI exits 2 on bad usage | T2 | Safety and testability; no AC changes |
+| 2026-12-07 | T1 choices the brief left open: a `$PLUGIN/skills/<x>/<file>` path names folder `skills/<x>/` for the one-level scan; cross-references count only if they match `skills/(<stage>\|[a-z][a-z0-9]*(-[a-z0-9]+)*)/`; trailing `.,;:` stripped from $PLUGIN paths | T1 | AC1 and AC3 give exactly the pinned ids |
+| 2026-12-07 | T4: `audit.mjs prompt` fills `{{SELECTED}}` with `[]` when `--selected` is absent | T4 | No placeholder left in the audit prompt |
+| 2026-12-07 | T5 additions: `added` holds only extras not already selected by path; the `scenarios` gate's fork step also fires on `head.repo.full_name != github.repository` (in case `select` failed early); audit's judge, comment and gate steps add `steps.fork.outcome != 'failure'` so a fork PR posts nothing; `full-suite` accepts `run` skipped when the id list is `[]`; `tag` re-checks the tag does not exist; the labels call uses `per_page=100` | T5 | Robustness; no AC changes |
 
 ## Appendix: sub-agent brief
 
