@@ -151,13 +151,13 @@ The lead still proves each checkpoint itself, as in part 6. The parent runs its 
 
 Sometimes the lead is started and watched by another session that is not a maestro, such as the session that wrote the plan, which keeps the owner informed. The owner follows that session, not the lead's. The lead then sends that session one short message (in a Claude Code cloud session, `send_message` to its session id) for each of these:
 
-- `QUESTION`: every stop-and-ask, word for word, sent before the lead asks in its own session (for example, before it opens a question card). The lead still waits for the answer as part 5 says.
+- `QUESTION`: every stop-and-ask, word for word, with its options and the lead's recommendation, sent before the lead asks in its own session (for example, before it opens a question card). The lead still waits for the answer as part 5 says.
 - `CHECKPOINT`: each checkpoint closed, with its commit and its check result.
 - `PR`: each pull request opened or closed.
 - `BLOCKED`: anything that stops it, such as a check failing twice, a hand-over, or a refused push or branch.
 - `DONE`: the final report, with the PR link.
 
-An answer counts only if it is the owner's: given in the lead's own session, or relayed with the owner's words quoted. The watcher's own view is not an answer. Nothing else changes: the plan's rules and stop points stay as written. Part 5 records the watcher with the block in the template.
+Each message starts with its word, as the maestro's messages do. An answer counts only if it is the owner's: given in the lead's own session, or relayed with the owner's words quoted. The watcher's own view is not an answer; the lead keeps waiting and says so. Nothing else changes: the plan's rules and stop points stay as written. Part 5 records the watcher with the block in the template, which spells out every message, because the plan is the lead's only source.
 
 ## Quick reference
 

@@ -40,7 +40,7 @@
   - "When in doubt, a finding is not blocking."
 
   These two lists and that sentence are the verbatim set (AC13). The spec's "non-blocking findings are posted, never block, and are capped at a handful" is implemented as a cap of 5, stated in the prompt in its own words; it is not part of the verbatim set.
-- **Fork text** (exact): `This PR is from a fork, so CI has no credential to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there.`
+- **Fork text** (exact): `This PR is from a fork, so CI has no credential to run scenarios or the audit. A maintainer reads the branch, pushes it into this repo, and the checks run there.` *(Changed after the build, 2026-12-07: built as "no key"; reworded with the workflows when CI moved to the subscription token.)*
 
 **Acceptance criteria.**
 
