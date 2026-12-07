@@ -704,6 +704,7 @@ Append only. One entry per checkpoint closed, or per stop.
 
 | When | Checkpoint | Commit | Commands run → result | Notes |
 |---|---|---|---|---|
+| 2026-12-07 | start | none | `node --test scripts/*.test.mjs` → 38 pass; `node scripts/check.mjs` → ok: 16 skills; actionlint 1.7.12 → clean | Owner confirmed every assumed decision before this run (run prompt). Work branch `ci/scenarios` at 1320c8e (= head of `cc/great-galileo-o5op40`), already on origin. Review: done. Starting C1. |
 
 ## Changes during the build
 
