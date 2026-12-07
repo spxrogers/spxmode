@@ -42,9 +42,14 @@ export function fillPrompt(template, vars) {
 }
 
 // The child's environment: no CLAUDE_CODE_* keys and no CLAUDECODE, so a nested CLI starts clean.
+// CLAUDE_CODE_OAUTH_TOKEN stays: it is the credential CI's runs authenticate with.
 export function childEnv(extra = {}, base = process.env) {
   const env = {};
   for (const [k, v] of Object.entries(base)) {
+    if (k === "CLAUDE_CODE_OAUTH_TOKEN") {
+      env[k] = v;
+      continue;
+    }
     if (k.startsWith("CLAUDE_CODE_") || k === "CLAUDECODE") continue;
     env[k] = v;
   }
