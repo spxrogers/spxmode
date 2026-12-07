@@ -1,6 +1,6 @@
 # Plan: scenario runs, an audit and a light review in CI
 
-> **Status:** Next: Checkpoint 3 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 3de2785 (C2) · Review: done · Updated: 2026-12-07
+> **Status:** Next: Checkpoint 4 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 6504c15 (C3) · Review: done · Updated: 2026-12-07
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -583,7 +583,7 @@ You are the **lead**. These rules are the plan; follow all of them.
 | AC18 | Observed on the probe PR: the job list, the two comments, and both job summaries | n/a | n/a |
 | AC19 | Observed on the probe PR, in order: `audit` red; add `review-ok`, and it turns green; push a commit, and the label is gone and `audit` is red again; add the label `test-unrelated`, and `audit` stays red | n/a | n/a |
 | AC21 | Observed on the probe PR: the `select` job's log and outputs | n/a | n/a |
-| AC20 | T6's grep commands | Revert the version line in `README.md` | ☐ |
+| AC20 | T6's grep commands | Revert the version line in `README.md` | ☑ C3 |
 
 **Break-it procedure.** Apply the one-line change, run the test, and confirm it fails *for the stated reason*. Then undo the change **with the exact reverse edit**. Never reset, check out or stash files, because that wipes other work in progress.
 
@@ -707,6 +707,7 @@ Append only. One entry per checkpoint closed, or per stop.
 | 2026-12-07 | start | none | `node --test scripts/*.test.mjs` → 38 pass; `node scripts/check.mjs` → ok: 16 skills; actionlint 1.7.12 → clean | Owner confirmed every assumed decision before this run (run prompt). Work branch `ci/scenarios` at 1320c8e (= head of `cc/great-galileo-o5op40`), already on origin. Review: done. Starting C1. |
 | 2026-12-07 | C1 | 03b52b7 | auth probe (part 2) → exit 0, output; `node --test scripts/*.test.mjs` → 51 pass, 0 fail; `node scripts/check.mjs` → ok: 16 skills; break-its AC7 (first match), AC8 (threshold 3), AC8b (Verdict sentence deleted), AC9 (cause "") → each failed its named test, each reverted and re-run green; `node scripts/run-scenario.mjs S24 --out <scratch>/ac17` → `S24: pass`, exit 0, 1 attempt, grader 16/16 PASS | AC17 passed. Two reverse edits first failed to apply (non-unique string); restored by exact targeted edits and confirmed by reading the lines and re-running tests. Context at close: 175k of 1M (session jsonl). |
 | 2026-12-07 | C2 | 3de2785 | `node --test scripts/*.test.mjs` → 88 pass, 0 fail; `node scripts/check.mjs` → ok: 16 skills; actionlint 1.7.12 on `.github/workflows/*.yml` → clean; break-its AC1–AC6, AC10, AC10b, AC11, AC12, AC13, AC13b → each failed its named test, reverted, 88 pass again; AC14 (`needs.selct`) → actionlint exit 1, reverted; AC15 (delete `needs:` line) → grep exit 1 and actionlint exit 1, restored, grep matches line 70; real `gh api -i` through `defaultGh` → 200 and 404 parsed | AC16 checked by reading: the fork step is the first step of both gates, before any secret, with no continue-on-error; both gates use `!cancelled() && github.event.pull_request.draft == false` (audit adds the reset-overrides clause); flags only when `needs.run.result` is success or failure. Context at close: about 230k of 1M. |
+| 2026-12-07 | C3 | 6504c15 | full check (88 pass; ok: 16 skills; actionlint clean) → pass; `grep -n "## In CI"` → line 80, before `## Results` at 104; `grep -n 0.1.4 .claude-plugin/plugin.json README.md` → both; AC20 break (README line back to 0.1.3) → grep finds only plugin.json, restored | T6 wrote the failure rule as the code has it (FAIL and deviation counted together) and that the extra agent runs only when not all are selected. Context at close: about 245k of 1M. |
 
 ## Changes during the build
 
