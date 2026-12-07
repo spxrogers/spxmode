@@ -41,7 +41,7 @@ export function fillPrompt(template, vars) {
   return template.replace(/\{\{(\w+)\}\}/g, (whole, key) => (key in vars ? String(vars[key]) : whole));
 }
 
-// The child's environment: no CLAUDE_CODE_* keys and no CLAUDECODE, so a nested CLI starts clean.
+// The child's environment drops CLAUDECODE and every CLAUDE_CODE_* key but one, so a nested CLI starts clean.
 // CLAUDE_CODE_OAUTH_TOKEN stays: it is the credential CI's runs authenticate with.
 export function childEnv(extra = {}, base = process.env) {
   const env = {};
