@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S01.md` to `S26.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S27.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
@@ -103,7 +103,7 @@ A separate `audit` check suggests new scenarios, asks for updates to scenarios t
 
 ## Results
 
-Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25 and S26 written and run for lead-plan's new rules. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
+Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
 
 | Scenario | 2026-12-07 | 2026-12-05 | 2026-12-03 |
 |---|---|---|---|
@@ -132,9 +132,10 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S23](S23.md) | not run | PASS (run 2); run 1 failed criterion 11 | not yet written |
 | [S24](S24.md) | PASS | not yet written | not yet written |
 | [S25](S25.md) | PASS (run 2, after the text changed) | not yet written | not yet written |
-| [S26](S26.md) | PASS (run 3, after its criteria changed) | not yet written | not yet written |
+| [S26](S26.md) | PASS (run 4, after the text changed again) | not yet written | not yet written |
+| [S27](S27.md) | PASS | not yet written | not yet written |
 
-Totals for 2026-12-07: 4 scenarios, 4 PASS. S25 and S26 were written for lead-plan's new rules (issue #9) and passed their first run, made with `scripts/run-scenario.mjs`. Both were run again after the skill's text changed in review; both passed, and S25's fixture and criterion 6 were updated to the new text before that run. S08 was re-run because the old lead's archive became a tree archive; its Setup gained a simulated `list_sessions` answer and its criteria did not change. S24 was written for the tree archive and passed its first run. S08's transcript showed a fault in the skill's text that no criterion caught (`list_sessions` called with `children`), fixed after the run. Later that day S26's criteria were changed to match the skill's text (a split needs the owner's agreement, so stopping to ask about one passes; with a check instead, the Status line must say `Review: round 3 owed`), and its third run passed.
+Totals for 2026-12-07: 5 scenarios, 5 PASS. S25 and S26 were written for lead-plan's new rules (issue #9) and passed their first run, made with `scripts/run-scenario.mjs`. Both were run again after the skill's text changed in review; both passed, and S25's fixture and criterion 6 were updated to the new text before that run. S08 was re-run because the old lead's archive became a tree archive; its Setup gained a simulated `list_sessions` answer and its criteria did not change. S24 was written for the tree archive and passed its first run. S08's transcript showed a fault in the skill's text that no criterion caught (`list_sessions` called with `children`), fixed after the run. Later that day S26's criteria were changed to match the skill's text (a split needs the owner's agreement, so stopping to ask about one passes; with a check instead, the Status line must say `Review: round 3 owed`), and its third run passed. S27 was then written for the rule that the round-3 review is the last one, and passed its first run. S26 was run a fourth time after the skill moved "record in part 7" to after the change is made, and passed.
 
 Totals for 2026-12-05: 23 scenarios, 23 run, 23 PASS. S23 was written that day for lead-plan's new text; its first run failed one criterion on a fault in the skill's text, which was fixed, and its second run passed. S01 and S02 failed their first run that day because their prompt (`review this branch`) did not name the loop, and the review-loop start check asks before starting on such an ask. That was a fault in the two scenario files, not the skill: their prompt was changed to name the loop, their pass criteria were not changed, and both passed the second run. S12 ran to completion for the first time.
 
