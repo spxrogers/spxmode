@@ -1,6 +1,6 @@
 # Plan: scenario runs, an audit and a light review in CI
 
-> **Status:** Next: Checkpoint 4 · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 6504c15 (C3) · Review: done · Updated: 2026-12-07
+> **Status:** Done (all checkpoints) · Base: `cc/great-galileo-o5op40@962ba89` (main@582382e plus the three commits that add the design) · Work branch: `ci/scenarios` (from the newest commit that changes this plan: the head of `cc/great-galileo-o5op40` after the review commits; if your session's environment mandates another branch name, use it and record it in the Progress log) · Last commit: 6504c15 (C3) · Review: done · Updated: 2026-12-07
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -627,7 +627,7 @@ The repo has no verification assets (`verification/` does not exist), so `/spx:v
 - AC16 is checked by reading only, because a fork PR cannot be opened from here.
 - `release-tag`'s gate is checked by actionlint and reading. A real release is the owner's.
 - The rendered job summaries (AC18): GitHub's REST API does not expose step summaries; the steps that write them exited 0.
-- Deleting the remote `ci/probe` branch: refused by the session's proxy; the owner deletes it.
+- Deleting the remote `ci/probe` branch: refused by the session's proxy; the owner deleted it.
 
 ## 7. Review
 
@@ -712,6 +712,7 @@ Append only. One entry per checkpoint closed, or per stop.
 | 2026-12-07 | C3 | 6504c15 | full check (88 pass; ok: 16 skills; actionlint clean) → pass; `grep -n "## In CI"` → line 80, before `## Results` at 104; `grep -n 0.1.4 .claude-plugin/plugin.json README.md` → both; AC20 break (README line back to 0.1.3) → grep finds only plugin.json, restored | T6 wrote the failure rule as the code has it (FAIL and deviation counted together) and that the extra agent runs only when not all are selected. Context at close: about 245k of 1M. |
 | 2026-12-07 | C4 (probe) | 00aaa04, 2b8b6f6 on `ci/probe` (not on the work branch) | Main PR #10 opened as draft → `scenarios` and `audit` runs skipped (no agent). Probe PR #11 (base `ci/scenarios`): `select` → `{"all":false,"ids":["S13"]}`, extra agent step success, `extras=[]`, `added=[]`, no warning of ours (AC21); `run (S13)` → pass (2 attempts); `scenarios` green with one `<!-- spx-ci:scenarios -->` comment; `audit` red on the broken `skills/nonexistent/SKILL.md` reference with one `<!-- spx-ci:audit -->` comment (AC18). AC19: add `review-ok` → label run `stored=true`, audit green (PASS with overrides); push 2b8b6f6 → labels `[]`, audit red; add `test-unrelated` → `stored=true`, audit red. S13 passed again on the push (1 attempt). Still one comment of each kind. Cleanup: PR #11 closed unmerged; label `test-unrelated` deleted; worktree removed; local `ci/probe` deleted | AC18, AC19 and AC21 hold. Not verifiable from here: the rendered job summaries (the REST API does not expose them; the logs show both summary-writing steps exited 0). The remote branch `ci/probe` could not be deleted: the session proxy refuses both `DELETE git/refs` (HTTP 403) and `git push --delete`; left for the owner. No workflow fix was needed. Context: about 270k of 1M. |
 | 2026-12-07 | C4 (full run) | c3e5fdf | Asked (rule 8) with the 5M-token figure; the owner answered "Yes, mark it ready" in this session. `POST pulls/10/ccr/ready_for_review` → `draft: false` | The ready endpoint works. The plan commit c3e5fdf is the head the full run tests; no further push to #10 is made without asking. |
+| 2026-12-07 | C4 done | c3e5fdf (tested head) | PR #10 full run: `scenarios` run 47862261795 → all 24 pass, each in 1 attempt; `audit` run 47862260286 → PASS with 0 blocking, 2 non-blocking findings; `CI` (check, statechart, go) → success. Owner deleted remote `ci/probe` (confirmed: `git ls-remote` empty) | Audit's non-blocking findings reported to the owner in the PR body, not fixed: a fix needs a push, which reruns all 24. Final report in the PR body. |
 
 ## Changes during the build
 
