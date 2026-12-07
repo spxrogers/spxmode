@@ -165,7 +165,7 @@ Each message starts with its word, as the maestro's messages do. An answer count
 |---|---|---|
 | 1 Goal | The goal in plain words, checkable acceptance criteria, non-goals, decisions | Could a stranger tell "done" from "not done"? |
 | 2 Read first | `path:lines` with reasons, doc sections, code to copy, verified commands, quoted rules | Could someone new build from the file alone? |
-| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, parallel or wait reason | Do any two parallel tasks own the same thing? |
+| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, parallel or wait reason; a check for any detail reading can't verify | Do any two parallel tasks own the same thing? |
 | 4 Checkpoints | Groups that work on their own, each with a named check, riskiest first | Could the work stop after any checkpoint? |
 | 5 How it runs | The lead protocol from the template, adapted; the isolation model | Does the lead ever write code or trust a report? Do sub-agents ever share a working copy and version control? |
 | 6 Proof | Criterion → test → one-line break; full-build commands; real-entry-point check | Has every test been seen to fail? |
