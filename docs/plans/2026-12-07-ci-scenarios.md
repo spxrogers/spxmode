@@ -560,24 +560,24 @@ You are the **lead**. These rules are the plan; follow all of them.
 
 | AC | Test | One-line break | Seen failing? |
 |---|---|---|---|
-| AC1 | `select-scenarios.test.mjs`: "a maestro file selects the maestro scenarios" | In `selectScenarios`, compare paths with `===` instead of a prefix match || ☑ C2 |
-| AC2 | "each shared path selects every scenario" (the paths as literals) | Remove `docs/scenarios/README.md` from `SHARED` || ☑ C2 |
-| AC3 | "a review-loop change selects its scenarios and the gauntlet's" | Make `GAUNTLET_STAGES` `[]` || ☑ C2 |
-| AC4 | "a .github or README change selects nothing" | Add `.github/` to `SHARED` || ☑ C2 |
-| AC5 | "a rename counts under both paths" | In `parseNameStatus`, keep only the last field || ☑ C2 |
-| AC6 | "a Skill section with no $PLUGIN path is selected only by its own file" | In `selectScenarios`, add `skills/` to every scenario's paths || ☑ C2 |
+| AC1 | `select-scenarios.test.mjs`: "a maestro file selects the maestro scenarios" | In `selectScenarios`, compare paths with `===` instead of a prefix match | ☑ C2 |
+| AC2 | "each shared path selects every scenario" (the paths as literals) | Remove `docs/scenarios/README.md` from `SHARED` | ☑ C2 |
+| AC3 | "a review-loop change selects its scenarios and the gauntlet's" | Make `GAUNTLET_STAGES` `[]` | ☑ C2 |
+| AC4 | "a .github or README change selects nothing" | Add `.github/` to `SHARED` | ☑ C2 |
+| AC5 | "a rename counts under both paths" | In `parseNameStatus`, keep only the last field | ☑ C2 |
+| AC6 | "a Skill section with no $PLUGIN path is selected only by its own file" | In `selectScenarios`, add `skills/` to every scenario's paths | ☑ C2 |
 | AC7 | `run-scenario.test.mjs`: "parseVerdict takes the last Verdict line" | Use the first match instead of the last | ☑ C1 |
 | AC8 | "nextAction table" | Change the FAIL threshold from 2 to 3 | ☑ C1 |
 | AC8b | "the grader prompt fixes the Verdict line" | Delete the `Verdict:` sentence from `grader.md` | ☑ C1 |
 | AC9 | "runScenario with the fake claude" (four cases) | In `runScenario`, record cause `""` instead of `exit <code>` | ☑ C1 |
-| AC10 | `scenario-report.test.mjs`: "a fail and a no-verdict mention the owner" | Filter `failed` on `fail` only || ☑ C2 |
-| AC10b | `ci-github.test.mjs`: "recreate deletes then posts" | With `recreate`, PATCH instead of DELETE then POST || ☑ C2 |
-| AC11 | `audit.test.mjs`: "parseAudit returns null for bad input" and "judgeAudit null fails as no verdict" | In `parseAudit`, return `{}` instead of null on a JSON error || ☑ C2 |
-| AC12 | `audit.test.mjs`: the label cases | Make `scenarios-ok` also clear blocking findings || ☑ C2 |
-| AC13 | `audit.test.mjs`: "audit.md contains the review lists verbatim" | Delete one never-blocking word from `audit.md` || ☑ C2 |
-| AC13b | `audit.test.mjs`: "parseExtra drops unknown ids" | Return the parsed array without filtering || ☑ C2 |
-| AC14 | actionlint over `.github/workflows/*.yml` | In `scenarios.yml`, refer to `needs.selct.outputs.ids` || ☑ C2 |
-| AC15 | `grep -nE 'needs: \[resolve, scenarios\]' .github/workflows/release-tag.yml` and actionlint | Delete the `needs:` line || ☑ C2 |
+| AC10 | `scenario-report.test.mjs`: "a fail and a no-verdict mention the owner" | Filter `failed` on `fail` only | ☑ C2 |
+| AC10b | `ci-github.test.mjs`: "recreate deletes then posts" | With `recreate`, PATCH instead of DELETE then POST | ☑ C2 |
+| AC11 | `audit.test.mjs`: "parseAudit returns null for bad input" and "judgeAudit null fails as no verdict" | In `parseAudit`, return `{}` instead of null on a JSON error | ☑ C2 |
+| AC12 | `audit.test.mjs`: the label cases | Make `scenarios-ok` also clear blocking findings | ☑ C2 |
+| AC13 | `audit.test.mjs`: "audit.md contains the review lists verbatim" | Delete one never-blocking word from `audit.md` | ☑ C2 |
+| AC13b | `audit.test.mjs`: "parseExtra drops unknown ids" | Return the parsed array without filtering | ☑ C2 |
+| AC14 | actionlint over `.github/workflows/*.yml` | In `scenarios.yml`, refer to `needs.selct.outputs.ids` | ☑ C2 |
+| AC15 | `grep -nE 'needs: \[resolve, scenarios\]' .github/workflows/release-tag.yml` and actionlint | Delete the `needs:` line | ☑ C2 |
 | AC16 | Read both workflows: the fork step runs before any secret-using step and has no `continue-on-error`; both gate jobs use `if: ${{ !cancelled() && github.event.pull_request.draft == false }}`; issues are flagged only when `needs.run.result` is `success` or `failure` | Not breakable by test: checked by reading, and recorded as such | n/a |
 | AC17 | The real run in C1 | Not broken on purpose: it costs a real run | n/a |
 | AC18 | Observed on the probe PR: the job list, the two comments, and both job summaries | n/a | n/a |
