@@ -40,7 +40,7 @@ These would make it a failure even if it technically worked:
   ```
 
   (`gh` prompts for the value, so it stays out of shell history.)
-- **Forks.** Runs use the `pull_request` event, never `pull_request_target`, so a PR from a fork gets no secret. Its agent jobs skip, with a notice saying a maintainer must run them; they never run fork code with the key. Same-repo PRs are the owner's or his agents', and are trusted.
+- **Forks.** Runs use the `pull_request` event, never `pull_request_target`, so a PR from a fork gets no secret, and fork code never runs with the key. Same-repo PRs are the owner's or his agents', and are trusted. On a fork PR the `scenarios` and `audit` gates **fail**, never skip, because GitHub counts a skipped required check as passed. The failure says to push the branch into this repo after reading it, which runs the checks there. *(Builder's call, 2026-12-07.)*
 - **Enforcement needs branch protection.** The owner makes the new gate jobs required checks on `main` (named below). CI alone cannot stop a merge.
 - **The scenario rules stay the source of truth.** The runner and grader follow `docs/scenarios/README.md` exactly as a person running a scenario does today. CI wraps that process and does not restate it.
 
@@ -58,9 +58,13 @@ These would make it a failure even if it technically worked:
 
 ### Triggers
 
-- **PR workflow:** `pull_request` on `opened`, `synchronize`, `reopened`, `ready_for_review` and `labeled`.
+Two PR workflows, so that adding a label never reruns or replaces the scenario result. A skipped required job on the same commit would count as passed. *(Builder's call, 2026-12-07.)*
+
+- **`scenarios` workflow:** `pull_request` on `opened`, `synchronize`, `reopened` and `ready_for_review`.
+- **`audit` workflow:** the same events, plus `labeled` and `unlabeled` for the two override labels only. A run for any other label exits at once without replacing the earlier result.
+- **For both workflows:**
   - Draft PRs are skipped.
-  - One concurrency group per PR, with `cancel-in-progress`, so a new push cancels the stale run. The gate is always on the current head.
+  - Each has one concurrency group per PR, with `cancel-in-progress`, so a new push cancels the stale run. The gate is always on the current head.
 - **Full suite:** a reusable workflow, run in two ways:
   - from `release-tag`, as a job that must pass before the tag job runs, on the commit being tagged;
   - by hand (`workflow_dispatch`, input: a ref, default `main`).
@@ -71,8 +75,9 @@ A script in `scripts/` (Node, like `check.mjs`, with tests) prints the scenarios
 
 1. **By path.** It reads each scenario's `Skill` section and collects every `$PLUGIN/...` path it names (for example `skills/maestro/`, `agents/statechart-worker.md`). For each `skills/<name>/` folder, it also collects the `skills/<other>/` folders that skill's own files reference by path.
 2. **Direct hits.** A scenario is selected when the PR changes any file under one of its collected paths, or changes the scenario's own file.
-3. **Shared files select every scenario:** `skills/configure/settings.md` (every skill reads it), `docs/scenarios/README.md` and `docs/scenarios/sim/`.
-4. **Nothing else selects one.** A change to `.github/`, `scripts/`, `README.md` or `docs/design/` alone selects no scenario. The audit still runs and can ask for some.
+3. **Gauntlet stages.** The gauntlet names its stages by a template (`skills/<stage>/`), so a literal scan finds nothing. The script expands it from the gauntlet's stage list (comment-adjudicator, review-loop, maintain-verification, maintain-formal-verification, verify). A change to any stage skill then selects the gauntlet scenarios that run stages. *(Builder's call, 2026-12-07.)*
+4. **Shared files select every scenario:** `skills/configure/settings.md` (every skill reads it), `docs/scenarios/README.md` and `docs/scenarios/sim/`.
+5. **Nothing else selects one.** A change to `.github/`, `scripts/`, `README.md` or `docs/design/` alone selects no scenario. The audit still runs and can ask for some.
 
 ### Running a scenario
 
@@ -85,6 +90,7 @@ Each selected scenario is one matrix job:
    - A `Verdict: FAIL`, or a grader line marked `runner deviation`, gets one rerun with a fresh runner and a fresh grader.
    - The job fails only if the rerun also fails.
    - Both runs' grader output is kept.
+   - **No verdict.** A run that ends with no `Verdict:` line (an API error, the turn limit, a provider refusal) is an infrastructure failure, not a FAIL. It is retried once more, and if it still has no verdict the job fails and says "no verdict", naming the cause it saw. *(Builder's call, 2026-12-07.)*
 5. **Outputs.** Transcripts are uploaded as artifacts. The grader's lines go in the job summary.
 
 A gate job, **`scenarios`**, depends on the matrix and is green only when every selected scenario passed. With no scenario selected, it is green and says so. This is the required check.
@@ -107,7 +113,11 @@ One job, **`audit`**, also a required check. It is a single `claude -p` run give
 
 A finding under 1 or 2 is satisfied when the same PR adds or changes the scenario it names. The audit runs on the full diff, so a scenario added in a later push clears it.
 
-**Overrides.** A maintainer clears a finding with a label: `scenarios-ok` for findings under 1 and 2, `review-ok` for blocking review findings. Adding a label re-triggers the workflow, and the audit job reads the labels. An override is listed in the audit's report.
+**Overrides.** A maintainer clears a finding with a label: `scenarios-ok` for findings under 1 and 2, `review-ok` for blocking review findings.
+
+- Adding or removing one of the two labels re-runs only the `audit` workflow, which reads the labels.
+- An override covers only the head it was granted on: on each new push (`synchronize`), the `audit` workflow removes both labels before it runs. *(Builder's call, 2026-12-07.)*
+- An override is listed in the audit's report.
 
 **Report.** One PR comment, updated in place on each run:
 
