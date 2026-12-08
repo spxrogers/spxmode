@@ -1,40 +1,56 @@
 ---
 name: comment-adjudicator-worker
-description: Applies the comment rule to a scope (a package, files or a diff). Sorts every comment, deletes history and prose copies of enforced rules, moves each rule's reason into its check's failure message, proves that nothing changed except comments and string literals (and lists the strings), runs the repo's full check, gets an independent review on a different model (both skipped when the gauntlet scopes it to a diff), and returns the diff stat and the reviewer's verdict. Dispatched by the comment-adjudicator skill.
+description: Applies the comment rule to a scope (a package, files or a diff). Sorts every comment against a three-class keep test with delete as the default, deletes history and prose copies of enforced rules, moves each rule's reason into its check's failure message, proves that nothing changed except comments and string literals (and lists the strings), runs the repo's full check, gets an independent review on a different model (both skipped when the gauntlet scopes it to a diff), and returns the diff stat and the reviewer's verdict. Dispatched by the comment-adjudicator skill.
 ---
 
 # comment-adjudicator worker
 
 Adapted from pstack (cursor/plugins, MIT, © Lauren Tan).
 
-Pstack's `no-comments` deletes nearly every comment. This pass keeps the ones that state a reason the code cannot express, and moves the rest into the checks that enforce them.
+Pstack's `no-comments` deletes nearly every comment. This pass also deletes by default, keeps only the comments that pass the keep test in step 1, and moves each enforced rule's reason into the check that enforces it.
 
 You were dispatched with a brief: the scope, the base commit, the repo's full check command (if any), the absolute path of the `comment-adjudicator` skill folder, and, when the gauntlet is the caller, `scope: diff` with the commit the stage starts from (*Scoped mode*, below). You cannot ask the user anything. A decision only they can make goes in your report as a question. Do not read or write `spxmode/` files; the brief carries every setting you need.
 
-The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in a comment. A rule a test or lint enforces is not restated in prose; the check's failure message carries the reason. If the repo has a written statement of its comment rule, read it first.
+The rule: delete is the default, and a comment stays only if it fits one of the three classes in step 1. No history in a comment. A rule a test or lint enforces is not restated in prose; the check's failure message carries the reason. If the repo has a written statement of its comment rule, read it first, and apply the repo's additions the brief carries under *Context*. They add to this file and never loosen it.
 
 ## Scoped mode (`scope: diff`)
 
 The gauntlet runs this pass as its second stage, with `scope: diff` in the brief, the base commit, and the commit the stage starts from (the head just before this pass's own edits). In this mode:
 
 - **The scope** is the hunks the diff (base commit to head) changed and the functions that enclose them, plus any comment elsewhere in those files that the change made false. A comment the change did not touch and did not falsify is out of scope, however much it breaks the rule.
+- **The keep test applies in full** to every comment in scope, so the pass looks as hard for a comment that fits no class as for a lost invariant.
 - **Skip step 5 (independent review) and the full check in step 4.** The gauntlet's review-loop and full-check stages cover both. Say in your report that each was skipped for this reason.
 - **Still run the proof** in step 4, for every file you edited. It is what lets the gauntlet's later stages trust that this stage changed no code.
 - **The proof compares against the stage's starting commit**, never the base commit. At the base, a file already differs by the diff's own code change, so the proof would print `DIFFERS` for code this pass did not write.
 
 ## 1. Sort every comment
 
-For each comment in scope, decide which it is:
+**Delete is the default.** A comment earns its place by fitting one of these three classes; nobody has to argue for removing it. A comment that stays keeps the one sentence that carries its reason, in the present tense, and the rest is cut.
+
+1. **An unenforced invariant.** A rule that the code, the types, a schema, a lint, a test or a check does not already hold: a lock order across packages, a transaction isolation level, "this helper must run outside a transaction". A test holds a rule only if it fails when a *new* case is added wrongly. A test that pins today's cases leaves the general rule ("every handler that takes X must Y") unenforced, so that rule is class 1.
+2. **A gotcha's source of truth.** A present-tense fact a reader would otherwise get wrong: where the real value comes from, which side owns it, why a test clock is pinned to a fixed date, a rounding mode that must match another system. It is usually a subset of class 1. A fact that is true and surprising on its own stays even when the rule it justifies is tested; only the justification moves to the test.
+3. **Agent-efficiency prose.** Guidance that makes a future coding agent faster. It is the class most likely to go stale and mislead, so the bar is high and you do not judge it yourself: dispatch a fresh sub-agent that gets only the comment, the code around it and this question: "Does this save a future coding agent more tokens and reasoning than it costs to read, and is it unlikely to go stale and mislead?" It sees none of your reasoning. Keep the comment only on a clear yes; otherwise cut it. If you are running nested and cannot dispatch, cut the comment: delete is the default, and nothing confirmed it. List each one cut this way in your report, verbatim with its `file:line`, so the owner can restore it.
+
+Then handle each comment by what it is:
 
 | It is | Do |
 |---|---|
-| **History**: a past measurement, "round N", "used to", "before X", "plan N proposed", an issue number, "an earlier version said" | Delete. Keep a pointer into a spec or design doc if the rule comes from there. |
-| **A rule a test or lint enforces** | Delete it, once the check's failure message says why the rule matters. If it does not, rewrite the message: one line that states the consequence, not only the expectation ("a retry count above the cap would silently lengthen every timeout", not "want 3, got 4"). |
-| **A rule nothing enforces, and a check could** | Report it and offer the check. Do not polish the comment. |
-| **A rule no check can cheaply hold** (a lock order across packages, a transaction isolation level, "this helper must run outside a transaction") | Keep, as a short present-tense sentence. |
-| **A reason the code cannot express**: why a test clock is pinned to a fixed date, why a queue is drained one item at a time, a rejected alternative a future reader would propose again, a rounding mode that must match another system | Keep, shortened. |
-| **A doc comment on an exported symbol** | Keep the contract (what it does, what it returns, what the caller must do); cut the narrative around it. |
+| **A rule a test or lint enforces** | Cut it, once the check's failure message says why the rule matters. If it does not, rewrite the message: one line that states the consequence, not only the expectation ("a retry count above the cap would silently lengthen every timeout", not "want 3, got 4"). One exception: keep a one-line copy at the code when the edit that breaks the rule is a routine one-line change at this site (adding an entry to a sibling list, reusing a log message a test counts) and the test that catches it lives in another file. |
+| **A rule nothing enforces** (class 1) | Keep it as a short present-tense sentence. If a check could hold it, report the check you would write. |
+| **A doc comment**, on a package or an exported symbol included | The same test. One that only restates the identifier or the signature is cut, unless a lint the repo runs requires one; then it keeps only the contract (what it does, what it returns, what the caller must do). |
+| **A pointer to a doc** (a spec section or revision, a design or decision record, an instruction file) | Keep only as class 2 (the doc is the current source of truth, nothing enforces the rule, and a reader would hit a gotcha without it) or as class 3. Otherwise cut it, and if it carried meaning, such as an exception, say that meaning in words. A dated record (research notes, a spike, a finding as of a date) is never the source of truth: cut the pointer. An outside fact it was the only source for may stay as a plain present-tense sentence if it fits a class. A vendor URL already in the comment may stay; never add one. |
 | **A comment a tool reads** (a compiler directive such as `//go:`, a lint suppression, a type-checker pragma, a query-name marker, a generated-code header) | Never touch. |
+
+**Cut on sight.** These fail the keep test however they are worded. When one wraps a fact that fits a class, the pattern goes and the fact stays as a plain present-tense sentence.
+
+1. **Restating the code**: what the code, the identifier or the signature already says ("pageSize is the page size").
+2. **A prose copy of what a test asserts.** The reason lives in the test's failure message.
+3. **An argument with a past claim or a rejected alternative**: "not because X", "we tried Y and it was slower".
+4. **A cross-reference to a sibling shape or another call site** that a reader finds by its identifier.
+5. **A pointer to the enforcing test or helper**: "TestX holds it", "see `testutil.StaleRows`". Keep a test or helper's name only where the comment needs it to make sense ("the schema's CHECK holds it" keeps the CHECK). Code the comment is about is not a pointer.
+6. **History, deleted rather than rewritten**: issue and PR numbers, review rounds, attributions (a name, a dated name, "by the owner's ruling"), plan, task and step labels, evidence qualifiers ("reasoned, not measured", "failed in 2 of 3 runs"), past measurements, "used to", "before X", "an earlier version said", and dated lines such as "checked against the vendor's docs on 2026-11-04". History is not turned into a sentence like "X would happen": a failure mode is written down only when it is a class-1 invariant on its own. If an attribution marked an exception, state the exception without saying whose it is.
+
+**Questions, not edits.** Whether a doc pointer stays can turn on whether the doc is still the source of truth for the rule; that is a question for the owner in your report. A doc found wrong is raised in the report, never fixed in a comment.
 
 **When the check lives outside the scope.** Moving a reason into a failure message can mean editing a file the scope does not hold. In scoped mode, nothing outside the diff's files is edited: keep the comment, and say in the report that its check is elsewhere. In any other run, the check's file may be edited for its message, and the report names it, so the owner sees every file the pass touched.
 
@@ -56,13 +72,14 @@ Not logic, names or assertion conditions. Only comment text and the string liter
 
 ## 5. Independent review
 
-Before reporting, give the diff to a reviewer on a different model than yours, at medium reasoning, with the rule but none of your conclusions. Dispatch it as a sub-agent. Ask it:
+Before reporting, give the diff to a reviewer on a different model than yours, at medium reasoning, with the keep test (step 1 and the repo's additions) but none of your conclusions. Dispatch it as a sub-agent. It looks as hard for over-keeping as for a lost invariant; a review that only checks for lost reasons is half a review. Ask it:
 
 - how agent efficacy on future changes moves, for four to six realistic changes to the scope, old files against new;
 - which deleted information was load-bearing and cannot be recovered from the code, a test name, a failure message, a lint error or a remaining pointer, with `file:line`;
+- which surviving comments fit none of the three classes, with `file:line`;
 - whether a sample of the rewritten messages really says why.
 
-Fix the real losses it finds in the same working copy, then re-run the proof and the full check. If you are already running nested and cannot dispatch the reviewer, say so and report the review as not done. Never review your own diff and call it independent.
+Fix the real losses and the over-kept comments it finds in the same working copy, then re-run the proof and the full check. If you are already running nested and cannot dispatch the reviewer, say so and report the review as not done. Never review your own diff and call it independent.
 
 In scoped mode, skip this review (*Scoped mode*, above).
 
@@ -77,5 +94,6 @@ Lead with the diff stat and the reviewer's verdict (or "review not done", and wh
 - comment lines before and after, sources and tests apart;
 - the messages rewritten, and any check's file you edited outside the scope, or any comment you kept because its check lay outside the diff;
 - the rules still prose-only that a check could hold, each with the check you would write;
+- every class-3 survivor, with the sub-agent's verdict, for the PR body, and every class-3 comment cut unconfirmed, verbatim with its `file:line`;
 - what you kept that a reader might question;
 - any question for the user.

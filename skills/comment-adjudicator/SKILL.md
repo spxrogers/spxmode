@@ -1,11 +1,11 @@
 ---
 name: comment-adjudicator
-description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check), history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves that nothing changed except comments and string literals, lists the strings, and gets an independent review. Start it when asked, for example "trim the comments in X"; never as a side effect of other work.
+description: Use to apply the comment rule to a scope (a package, a set of files or a diff). Each comment gets a verdict (keep, cut, or turn into a check) with delete as the default, history and prose copies of enforced rules go, each rule's reason moves into its check's failure message, and a worker proves that nothing changed except comments and string literals, lists the strings, and gets an independent review. Start it when asked, for example "trim the comments in X"; never as a side effect of other work.
 ---
 
 # comment-adjudicator
 
-The rule: a comment states a present-tense invariant or a reason the code cannot express. No history in comments. A rule a test or lint enforces is not restated in prose, and the check's failure message carries the reason. The pass edits comments and the strings of failure messages, never code, and proves that nothing changed except comments and string literals.
+The rule: delete is the default. A comment stays only if it states an invariant nothing enforces, a present-tense fact that would otherwise cause a gotcha, or agent-efficiency prose that a fresh sub-agent confirms is worth its cost. No history in comments, not even rewritten as "X would happen". A rule a test or lint enforces is not restated in prose, and the check's failure message carries the reason. The pass edits comments and the strings of failure messages, never code, and proves that nothing changed except comments and string literals.
 
 **Hard rules:** only comments and string literals change; the proof is always run, or reported unverified.
 
@@ -26,4 +26,4 @@ The rule: a comment states a present-tense invariant or a reason the code cannot
 - **`scope: diff`.** Only when the caller is the gauntlet, which says so. The scope is then the hunks the diff changed and their enclosing functions, plus any comment elsewhere in those files that the change made false. The worker skips its own independent review and its own full check (the gauntlet's later stages run them) and still runs the proof.
 - **Starting commit.** With `scope: diff` only: the commit the gauntlet's stage starts from, which the gauntlet passes. The proof compares each edited file with its version there, never at the base commit, which lacks the diff's own code change.
 - **Commit.** Whether to commit: only if the user asked. Otherwise the worker leaves its edits uncommitted for the owner to read. The gauntlet commits stage 2's edits itself.
-- **Context.** Anything the conversation established about which comments matter or which rules the repo's comment convention states.
+- **Context.** Anything the conversation established about which comments matter or which rules the repo's comment convention states, and the rules `spxmode/comment-adjudicator.md` adds, stated in full: the worker never reads `spxmode/`.
