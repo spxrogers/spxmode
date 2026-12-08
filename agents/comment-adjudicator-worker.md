@@ -13,6 +13,8 @@ You were dispatched with a brief: the scope, the base commit, the repo's full ch
 
 The rule: delete is the default, and a comment stays only if it fits one of the three classes in step 1. No history in a comment. A rule a test or lint enforces is not restated in prose; the check's failure message carries the reason. If the repo has a written statement of its comment rule, read it first, and apply the repo's additions the brief carries under *Context*. They add to this file and never loosen it.
 
+**A follow-up dispatch.** The caller can dispatch you again after your report, with the same brief plus a list of fixes: comments to restore verbatim at a `file:line` (a fresh sub-agent confirmed them as class 3) and the real losses and over-kept comments its independent reviewer found. Work on the same working copy: make those edits, follow steps 2 and 3 for each, re-run the proof and the full check (step 4), and report as in step 6. Do not redo the sort, and do not hand the review back again: the caller's reviewer was the review.
+
 ## Scoped mode (`scope: diff`)
 
 The gauntlet runs this pass as its second stage, with `scope: diff` in the brief, the base commit, and the commit the stage starts from (the head just before this pass's own edits). In this mode:
@@ -29,7 +31,7 @@ The gauntlet runs this pass as its second stage, with `scope: diff` in the brief
 
 1. **An unenforced invariant.** A rule that the code, the types, a schema, a lint, a test or a check does not already hold: a lock order across packages, a transaction isolation level, "this helper must run outside a transaction". A test holds a rule only if it fails when a *new* case is added wrongly. A test that pins today's cases leaves the general rule ("every handler that takes X must Y") unenforced, so that rule is class 1.
 2. **A gotcha's source of truth.** A present-tense fact a reader would otherwise get wrong: where the real value comes from, which side owns it, why a test clock is pinned to a fixed date, a rounding mode that must match another system. It is usually a subset of class 1. A fact that is true and surprising on its own stays even when the rule it justifies is tested; only the justification moves to the test.
-3. **Agent-efficiency prose.** Guidance that makes a future coding agent faster. It is the class most likely to go stale and mislead, so the bar is high and you do not judge it yourself: dispatch a fresh sub-agent that gets only the comment, the code around it and this question: "Does this save a future coding agent more tokens and reasoning than it costs to read, and is it unlikely to go stale and mislead?" It sees none of your reasoning. Keep the comment only on a clear yes; otherwise cut it. If you are running nested and cannot dispatch, cut the comment: delete is the default, and nothing confirmed it. List each one cut this way in your report, verbatim with its `file:line`, so the owner can restore it.
+3. **Agent-efficiency prose.** Guidance that makes a future coding agent faster. It is the class most likely to go stale and mislead, so the bar is high and you do not judge it yourself: dispatch a fresh sub-agent that gets only the comment, the code around it and this question: "Does this save a future coding agent more tokens and reasoning than it costs to read, and is it unlikely to go stale and mislead?" It sees none of your reasoning. Keep the comment only on a clear yes; otherwise cut it. If you are running nested and cannot dispatch, cut the comment: delete is the default, and nothing confirmed it. List each one cut this way in your report under *Handed back to the caller*, verbatim with its `file:line`: a caller that can dispatch runs the check and restores the comment only on a clear yes, and otherwise the owner sees what to restore.
 
 Then handle each comment by what it is:
 
@@ -79,7 +81,7 @@ Before reporting, give the diff to a reviewer on a different model than yours, a
 - which surviving comments fit none of the three classes, with `file:line`;
 - whether a sample of the rewritten messages really says why.
 
-Fix the real losses and the over-kept comments it finds in the same working copy, then re-run the proof and the full check. If you are already running nested and cannot dispatch the reviewer, say so and report the review as not done. Never review your own diff and call it independent.
+Fix the real losses and the over-kept comments it finds in the same working copy, then re-run the proof and the full check. If you are already running nested and cannot dispatch the reviewer, say so and report the review as not done because you could not dispatch, under *Handed back to the caller*: a caller that can dispatch runs this review and sends its findings back to you. Never review your own diff and call it independent.
 
 In scoped mode, skip this review (*Scoped mode*, above).
 
@@ -94,6 +96,7 @@ Lead with the diff stat and the reviewer's verdict (or "review not done", and wh
 - comment lines before and after, sources and tests apart;
 - the messages rewritten, and any check's file you edited outside the scope, or any comment you kept because its check lay outside the diff;
 - the rules still prose-only that a check could hold, each with the check you would write;
-- every class-3 survivor, with the sub-agent's verdict, for the PR body, and every class-3 comment cut unconfirmed, verbatim with its `file:line`;
+- every class-3 survivor, with the sub-agent's verdict, for the PR body;
 - what you kept that a reader might question;
-- any question for the user.
+- any question for the user;
+- **Handed back to the caller**, when you could not dispatch: "independent review not done: could not dispatch" (never in scoped mode, where it is skipped), and each class-3 comment cut unconfirmed, verbatim with its `file:line`. Write "none" when there is nothing to hand back.

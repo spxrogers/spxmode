@@ -602,6 +602,13 @@ run may edit the check's file and names it. A standalone run leaves its edits un
 owner unless asked to commit; a gauntlet commits them itself. Comments noticed during other work
 are not an ask: they are mentioned in one line, with nothing started and no question waited on
 (2026-12-04).
+The worker runs as a sub-agent and cannot dispatch, so it hands its independent review and its
+class-3 checks back to the skill: after it returns, the skill (which can dispatch) runs the
+reviewer and a fresh class-3 check per comment cut unconfirmed, restores a comment only on a clear
+yes, and sends the fixes back to the worker, which re-runs the proof and the full check. A skill
+that is itself nested reports both as not done, as before; `scope: diff` is unchanged (2026-12-08:
+standalone runs had shipped with no review and every class-3 comment cut unless the caller
+noticed).
 
 Stack-neutral in spxmode: the proof step ships a comparer for Go (the one used in the pilot). For a
 language with no comparer, the pass says so and reports that step as unverified. The Go comparer

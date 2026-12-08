@@ -17,6 +17,17 @@ The rule: delete is the default. A comment stays only if it states an invariant 
 
 **How this runs.** Do not do this work in the main conversation. Write a brief that stands alone: what was asked, the context from this conversation the worker needs, and each setting's resolved value. Dispatch the `spx:comment-adjudicator-worker` agent with it and relay its report. If the worker returns a question for the user, ask it, then dispatch again with the answer. If you are already running inside a subagent, do not dispatch: read the worker file and follow it here. The worker file is `agents/comment-adjudicator-worker.md` under this plugin's root, which is two levels above this skill's base directory.
 
+## After the worker returns
+
+The worker runs as a sub-agent, and a sub-agent cannot dispatch one. So the class-3 check in its step 1 and the independent review in its step 5 cannot run inside it, and its report hands both back to you under *Handed back to the caller*. You can dispatch, so run them here, in this order, before you relay the report. Skip this section with `scope: diff`: the gauntlet's own stages cover the review.
+
+1. **Each class-3 comment cut unconfirmed.** Dispatch a fresh sub-agent per comment. Its brief holds only the comment verbatim, the code around it, and the worker's step 1 question: "Does this save a future coding agent more tokens and reasoning than it costs to read, and is it unlikely to go stale and mislead?" Nothing else: not the keep test, not the worker's reasoning. On a clear yes, the comment goes back in step 3, verbatim, directly above the code it sat on. On anything else it stays cut. Report each verdict with the comment's `file:line`.
+2. **Review not done because the worker could not dispatch.** Dispatch the reviewer exactly as the worker's step 5 describes: on a different model from the worker's, at medium reasoning, with the diff and the keep test (the worker's step 1 plus the repo's additions the brief carried), none of the worker's conclusions, and the same four questions, over-keeping included.
+3. **Send the fixes back.** If step 1 restored a comment or the reviewer found real losses or over-kept comments, dispatch the worker again with the same brief plus that list, each item with its `file:line` (a restored comment verbatim). It makes the edits, re-runs the proof and the full check, and reports. When the only change is a restored comment, you may restore it yourself the way the worker would, verbatim above the code it sat on, and re-run the proof (the worker's step 4) and the full check.
+4. **Report.** Relay the worker's report with the reviewer's verdict and each class-3 verdict in place of its "review not done" and "cut unconfirmed" lines.
+
+**When you cannot dispatch either** (you are running inside a sub-agent and followed the worker file here), you cannot run these. Report the review as not done and list every unconfirmed cut verbatim with its `file:line`, so the person who asked knows what nothing checked.
+
 ## What the brief carries
 
 - **Scope.** A package, a set of files, or a diff. If the user named none, take one package and say which; a pass over one package is reviewable, a pass over a whole service is not. Generated code is out of scope.
