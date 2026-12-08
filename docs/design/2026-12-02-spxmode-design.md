@@ -608,7 +608,14 @@ reviewer and a fresh class-3 check per comment cut unconfirmed, restores a comme
 yes, and sends the fixes back to the worker, which re-runs the proof and the full check. A skill
 that is itself nested reports both as not done, as before; `scope: diff` is unchanged (2026-12-08:
 standalone runs had shipped with no review and every class-3 comment cut unless the caller
-noticed).
+noticed). Also from the first real runs (2026-12-08): a comment cut because "a test holds it" is
+cut only after the rule is broken in a scratch copy and the check fails, since in two of two real
+passes the test did not catch it; the repo's additions reach the worker quoted verbatim, after a
+paraphrase inverted one; the one-line-copy exception excludes edits to the code the comment sits
+on and cross-references to a sibling site; kept comments and rewritten failure messages must be
+true (a message for every case it covers), and the reviewer checks both; how a lookup normalizes
+keys is a class-2 example; and a Go comment counter (`commentwords`) gives lines and words before
+and after.
 
 Stack-neutral in spxmode: the proof step ships a comparer for Go (the one used in the pilot). For a
 language with no comparer, the pass says so and reports that step as unverified. The Go comparer

@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S01.md` to `S30.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S31.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.

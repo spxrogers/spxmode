@@ -60,11 +60,11 @@ A skill reads `spxmode/spxmode.md` and its own file, never another skill's. A se
 
 ## Tools
 
-`statechart` needs Java and the TLC jar (`tla2tools.jar`). spxmode pins its own in `tools/mise.toml` and installs them through mise on first use, unless the repo pins its own. mise must already be installed: spxmode never installs it. The statechart driver runs on Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. `comment-adjudicator`'s comparer for Go (`astsame`) needs Go.
+`statechart` needs Java and the TLC jar (`tla2tools.jar`). spxmode pins its own in `tools/mise.toml` and installs them through mise on first use, unless the repo pins its own. mise must already be installed: spxmode never installs it. The statechart driver runs on Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. `comment-adjudicator`'s comparer (`astsame`) and comment counter (`commentwords`) for Go need Go.
 
 ## Status
 
-This is v0.2.1. The scenario runs in `docs/scenarios/` are the only testing so far: 30 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.2.1. The scenario runs in `docs/scenarios/` are the only testing so far: 31 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 
