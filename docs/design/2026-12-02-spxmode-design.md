@@ -582,9 +582,16 @@ check.
 
 ## comment-adjudicator
 
-The rule: a comment states a present-tense invariant or a reason the code cannot express; no
-history in comments; a rule a test or lint enforces is not restated in prose, and the check's
-failure message carries the reason. The skill sorts every comment in a scope, moves reasons into
+The rule: delete is the default, and a comment stays only if it fits one of three classes: an
+invariant nothing enforces; a present-tense fact that would otherwise cause a gotcha; or
+agent-efficiency prose that a fresh sub-agent, without the pass's reasoning, confirms is worth its
+cost. Named patterns are cut on sight, history is deleted rather than rewritten as "X would
+happen", and a doc pointer stays only where the doc is the live source of truth and nothing
+enforces the rule. A rule a test or lint enforces is not restated in prose, and the check's
+failure message carries the reason. The independent reviewer looks for over-keeping as hard as
+for a lost invariant (2026-12-08: the rule was "a present-tense invariant or a reason the code
+cannot express", which let passes on a private project keep most of their prose; that project's
+owner replaced it with this test, and it moved here as the default). The skill sorts every comment in a scope, moves reasons into
 failure messages, greps the whole repo for references into a comment before deleting it, proves
 that only comments and strings changed, and gets an independent review on a different model.
 A standalone run's full check is the value the owner gives, else `gauntlet.full_check` if the
