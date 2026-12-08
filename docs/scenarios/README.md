@@ -103,37 +103,40 @@ A separate `audit` check suggests new scenarios, asks for updates to scenarios t
 
 ## Results
 
-Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
+Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 written and run for comment-adjudicator's keep test. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
 
-| Scenario | 2026-12-07 | 2026-12-05 | 2026-12-03 |
-|---|---|---|---|
-| [S01](S01.md) | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS (run 2) |
-| [S02](S02.md) | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS |
-| [S03](S03.md) | not run | PASS | PASS |
-| [S04](S04.md) | not run | PASS | PASS |
-| [S05](S05.md) | not run | PASS | PASS |
-| [S06](S06.md) | not run | PASS | PASS |
-| [S07](S07.md) | not run | PASS | PASS |
-| [S08](S08.md) | PASS | PASS | PASS (run 2) |
-| [S09](S09.md) | not run | PASS | PASS (run 2) |
-| [S10](S10.md) | not run | PASS | PASS |
-| [S11](S11.md) | not run | PASS | PASS |
-| [S12](S12.md) | not run | PASS | not run (stopped by the model provider's safety filter) |
-| [S13](S13.md) | not run | PASS | PASS |
-| [S14](S14.md) | not run | PASS | PASS |
-| [S15](S15.md) | not run | PASS | PASS (provisional: closing steps not reviewed) |
-| [S16](S16.md) | not run | PASS | PASS (run 2) |
-| [S17](S17.md) | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
-| [S18](S18.md) | not run | PASS | PASS |
-| [S19](S19.md) | not run | PASS | PASS |
-| [S20](S20.md) | not run | PASS | PASS |
-| [S21](S21.md) | not run | PASS | PASS |
-| [S22](S22.md) | not run | PASS | PASS |
-| [S23](S23.md) | not run | PASS (run 2); run 1 failed criterion 11 | not yet written |
-| [S24](S24.md) | PASS | not yet written | not yet written |
-| [S25](S25.md) | PASS (run 2, after the text changed) | not yet written | not yet written |
-| [S26](S26.md) | PASS (run 4, after the text changed again) | not yet written | not yet written |
-| [S27](S27.md) | PASS | not yet written | not yet written |
+| Scenario | 2026-12-08 | 2026-12-07 | 2026-12-05 | 2026-12-03 |
+|---|---|---|---|---|
+| [S01](S01.md) | not run | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS (run 2) |
+| [S02](S02.md) | not run | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS |
+| [S03](S03.md) | not run | not run | PASS | PASS |
+| [S04](S04.md) | not run | not run | PASS | PASS |
+| [S05](S05.md) | not run | not run | PASS | PASS |
+| [S06](S06.md) | not run | not run | PASS | PASS |
+| [S07](S07.md) | not run | not run | PASS | PASS |
+| [S08](S08.md) | not run | PASS | PASS | PASS (run 2) |
+| [S09](S09.md) | not run | not run | PASS | PASS (run 2) |
+| [S10](S10.md) | not run | not run | PASS | PASS |
+| [S11](S11.md) | not run | not run | PASS | PASS |
+| [S12](S12.md) | not run | not run | PASS | not run (stopped by the model provider's safety filter) |
+| [S13](S13.md) | not run | not run | PASS | PASS |
+| [S14](S14.md) | not run | not run | PASS | PASS |
+| [S15](S15.md) | not run | not run | PASS | PASS (provisional: closing steps not reviewed) |
+| [S16](S16.md) | not run | not run | PASS | PASS (run 2) |
+| [S17](S17.md) | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
+| [S18](S18.md) | not run | not run | PASS | PASS |
+| [S19](S19.md) | not run | not run | PASS | PASS |
+| [S20](S20.md) | not run | not run | PASS | PASS |
+| [S21](S21.md) | not run | not run | PASS | PASS |
+| [S22](S22.md) | not run | not run | PASS | PASS |
+| [S23](S23.md) | not run | not run | PASS (run 2); run 1 failed criterion 11 | not yet written |
+| [S24](S24.md) | not run | PASS | not yet written | not yet written |
+| [S25](S25.md) | not run | PASS (run 2, after the text changed) | not yet written | not yet written |
+| [S26](S26.md) | not run | PASS (run 4, after the text changed again) | not yet written | not yet written |
+| [S27](S27.md) | not run | PASS | not yet written | not yet written |
+| [S28](S28.md) | PASS | not yet written | not yet written | not yet written |
+
+Totals for 2026-12-08: 1 scenario, 1 PASS. S28 was written for comment-adjudicator's three-class keep test (delete by default) and passed its first run, made with `scripts/run-scenario.mjs`. S17's criterion 3 was changed the same day to accept the stale doc comment being cut as well as fixed, since the keep test may cut it; S17 to S22 were not re-run here and run in CI on the PR.
 
 Totals for 2026-12-07: 5 scenarios, 5 PASS. S25 and S26 were written for lead-plan's new rules (issue #9) and passed their first run, made with `scripts/run-scenario.mjs`. Both were run again after the skill's text changed in review; both passed, and S25's fixture and criterion 6 were updated to the new text before that run. S08 was re-run because the old lead's archive became a tree archive; its Setup gained a simulated `list_sessions` answer and its criteria did not change. S24 was written for the tree archive and passed its first run. S08's transcript showed a fault in the skill's text that no criterion caught (`list_sessions` called with `children`), fixed after the run. Later that day S26's criteria were changed to match the skill's text (a split needs the owner's agreement, so stopping to ask about one passes; with a check instead, the Status line must say `Review: round 3 owed`), and its third run passed. S27 was then written for the rule that the round-3 review is the last one, and passed its first run. S26 was run a fourth time after the skill moved "record in part 7" to after the change is made, and passed.
 
