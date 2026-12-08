@@ -7,8 +7,11 @@
 // words=<n>" when more than one file is given. Comments a tool reads are not
 // counted: //go: and //line directives, /*line*/, //export, // +build,
 // //nolint, the "Code generated ... DO NOT EDIT." header, and the C preamble
-// above import "C". A /* */ comment counts every line it spans; words are the
-// whitespace-separated fields of the text without its comment markers.
+// above import "C". Other suppressions (//lint:ignore, // #nosec and the like)
+// are counted. Lines are the distinct source lines a counted comment covers, so
+// a /* */ comment counts every line it spans; words are the whitespace-separated
+// fields of the text without its comment markers, and a lone "*" that starts a
+// line of a starred block comment is not a word.
 //
 // Exit 0 on success. Exit 2: a usage error, an unreadable file or a parse error.
 package main
@@ -24,7 +27,10 @@ import (
 	"strings"
 )
 
-var generated = regexp.MustCompile(`^// Code generated .* DO NOT EDIT\.$`)
+var (
+	generated = regexp.MustCompile(`^// Code generated .* DO NOT EDIT\.$`)
+	nolint    = regexp.MustCompile(`^nolint(:|\s|$)`)
+)
 
 func toolRead(text string) bool {
 	if generated.MatchString(text) {
@@ -40,7 +46,10 @@ func toolRead(text string) bool {
 	if strings.HasPrefix(strings.TrimLeft(body, " "), "+build") {
 		return true
 	}
-	for _, p := range []string{"go:", "line ", "export ", "nolint"} {
+	if nolint.MatchString(body) {
+		return true
+	}
+	for _, p := range []string{"go:", "line ", "export "} {
 		if strings.HasPrefix(body, p) {
 			return true
 		}
@@ -74,6 +83,7 @@ func countFile(path string) (count, error) {
 		}
 	}
 	var c count
+	lines := map[int]bool{}
 	for _, g := range f.Comments {
 		if preamble[g] {
 			continue
@@ -88,10 +98,17 @@ func countFile(path string) (count, error) {
 			} else {
 				text = strings.TrimSuffix(strings.TrimPrefix(text, "/*"), "*/")
 			}
-			c.lines += fset.Position(cm.End()).Line - fset.Position(cm.Pos()).Line + 1
-			c.words += len(strings.Fields(text))
+			for l := fset.Position(cm.Pos()).Line; l <= fset.Position(cm.End()).Line; l++ {
+				lines[l] = true
+			}
+			for _, w := range strings.Fields(text) {
+				if w != "*" {
+					c.words++
+				}
+			}
 		}
 	}
+	c.lines = len(lines)
 	return c, nil
 }
 

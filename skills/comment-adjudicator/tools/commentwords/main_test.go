@@ -51,6 +51,14 @@ func TestSkipsTheCgoPreamble(t *testing.T) {
 	}
 }
 
+func TestStarredBlockAndSharedLine(t *testing.T) {
+	src := "package p\n\n/*\n * one two\n * three\n */\nvar X = 1 /* four */ /* five */\n\n//nolintlint is prose\n"
+	code, out := countSrc(t, src)
+	if want := "a.go: lines=6 words=8\n"; code != 0 || out != want {
+		t.Fatalf("got %d %q, want 0 %q: a star or a second comment on one line must not inflate the count, and only nolint itself is skipped", code, out, want)
+	}
+}
+
 func TestTotalForSeveralFiles(t *testing.T) {
 	code, out := countSrc(t, "package p\n\n// a b\n", "package p\n\n// c\n// d e\n")
 	want := "a.go: lines=1 words=2\nb.go: lines=2 words=3\nTOTAL: lines=3 words=5\n"
