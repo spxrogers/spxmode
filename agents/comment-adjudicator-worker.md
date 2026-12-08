@@ -29,7 +29,7 @@ The gauntlet runs this pass as its second stage, with `scope: diff` in the brief
 
 1. **An unenforced invariant.** A rule that the code, the types, a schema, a lint, a test or a check does not already hold: a lock order across packages, a transaction isolation level, "this helper must run outside a transaction". A test holds a rule only if it fails when a *new* case is added wrongly. A test that pins today's cases leaves the general rule ("every handler that takes X must Y") unenforced, so that rule is class 1.
 2. **A gotcha's source of truth.** A present-tense fact a reader would otherwise get wrong: where the real value comes from, which side owns it, why a test clock is pinned to a fixed date, a rounding mode that must match another system. It is usually a subset of class 1. A fact that is true and surprising on its own stays even when the rule it justifies is tested; only the justification moves to the test.
-3. **Agent-efficiency prose.** Guidance that makes a future coding agent faster. It is the class most likely to go stale and mislead, so the bar is high and you do not judge it yourself: dispatch a fresh sub-agent that gets only the comment, the code around it and this question: "Does this save a future coding agent more tokens and reasoning than it costs to read, and is it unlikely to go stale and mislead?" It sees none of your reasoning. Keep the comment only on a clear yes; otherwise cut it. If you are running nested and cannot dispatch, leave the comment as it is and list it in your report as unconfirmed, a question for the owner.
+3. **Agent-efficiency prose.** Guidance that makes a future coding agent faster. It is the class most likely to go stale and mislead, so the bar is high and you do not judge it yourself: dispatch a fresh sub-agent that gets only the comment, the code around it and this question: "Does this save a future coding agent more tokens and reasoning than it costs to read, and is it unlikely to go stale and mislead?" It sees none of your reasoning. Keep the comment only on a clear yes; otherwise cut it. If you are running nested and cannot dispatch, cut the comment: delete is the default, and nothing confirmed it. List each one cut this way in your report, verbatim with its `file:line`, so the owner can restore it.
 
 Then handle each comment by what it is:
 
@@ -94,6 +94,6 @@ Lead with the diff stat and the reviewer's verdict (or "review not done", and wh
 - comment lines before and after, sources and tests apart;
 - the messages rewritten, and any check's file you edited outside the scope, or any comment you kept because its check lay outside the diff;
 - the rules still prose-only that a check could hold, each with the check you would write;
-- every class-3 survivor, with the sub-agent's verdict, for the PR body, and every class-3 comment left unconfirmed;
+- every class-3 survivor, with the sub-agent's verdict, for the PR body, and every class-3 comment cut unconfirmed, verbatim with its `file:line`;
 - what you kept that a reader might question;
 - any question for the user.
