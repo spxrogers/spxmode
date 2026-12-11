@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S01.md` to `S31.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S33.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
@@ -138,6 +138,8 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S29](S29.md) | PASS (run 2, on v0.2.1) | not yet written | not yet written | not yet written |
 | [S30](S30.md) | PASS | not yet written | not yet written | not yet written |
 | [S31](S31.md) | PASS | not yet written | not yet written | not yet written |
+| [S32](S32.md) | not run | not yet written | not yet written | not yet written |
+| [S33](S33.md) | not run | not yet written | not yet written | not yet written |
 
 Totals for 2026-12-08: 4 scenarios, 4 PASS. For v0.2.1, S30 was written for the caller-side checks (after a worker that cannot dispatch returns, the skill runs the class-3 check and the independent review) and S31 for the mutation proof of a tested rule, the class-2 lookup example and the comment counter; both passed their first run. S28 gained criteria 22 to 27 and passed run 3; S29 was re-run on the new text and passed. Before that, for v0.2.0: S28 was written for comment-adjudicator's three-class keep test (delete by default) and passed its first run, made with `scripts/run-scenario.mjs`. Its fixture then gained a dated research pointer, a live spec pointer and a one-line copy of a tested rule (criteria 19 to 21), and run 2 passed. S29 was written for the nested path, where a pass that cannot dispatch cuts unconfirmed agent-efficiency prose and lists it, and passed its first run. S17's criterion 3 was changed the same day to accept the stale doc comment being cut as well as fixed, since the keep test may cut it; S17 to S22 were not re-run here and run in CI on the PR.
 

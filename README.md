@@ -24,12 +24,12 @@ To make a repo carry the setup, declare the marketplace and enable the plugin in
 
 ## The skills
 
-Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Four are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. Claude starts the other nine whenever your request fits their description.
+Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Four are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. `lead-plan`'s check guards only its plan phase: its brainstorm phase starts on its own, whenever you ask for new creative work. Claude starts the other nine whenever your request fits their description.
 
 | Group | Skill | Use it when |
 |---|---|---|
 | Orchestration | `maestro` | You want this session to coordinate one repo: take work from its issues or plan files, fan it out to builder, reviewer and investigator workers, answer their questions, and merge behind its own gate. Cloud sessions are needed for child sessions. |
-| | `lead-plan` | The intent for a multi-step change is agreed and the build is too big for this conversation, so it should be written as a plan a fresh session can run. |
+| | `lead-plan` | You ask for something new to be built: it brainstorms the design with you, then asks whether to keep going or stop. Keeping going writes a plan a fresh session can run as lead over sub-agents, or builds small work in place. It starts at the plan when the intent is already agreed. It carries its own pinned copy of superpowers' brainstorming and debugging skills, so the superpowers plugin need not be installed. |
 | Review and merge confidence | `review-loop` | You want a pull request reviewed by four lenses in parallel (correctness, adversarial, API design, test rigor), round after round, until a round converges or the budget runs out. |
 | | `gauntlet` | You want a change taken through every check the repo has, stage by stage, ending in GO, HOLD or NO-GO on a named commit, optionally merging on GO. |
 | | `comment-adjudicator` | You want the comment rule applied to a scope: each comment kept, cut or turned into a check, with proof that only comments and string literals changed. |
@@ -64,7 +64,7 @@ A skill reads `spxmode/spxmode.md` and its own file, never another skill's. A se
 
 ## Status
 
-This is v0.2.1. The scenario runs in `docs/scenarios/` are the only testing so far: 31 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.3.0. The scenario runs in `docs/scenarios/` are the only testing so far: 33 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 
@@ -78,6 +78,6 @@ Each is marked unproven in the skill's own text until a real run confirms it.
 
 ## Credits
 
-Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. spxmode itself is MIT (`LICENSE`).
+Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. `lead-plan` carries a pinned copy of two skills from [superpowers](https://github.com/obra/superpowers) (obra/superpowers, MIT, © Jesse Vincent), brainstorming and systematic-debugging, in `skills/lead-plan/superpowers/` with their licence; `scripts/sync-superpowers.mjs` keeps the copy equal to upstream at the pin, plus the edits it lists. spxmode itself is MIT (`LICENSE`).
 
 spxmode supersedes `spxrogers/review-loop`.

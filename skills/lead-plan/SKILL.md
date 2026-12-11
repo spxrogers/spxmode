@@ -1,41 +1,63 @@
 ---
 name: lead-plan
-description: Use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". When a fresh session or another agent will build the plan, use this rather than a general plan-writing skill. Use before any implementation code is written.
+description: You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new - to agree what to build first (it brainstorms the design with the user, then pauses to ask whether to keep going). Also use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "brainstorm this", "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". Use this rather than a general brainstorming or plan-writing skill. Use before any implementation code is written.
 ---
 
 # Lead plan
 
 **House rules.** If the repo has `spxmode/spxmode.md`, read it, and read `spxmode/lead-plan.md` if it exists. They add this repo's conventions and cannot loosen a hard rule. With neither file, run on the defaults and say so in one line. The defaults, and every setting's allowed values, are in `skills/configure/settings.md` under this plugin's root, which is two levels above this skill's base directory. A value the user (or a parent session's brief) gives when invoking the skill, or during the run, wins over the repo's file for that run only and is never written to it; say in one line which values came from the invocation. An unknown setting or an invalid value is named and reported, and the next value in that order is used.
 
+**Two phases.** This skill first brainstorms what to build, then plans the build for a fresh session. The brainstorm phase is light: it starts whenever the description fits, with no clear ask and no question about starting. The plan phase is costly, and the start check below guards it alone. The user's "keep going" at the pause after the brainstorm is a clear ask for the plan phase.
+
 **Start check.** Start this skill only on a clear ask, because it is costly or it changes things. A clear ask is one of: the user asks for it by name, as `/spx:lead-plan` or in plain words; a parent session's brief names it; another spx skill runs it as one of its steps. A plain-words ask is as good as the slash command: never tell the user to type the command instead. If you are here for any other reason (the description seemed to fit, or the ask could mean something smaller), ask the operator once whether this skill is what they want, name the cheaper option if there is one, and wait for the answer. The operator is the user, or the parent session when there is one.
 
-**Usual asks.** "Write the plan", "lead-plan this", "plan this for a fresh session", "make this runnable", "hand this off", a maestro's planner brief. A by-name ask always starts. In doubt: an ask that does not name this skill, such as "plan this", especially when the work is small enough to finish in this conversation or its intent has not been agreed yet. For those, ask, and offer to build it here, or to settle the intent first.
+**Usual asks.** For the plan phase: "write the plan", "lead-plan this", "plan this for a fresh session", "make this runnable", "hand this off", a maestro's planner brief, or "keep going" at the pause. A by-name ask always starts. In doubt: an ask that does not name this skill, such as "plan this", when the intent is agreed and the work may be small enough to finish in this conversation. For those, ask, and offer to build it here. When the intent is not agreed yet, run the brainstorm phase instead: its pause asks the question.
 
 **Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form.
 
-**Hard rules:** the lead writes no product code; the lead never merges its pull request into the base; a stop-and-ask point in the plan is never skipped.
+**Hard rules:** after a brainstorm, nothing is built before the user approves the design doc, and the pause that follows is never skipped; the lead writes no product code; the lead never merges its pull request into the base; a stop-and-ask point in the plan is never skipped.
 
 ## Overview
 
-This skill turns intent you have already agreed on into **one plan file**. A fresh session then runs that file as the **lead**. The lead writes no code: it gives each task to its own sub-agent, checks the actual files, runs the checks, commits, and records progress in the plan. Any later session can resume from the file.
+This skill turns an idea into agreed intent, and agreed intent into **one plan file**. The brainstorm phase settles what to build with the user and writes it down as a design doc. The plan phase turns that intent into the plan file. A fresh session then runs that file as the **lead**. The lead writes no code: it gives each task to its own sub-agent, checks the actual files, runs the checks, commits, and records progress in the plan. Any later session can resume from the file.
 
 ```
-Align ──► Plan (this skill, same session) ──► clear context ──► Run (fresh session = lead) ──► Verify
+Brainstorm ──► pause: keep going? ──► Plan ──► clear context ──► Run (fresh session = lead) ──► Verify
+└──── this skill, same session ────────────┘
+                     └─► stop here, or build it here when it is small
 ```
 
 **Core principle: the plan file is the only state.** Chat is scratch space. Someone with no conversation history and no memory of the project should be able to build the work correctly on the first try from the file alone. Every rule below serves that.
 
+## The brainstorm phase
+
+Run it when the intent is not agreed yet: the description fit a piece of creative work, or someone asked for a plan of something whose goal is still open. Skip it when the intent is already agreed, as a statement of intent the user confirmed or a design or spec they approved, and go to *Before you write anything*.
+
+Read `superpowers/skills/brainstorming/SKILL.md` in this skill's folder and follow it as written. It is the brainstorming skill from obra/superpowers, copied at a pinned commit; `superpowers/UPSTREAM.md` gives the pin and the only edits made to it. Its own files sit beside it, so "in this directory" means that folder. It ends by sending you back here, to *After the brainstorm*. Where it says a quick, clear task should just be done, or the user opts out of its questions, do that: the brainstorm ends there, with no design doc and no pause.
+
+## After the brainstorm
+
+Once the user has approved the design doc, stop and ask one question, in a message of its own: **keep going, or stop here?** Never go on without the answer.
+
+- Name the design doc's path.
+- Say what keeping going would do, and recommend it or stopping. Keeping going means **building it here** when the work fits *When not to use* below (a single step, or no checkpoint would run two tasks in parallel and the whole change fits this session), and **writing the lead plan** (the plan phase) otherwise.
+- **Stop here** ends the skill. The design doc is the deliverable, and a later session can plan from it, for example with `/spx:lead-plan`.
+
+"Keep going" to write the lead plan is a clear ask for the plan phase, so the start check does not ask again. The approved design doc is the confirmed statement of intent the alignment gate needs and the source part 1 names. "Keep going" to build it here means building it in this conversation from the approved design, still with checkable criteria and tests seen to fail, as *When not to use* says. Under a parent session, the pause is one `QUESTION` to the parent, like every stop-and-ask (see *Under a maestro*).
+
 ## When not to use
+
+These are about the plan phase. When the goal is still open, the brainstorm phase is the place to start.
 
 - **The change is a single step.** Just do it. A lead and checkpoints for a one-file fix is ceremony.
 - **No checkpoint would have two tasks running in parallel, and the whole change fits in one session.** A lead adds hand-offs and buys nothing. Build it directly, and still write parts 1 and 6 (checkable criteria, tests seen to fail).
-- **The goal is not known yet.** Align or spike first. A plan built on an unconfirmed reading of the goal fails quietly. This skill starts where a brainstorm ends: it turns an agreed intent into something a fresh session can run, and it does not explore what to build. If the superpowers plugin is installed, its `brainstorming` skill is a good way to reach that agreement, and the design it produces is the statement of intent part 1 quotes.
+- **The goal is not known yet.** Run the brainstorm phase first, or spike. A plan built on an unconfirmed reading of the goal fails quietly. The plan phase does not explore what to build: it turns an agreed intent into something a fresh session can run.
 - **The intent covers several independent subsystems.** Write one plan for each. Each plan should deliver working, checkable software on its own; a plan that spans unrelated parts is too large for the lead to hold and too wide for one review.
 - **Nothing could check the work.** Define the check first (a test, a command, an observable behaviour). Without one there is nothing to verify.
 
 ## Before you write anything
 
-1. **Alignment gate.** State the goal back in your own words: what is in scope, what is out, and the assumptions you are making. The user must have confirmed it. If they already confirmed a statement of intent, quote it word for word in part 1. If not, do the playback now and wait. Ask only the questions whose answers would change the plan.
+1. **Alignment gate.** State the goal back in your own words: what is in scope, what is out, and the assumptions you are making. The user must have confirmed it. If they already confirmed a statement of intent, quote it word for word in part 1. A design doc the user approved in the brainstorm phase counts: name it as part 1's source and quote its statement of intent. If not, do the playback now and wait. Ask only the questions whose answers would change the plan.
 2. **Read the project's own rules**, from whatever instruction files it has (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING`, `README`, ADRs). Look for where plans live, the command for the full check, version-control and branch rules, and what needs a human's sign-off. **These override this skill's defaults.**
 3. **Choose the path.** Use the project's convention. Without one, use `plans/YYYY-MM-DD-<slug>.md` inside the repository. The plan is one file, never a folder of notes. **If the plan is inside the repository, it is committed at every checkpoint**, in its own commit right after the work commit, so the log can name that commit and the code and the record of it move together. If the project keeps plans outside the repository, the Progress log records each commit id and the plan itself is never committed. Write down which case applies in part 5.
 
@@ -60,6 +82,7 @@ Read the code, docs and patterns this work touches. For each thing you will chan
 - existing code to copy, as `path:line` (the closest existing example of the same kind of change)
 - the commands that set up, build, test and run the full check, **copied from a run you just made**, not recalled. A command that can't run until the code exists (the new CLI verb, the new page) is marked *expected, not yet runnable*.
 - project rules the builder must obey, quoted. A sub-agent never reads the project's instruction files unless its brief tells it to.
+- the absolute path of this plugin's root (two levels above this skill's base directory), so the plan can name the files of this skill the lead's side needs: the debugging guide (part 5) and the verify skill (part 6)
 - environment gotchas: services to start, env vars, ports, slow or flaky steps, and **known noise in version-control status** (tracked build output, files a tool rewrites), so that "the tree is clean" means something
 
 ### 3. Tasks
@@ -95,6 +118,7 @@ The plan carries its own run protocol, written to the lead. Part 5 of the templa
 - Anything that comes up that isn't in the plan goes **into the plan before anyone builds it**.
 - Checkpoints run one at a time. At each checkpoint boundary, the lead first brings the Status line and Progress log up to date. Then it hands over to a fresh session if its context is past **half of usable**, **unless** all that remains is the final checkpoint and it is no bigger than the one just closed. In that case it finishes. Usable is 80% of the model's window. The lead measures its context from the harness's own record of token usage, if there is one: the latest turn's input plus both cache counts, against the window for the model the record names. Failing that, a compaction counts as past half. Failing both, it hands over after N checkpoints, a number the planner sets. The plan is built for these hand-overs, so a fresh lead loses nothing.
 - Sub-agents measure themselves the same way. Past half of usable, a sub-agent stops at a safe point and reports `partial`, and the lead gives the remainder to a fresh sub-agent.
+- **A check that fails for no plain reason gets a root-cause hunt before a fix.** The sub-agent that owns the task follows the debugging guide before it changes anything for the failure. Before the lead stops on a check that failed twice, one fresh sub-agent diagnoses it the same way without changing tracked files, and its report goes to the human with the question. The guide is `superpowers/skills/systematic-debugging/SKILL.md` in this skill's folder, the systematic-debugging skill from obra/superpowers; the plan carries its absolute path in part 2.
 - The plan is the lead's only source. Any rule from this skill that the lead must follow has to be written into the plan.
 
 #### Isolation model
