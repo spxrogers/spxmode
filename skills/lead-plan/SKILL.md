@@ -31,7 +31,7 @@ Brainstorm ──► pause: keep going? ──► Plan ──► clear context �
 
 ## The brainstorm phase
 
-Run it when the intent is not agreed yet: the description fit a piece of creative work, or someone asked for a plan of something whose goal is still open. Skip it when the intent is already agreed, as a statement of intent the user confirmed or a design or spec they approved, and go to *Before you write anything*.
+Run it when the intent is not agreed yet: the description fit a piece of creative work, or someone asked for a plan of something whose goal is still open. Skip it when the intent is already agreed, as a statement of intent the user confirmed or a design or spec they approved, and go to *Before you write anything*. Skip it too under a parent session (a maestro's planner brief): the brief describes the work, and the alignment gate settles it with the parent.
 
 Read `superpowers/skills/brainstorming/SKILL.md` in this skill's folder and follow it as written. It is the brainstorming skill from obra/superpowers, copied at a pinned commit; `superpowers/UPSTREAM.md` gives the pin and the only edits made to it. Its own files sit beside it, so "in this directory" means that folder. It ends by sending you back here, to *After the brainstorm*. Where it says a quick, clear task should just be done, or the user opts out of its questions, do that: the brainstorm ends there, with no design doc and no pause.
 
@@ -43,7 +43,7 @@ Once the user has approved the design doc, stop and ask one question, in a messa
 - Say what keeping going would do, and recommend it or stopping. Keeping going means **building it here** when the work fits *When not to use* below (a single step, or no checkpoint would run two tasks in parallel and the whole change fits this session), and **writing the lead plan** (the plan phase) otherwise.
 - **Stop here** ends the skill. The design doc is the deliverable, and a later session can plan from it, for example with `/spx:lead-plan`.
 
-"Keep going" to write the lead plan is a clear ask for the plan phase, so the start check does not ask again. The approved design doc is the confirmed statement of intent the alignment gate needs and the source part 1 names. "Keep going" to build it here means building it in this conversation from the approved design, still with checkable criteria and tests seen to fail, as *When not to use* says. Under a parent session, the pause is one `QUESTION` to the parent, like every stop-and-ask (see *Under a maestro*).
+"Keep going" to write the lead plan is a clear ask for the plan phase, so the start check does not ask again. The approved design doc is the confirmed statement of intent the alignment gate needs and the source part 1 names. "Keep going" to build it here means building it in this conversation from the approved design, still with checkable criteria and tests seen to fail, as *When not to use* says.
 
 ## When not to use
 
