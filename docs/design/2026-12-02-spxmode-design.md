@@ -454,7 +454,9 @@ small slip does not cost a whole rerun. Under a parent session the gauntlet neve
 NO-GO with the failure, and the parent sends it back to the builder, because the session that
 reviews does not write the product code. The review loop inside the gauntlet still fixes its own
 findings, under a parent too. A code bug found by a maintain pass is NO-GO in both cases: the
-pass's job is the asset, and it found the code wrong.
+pass's job is the asset, and it found the code wrong. The report's `fix loops` row appears only
+when a fix loop ran: no row means none ran, so a run under a parent, or one that passed first
+time, carries no row that reads like a stage with nothing in it (owner, 2026-12-12, issue #26).
 
 **Stage edits are pushed** (2026-12-03). A stage that edits files (`comment-adjudicator`, the
 maintain skills, each fix) commits its edits on the target's branch, and pushes them when the
