@@ -1,6 +1,6 @@
 # Plan: visual-check, a design-conformance skill and gauntlet stage
 
-> **Status:** Next: Checkpoint 1 · Base: `main@6cef574223e6ca400f721fda16e0054e5073024a` · Work branch: `cc/loving-feynman-cixz84` · Last commit: none · Review: done · Updated: 2026-12-12
+> **Status:** Next: Checkpoint 2 · Base: `main@6cef574223e6ca400f721fda16e0054e5073024a` · Work branch: `cc/loving-feynman-cixz84` · Last commit: `57a5803` (C1) · Review: done · Updated: 2026-12-12
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -430,9 +430,9 @@ A scenario's Setup, run for a task's proof, makes its own git repository inside 
 
 | AC | Test | One-line break (to the code or artifact under test) | Seen failing? |
 |---|---|---|---|
-| AC1 | `node --test scripts/check.test.mjs` (the "seventeen skills" test), and `node scripts/check.mjs` | Two breaks, each reverted before the next. `scripts/check.mjs`: remove `"visual-check"` from `SKILLS` → the "seventeen" test fails on the missing-skills list. `scripts/check.mjs`: remove `"visual-check"` from `GUARDED` → T1's new start-check test fails, because nothing is reported. | ☐ (C1) |
-| AC2 | `node --test scripts/select-scenarios.test.mjs` ("expands to every gauntlet stage") | `scripts/select-scenarios.mjs:10`: remove `"visual-check"` from `GAUNTLET_STAGES` → the test fails for stage `visual-check`. | ☐ (C1) |
-| AC3 | `node scripts/check.mjs` | `skills/configure/settings.md`: rename the key `rounds` to `round` in the `## visual-check` section → the check reports `settings ... visual-check.rounds is not in skills/configure/settings.md`. | ☐ (C1) |
+| AC1 | `node --test scripts/check.test.mjs` (the "seventeen skills" test), and `node scripts/check.mjs` | Two breaks, each reverted before the next. `scripts/check.mjs`: remove `"visual-check"` from `SKILLS` → the "seventeen" test fails on the missing-skills list. `scripts/check.mjs`: remove `"visual-check"` from `GUARDED` → T1's new start-check test fails, because nothing is reported. | ☑ (C1, 2026-12-12) |
+| AC2 | `node --test scripts/select-scenarios.test.mjs` ("expands to every gauntlet stage") | `scripts/select-scenarios.mjs:10`: remove `"visual-check"` from `GAUNTLET_STAGES` → the test fails for stage `visual-check`. | ☑ (C1, 2026-12-12) |
+| AC3 | `node scripts/check.mjs` | `skills/configure/settings.md`: rename the key `rounds` to `round` in the `## visual-check` section → the check reports `settings ... visual-check.rounds is not in skills/configure/settings.md`. | ☑ (C1, 2026-12-12) |
 | AC4 | scenario S17, criteria 8 and 13 | not break-tested (D10) | n/a |
 | AC5 | scenario S18, criterion 10 | not break-tested (D10) | n/a |
 | AC6 | scenario S32 | `skills/visual-check/SKILL.md`, in *When it applies*: change the result for a reference that cannot be opened from `could not run` to `not applicable` and make the same change to the `could not run` and `not applicable` rows of the Results table in `skills/visual-check/report.md`, so the broken text does not contradict itself (note every reverse edit) → S32 fails the criterion that the row reads `could not run`. | ☐ (C4) |
@@ -504,6 +504,7 @@ Append only. One entry per checkpoint closed, or per stop.
 
 | When | Checkpoint | Commit | Commands run → result | Notes |
 |---|---|---|---|---|
+| 2026-12-12 | C1 (T1 to T5) | `57a58033a59e1629c493058015c2bd777d4fec46` | `node --test scripts/*.test.mjs` → 91 tests, 91 pass, 0 fail. `node scripts/check.mjs` → `ok: 17 skills`. Each task's proof rerun by the lead → as stated (T2: exit 0 and 7; T3: 7 and 1; T4: 3, 2, 2; T5: 1; T1: 49 pass). Break-it, each reversed and the tree's diff confirmed identical afterwards: `visual-check` out of `SKILLS` → the "seventeen skills" test fails; out of `GUARDED` → the visual-check start-check test fails; out of `GAUNTLET_STAGES` → the stage-expansion test and the S03 `paths` test fail; `rounds` renamed `round` in settings → check reports `settings skills/visual-check/SKILL.md: visual-check.rounds is not in skills/configure/settings.md`. | The lead read `skills/visual-check/` end to end against the Contract: result words, tokens, signal lines, saved-file names and the loop block (byte-identical by `diff`) agree. Choices the sub-agents made where the plan was silent, kept: uncommitted changes are committed (after asking) only once the four tests say the stage will run; the "before" capture shares round 1's launch and "after" gets its own; the post-mortem opens with mismatches by round; the checker's read-only clause swaps the mutation sentence for the screenshot permission; T1's new test also asserts the unaltered copy is clean. A stop hook asked for a mid-checkpoint commit; declined under rule 3. |
 
 ## Changes during the build
 
@@ -511,6 +512,7 @@ Scope changes and discoveries, recorded before they are built.
 
 | When | Change | Affects | Why |
 |---|---|---|---|
+| 2026-12-12 | Briefs give the Contract and the Decisions rows by reference (this file, part 1, read in full by the sub-agent) and do not paste them. | every brief that writes skill or scenario text | The text is in the shared tree every sub-agent works in, so a paste is a second copy that can drift; the brief orders the read. |
 
 ## Appendix: sub-agent brief
 
