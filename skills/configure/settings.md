@@ -1,10 +1,20 @@
 # spxmode settings catalog
 
-Every setting a spx skill reads. A value resolves in this order: what the owner, or a parent session's brief, gives at invocation or during the run (that run only, never written), then the repo's `spxmode/spxmode.md`, then the default here.
+Every setting a spx skill reads. A value resolves in this order: what the owner, or a parent session's brief, gives at invocation or during the run (that run only, never written), then the repo's `spxmode/spxmode.toml`, then the default here.
 
-In `spxmode/spxmode.md` a setting is one `key: value` line under a `## <section>` heading; a list is comma-separated on one line. Only values that differ from the default are written.
+`spxmode/spxmode.toml` is TOML: a setting is one `key = value` line under a `[<section>]` table. A string is quoted, an integer is bare, and a list is an array of strings. Only values that differ from the default are written. For example:
 
-Any `model_*` value may be a comma-separated list of `<model> <effort>` choices, most preferred first. The first one the session can use wins: a model the session's agent tool does not offer, or that a dispatch refuses as unavailable, is skipped. The maestro's run card shows which choice is in force and says when it fell back.
+```toml
+[maestro]
+spend_ceiling = "none"
+trusted_computers = ["studio-mac"]
+model_builder = ["opus high", "sonnet high"]
+
+[review-loop]
+rounds = 5
+```
+
+Any `model_*` value may be one `"<model> <effort>"` string or an array of them, most preferred first. The first one the session can use wins: a model the session's agent tool does not offer, or that a dispatch refuses as unavailable, is skipped. The maestro's run card shows which choice is in force and says when it fell back.
 
 ## review-loop
 

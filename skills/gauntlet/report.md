@@ -12,7 +12,7 @@ exception is the `fix loops` row, which is there only when a fix loop ran (below
 ## gauntlet report
 
 Target: <PR link, or branch> · base <full base SHA> · head <full head SHA>
-Settings: <one line: the values that came from the invocation, if any, then "repo file and defaults", or "defaults (no spxmode/spxmode.md)" when the repo has no `spxmode/spxmode.md`>
+Settings: <one line: the values that came from the invocation, if any, then "repo file and defaults", or "defaults (no spxmode/spxmode.toml)" when the repo has no `spxmode/spxmode.toml`>
 
 | Stage | Result | Evidence | Where |
 |---|---|---|---|

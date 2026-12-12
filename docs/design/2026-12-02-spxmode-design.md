@@ -90,7 +90,7 @@ The owner chose A, with a `/spx:configure` skill and no router.
 | `create-verification` / `maintain-verification` | pstack | Untried | Ported with the same divergence; builds on a repo's existing harness first. |
 | `verify` | New | New | Runs verification assets by name, or the ones that cover the current diff. |
 | `how` | pstack | Untried | Ported: a read-only worker explores the code and explains how a subsystem works, for a senior engineer new to that area. With `why` and `blast-radius` it completes pstack's trio. |
-| `why` | pstack | Untried | Ported; reads the repo's decision records first when `spxmode/spxmode.md` names them. |
+| `why` | pstack | Untried | Ported; reads the repo's decision records first when `spxmode/spxmode.toml` names them. |
 | `correct` | pstack | Untried | Ported. |
 | `blast-radius` | pstack | Untried | Ported. A script it writes to measure reach lives in a scratch location and is not left behind: it is a report-only skill (2026-12-04). |
 | `comment-adjudicator` | Written on a private project this week as `comment-pass`, after pstack's `no-comments` | Piloted on one package | Renamed (each comment gets a verdict: keep, cut, or turn into a check); made stack-neutral (below). |
@@ -168,10 +168,14 @@ Each repo keeps its own conventions in one folder at the repo root, `spxmode/` (
 session's call, at the owner's ask for the most agent-efficient form; the owner chose to keep
 everything inside the folder):
 
-- **`spxmode/spxmode.md`**: short. A block of settings, one `key: value` per line under a heading
-  per skill, and nothing else. It holds settings only: a skill finds its instruction file below by
-  its name, so no line points at one (2026-12-03). With every setting at its default there is no
-  `spxmode/spxmode.md`, whether or not instruction files exist. Every spx skill reads this file,
+- **`spxmode/spxmode.toml`**: short. A block of settings in TOML, one `key = value` per line under
+  a `[<section>]` table per skill, and nothing else. It was `spxmode/spxmode.md`, `key: value` lines
+  under `## <section>` headings, until 0.3.0: settings are structured data, so they take a data
+  format with real strings, integers and arrays rather than Markdown that only looked like one
+  (owner, 2026-12-12). A clean break: no skill reads or converts the old file, and the repos that
+  had one were converted by hand with the release. It holds settings only: a skill finds its
+  instruction file below by its name, so no line points at one (2026-12-03). With every setting at its default there is no
+  `spxmode/spxmode.toml`, whether or not instruction files exist. Every spx skill reads this file,
   so it stays small.
 - **`spxmode/<skill>.md`**: optional, one file per skill, holding that skill's longer
   repo-specific instructions (`spxmode/review-loop.md`, `spxmode/maestro.md`). A skill reads only
@@ -195,7 +199,7 @@ live, for `why`).
 1. What the owner says when invoking the skill, or during the run ("`/spx:review-loop` with 5
    rounds"), or what a parent session's brief gives (2026-12-04). It applies to that run only and
    is never written to the repo's files.
-2. The repo's `spxmode/spxmode.md`.
+2. The repo's `spxmode/spxmode.toml`.
 3. spxmode's default.
 
 A skill says in one line which values came from the invocation. The defaults, and every
@@ -204,7 +208,7 @@ house-rules paragraph says where that file is, so a skill running on the default
 (2026-12-03). For the maestro, the kickoff run
 card is where a run's overrides are shown and changed.
 
-**Only what differs is written.** `spxmode/spxmode.md` holds only the settings a repo has changed
+**Only what differs is written.** `spxmode/spxmode.toml` holds only the settings a repo has changed
 from spxmode's defaults. The file every skill reads stays as small as it can be, and a default
 that changes in spxmode reaches every repo without an edit. Because the file alone does not show
 the full picture, `configure` and the maestro's run card both show every setting in force,
@@ -223,7 +227,7 @@ earlier `setup`).
   marked as recommended, then the other choices with a line on what each means. A "keep the rest
   as they are" choice ends the walk early: the settings not yet asked keep their current values,
   the defaults on a first run (2026-12-03).
-- **At the end:** shows the full result once, then writes `spxmode/spxmode.md`, or deletes it when
+- **At the end:** shows the full result once, then writes `spxmode/spxmode.toml`, or deletes it when
   nothing differs from the defaults.
 
 ## maestro
@@ -233,7 +237,7 @@ source of truth, fans out to workers, answers their questions, relays to the own
 the owner's call, merges behind its own gate and archives workers when done. The owner talks only
 to the maestro.
 
-**Kickoff.** `/spx:maestro` reads `CLAUDE.md`, `spxmode/spxmode.md`, the repo's merge settings and the work
+**Kickoff.** `/spx:maestro` reads `CLAUDE.md`, `spxmode/spxmode.toml`, the repo's merge settings and the work
 source, then shows a triage list and a one-screen run card of the settings in force. It asks
 anything it cannot work out, one question at a time. It starts nothing until the owner gives a go
 that names what it covers, and it echoes "starting X, Y, Z".
@@ -390,7 +394,7 @@ ceiling. After a compaction the maestro re-reads the ledger, not its own summary
 | `issue` | A quick look from a phone | One pinned GitHub issue per run. |
 | `artifact` | Dashboard check-ins on larger runs | A Claude artifact page backed by the artifact's own database, so the maestro updates rows instead of republishing. |
 
-The backend is a repo default in `spxmode/spxmode.md`, overridable per run.
+The backend is a repo default in `spxmode/spxmode.toml`, overridable per run.
 
 ### Device work
 
@@ -415,7 +419,7 @@ The setting is `local_relay`: how work reaches a session on the owner's own comp
 |---|---|
 | `github` (default) | The maestro posts each device task as a new comment on a mailbox issue, pinned to exact commits and carrying the run's id. A cloud session posts as the owner's own GitHub account, so the author check alone is weak: the Mac session acts only on new comments (never an edited one) that carry the run id from the standing prompt, and reports anything else (session's call; unproven). Once per run the owner pastes a short standing prompt into the Mac session: it names the mailbox, says he authorizes the tasks posted there by the expected author, and sets the limits (verify and report, do not decide, message the maestro back when done). |
 | `paste` | The maestro writes the prompt; the owner relays it. The fallback. |
-| `direct` | The maestro messages a named Mac session, using the trust permission. Off unless that computer is listed as allowed in `spxmode/spxmode.md` or on the run card. For a listed computer the maestro raises the trust prompt itself, but first asks the owner in the conversation and waits for his yes (owner, 2026-12-02). It never raises the prompt for a computer that is not listed. |
+| `direct` | The maestro messages a named Mac session, using the trust permission. Off unless that computer is listed as allowed in `spxmode/spxmode.toml` or on the run card. For a listed computer the maestro raises the trust prompt itself, but first asks the owner in the conversation and waits for his yes (owner, 2026-12-02). It never raises the prompt for a computer that is not listed. |
 
 ## gauntlet
 
@@ -628,7 +632,7 @@ every changed string for the worker to check (2026-12-03).
 
 spxmode ships its own pinned tools as a supplement: Java (Temurin) and the TLC jar pinned by URL
 and sha256, and the chart renderer (Pele) pinned by version, installed outside the consuming repo
-on first use. A repo that pins its own (through mise) says so in `spxmode/spxmode.md` and its pins are used
+on first use. A repo that pins its own (through mise) says so in `spxmode/spxmode.toml` and its pins are used
 instead. `tools.java` and `tools.tlc` are independent: a repo can pin one and take spxmode's other,
 and the statechart driver learns the repo's choice through the `SPX_TOOLS` environment variable
 (2026-12-03). mise is the installer for spxmode's own tools, and the statechart driver runs on Node
@@ -643,7 +647,7 @@ repo hosts or checks that code.
 `spxrogers/spxmode` repo. The steps below are not part of it; later sessions migrate each repo.
 
 1. (This build) Build and publish spxmode.
-2. Each of the owner's repos: declare the marketplace; write `spxmode/spxmode.md` (and
+2. Each of the owner's repos: declare the marketplace; write `spxmode/spxmode.toml` (and
    `spxmode/review-loop.md` from `.reviewlooprc` where one exists); delete its vendored copies of `review-loop` and any local skill spxmode
    replaces; run `create-verification` to write the repo's verification assets, which drive the
    harnesses the repo already has. A repo's other local skills stay.
@@ -671,6 +675,6 @@ Each is marked unproven in the skill's own text until a real run confirms it.
 
 - The exact file layout under each skill, and the wording of each `SKILL.md`.
 - The ledger's concrete format per backend, and the artifact page's design.
-- The exact setting names in `spxmode/spxmode.md`, and the wording of `configure`'s questions.
+- The exact setting names in `spxmode/spxmode.toml`, and the wording of `configure`'s questions.
 - How ported skills are adapted from Cursor's tool names to Claude Code's.
 - The versioning scheme and the CI for the driver's tests.
