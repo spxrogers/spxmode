@@ -2,7 +2,8 @@
 // Keep lead-plan's copy of obra/superpowers equal to upstream at a pinned commit plus EDITS.
 //   node scripts/sync-superpowers.mjs --check        clone the pin, rebuild the copy, fail on any difference
 //   node scripts/sync-superpowers.mjs                rewrite the copy from the pin
-//   node scripts/sync-superpowers.mjs --ref <ref>    move the pin to <ref> (tag, branch or commit), then rewrite
+//   node scripts/sync-superpowers.mjs --ref <ref>    move the pin to <ref> (a tag or a full commit), then rewrite
+// Exit codes: 0 ok, 1 a mismatch or a bad argument, 2 git or the network failed (CI retries only 2).
 // After a move, read `git diff skills/lead-plan/superpowers/` before committing: it is upstream's change.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -94,15 +95,25 @@ export function upstreamNote(pin, edits) {
 const GIT_LOCATION = ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE", "GIT_PREFIX"];
 export const gitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !GIT_LOCATION.includes(k)));
 
-function git(args, cwd) {
+export function git(args, cwd) {
   return execFileSync("git", args, { cwd, env: gitEnv(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
+
+class NetworkError extends Error {}
+
+const network = (fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    throw new NetworkError(e.message);
+  }
+};
 
 function fetchUpstream(ref) {
   const dir = mkdtempSync(join(tmpdir(), "superpowers-"));
   try {
     git(["init", "-q"], dir);
-    git(["fetch", "-q", "--depth", "1", REPO, ref], dir);
+    network(() => git(["fetch", "-q", "--depth", "1", REPO, ref], dir));
     git(["checkout", "-q", "FETCH_HEAD"], dir);
     return { dir, commit: git(["rev-parse", "HEAD"], dir) };
   } catch (e) {
@@ -111,11 +122,27 @@ function fetchUpstream(ref) {
   }
 }
 
-// The commit a tag or branch names upstream (a tag peeled to its commit), or null.
-function remoteCommit(ref) {
-  const lines = git(["ls-remote", REPO, `refs/tags/${ref}`, `refs/tags/${ref}^{}`, `refs/heads/${ref}`], tmpdir()).split("\n").filter(Boolean);
-  const peeled = lines.find((l) => l.endsWith(`refs/tags/${ref}^{}`)) ?? lines[0];
-  return peeled ? peeled.split(/\s/)[0] : null;
+export const isCommit = (ref) => /^[0-9a-f]{40}$/i.test(ref);
+export const tagName = (ref) => ref.replace(/^refs\/tags\//, "");
+
+// The commit an upstream tag names, peeled through an annotated tag, or null when there is no such tag.
+export function tagCommit(lsRemote, tag) {
+  const lines = lsRemote.split("\n").filter(Boolean).map((l) => l.split(/\s+/));
+  const peeled = lines.find(([, name]) => name === `refs/tags/${tag}^{}`);
+  const plain = lines.find(([, name]) => name === `refs/tags/${tag}`);
+  return (peeled ?? plain)?.[0] ?? null;
+}
+
+const remoteTag = (tag) => tagCommit(network(() => git(["ls-remote", REPO, `refs/tags/${tag}`, `refs/tags/${tag}^{}`], tmpdir())), tag);
+
+// What to record for --ref: a full commit as itself, a tag by name once upstream confirms it names the fetched commit.
+function pinFor(ref, commit) {
+  if (isCommit(ref)) return { ref: commit, commit };
+  const tag = tagName(ref);
+  const named = remoteTag(tag);
+  if (!named) throw new Error(`${ref} is not a tag upstream: pin a tag or a full commit`);
+  if (named !== commit) throw new Error(`upstream tag ${tag} names ${named}, but the fetch gave ${commit}`);
+  return { ref: tag, commit };
 }
 
 export function build(upstreamDir, outDir, pin) {
@@ -166,7 +193,8 @@ export function parseArgs(argv) {
   const known = ["--check", "--ref"];
   const refAt = argv.indexOf("--ref");
   const ref = refAt === -1 ? null : argv[refAt + 1];
-  if (refAt !== -1 && (!ref || ref.startsWith("-"))) throw new Error("--ref needs a tag, branch or commit");
+  if (refAt !== -1 && (!ref || ref.startsWith("-"))) throw new Error("--ref needs a tag or a full commit");
+  if (argv.lastIndexOf("--ref") !== refAt) throw new Error("--ref given twice");
   const extra = argv.filter((a, i) => !known.includes(a) && !(refAt !== -1 && i === refAt + 1));
   if (extra.length) throw new Error(`unknown argument: ${extra[0]}`);
   return { check: argv.includes("--check"), ref };
@@ -178,11 +206,11 @@ function main(argv) {
   let out = null;
   try {
     up = fetchUpstream(ref ?? PIN.commit);
-    const pin = ref ? { ref, commit: up.commit } : PIN;
+    const pin = ref ? pinFor(ref, up.commit) : PIN;
     if (!ref && up.commit !== PIN.commit) throw new Error(`fetched ${up.commit}, expected the pin ${PIN.commit}`);
     if (!ref && PIN.ref !== PIN.commit) {
-      const named = remoteCommit(PIN.ref);
-      if (named !== PIN.commit) throw new Error(`upstream ${PIN.ref} is ${named ?? "missing"}, not the pinned ${PIN.commit}: fix PIN in ${SCRIPT}`);
+      const named = remoteTag(PIN.ref);
+      if (named !== PIN.commit) throw new Error(`upstream tag ${PIN.ref} is ${named ?? "missing"}, not the pinned ${PIN.commit}: fix PIN in ${SCRIPT}`);
     }
     out = mkdtempSync(join(tmpdir(), "superpowers-copy-"));
     build(up.dir, out, pin);
@@ -221,6 +249,6 @@ if (invoked) {
     main(process.argv.slice(2));
   } catch (e) {
     console.error(e.message);
-    process.exitCode = 1;
+    process.exitCode = e instanceof NetworkError ? 2 : 1;
   }
 }

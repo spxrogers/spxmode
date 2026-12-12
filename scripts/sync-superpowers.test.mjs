@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync, execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEST, EDITS, PATHS, PIN, applyEdit, build, compare, gitEnv, parseArgs, upstreamNote } from "./sync-superpowers.mjs";
+import { DEST, EDITS, PATHS, PIN, applyEdit, build, compare, git, gitEnv, isCommit, parseArgs, tagCommit, tagName, upstreamNote } from "./sync-superpowers.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -48,7 +49,6 @@ test("build and compare: a fake upstream round-trips, and drift, extra files and
   writeFileSync(join(up, "skills/brainstorming/scripts/start-server.sh"), "#!/bin/sh\n");
   chmodSync(join(up, "skills/brainstorming/scripts/start-server.sh"), 0o755);
   writeFileSync(join(up, "skills/systematic-debugging/SKILL.md"), upstreamText("skills/systematic-debugging/SKILL.md"));
-  assert.deepEqual(PATHS.sort(), ["LICENSE", "skills/brainstorming", "skills/systematic-debugging"]);
 
   assert.deepEqual([...PATHS].sort(), ["LICENSE", "skills/brainstorming", "skills/systematic-debugging"]);
   const a = temp("sp-a-");
@@ -75,6 +75,7 @@ test("parseArgs: --check and --ref <ref>; a missing or option-like ref, or an un
   assert.throws(() => parseArgs(["--ref"]), /needs a tag/);
   assert.throws(() => parseArgs(["--ref", "--check"]), /needs a tag/);
   assert.throws(() => parseArgs(["--chek"]), /unknown argument: --chek/);
+  assert.throws(() => parseArgs(["--ref", "a", "--ref", "b"]), /twice/);
 });
 
 test("gitEnv: drops the variables that point git at another repository, keeps the rest", () => {
@@ -85,4 +86,37 @@ test("gitEnv: drops the variables that point git at another repository, keeps th
 test("upstreamNote: a pin made from a bare commit names the commit once", () => {
   const sha = "0123456789abcdef0123456789abcdef01234567";
   assert.match(upstreamNote({ ref: sha, commit: sha }, []), new RegExp(`\\*\\*Pin:\\*\\* \`${sha}\`\n`));
+});
+
+test("tagCommit: prefers the peeled commit of an annotated tag, falls back to a lightweight tag, ignores branches", () => {
+  const ls = ["aaa\trefs/heads/x", "bbb\trefs/tags/x", "ccc\trefs/tags/x^{}", "ddd\trefs/tags/y"].join("\n");
+  assert.equal(tagCommit(ls, "x"), "ccc");
+  assert.equal(tagCommit(ls, "y"), "ddd");
+  assert.equal(tagCommit("aaa\trefs/heads/z", "z"), null);
+  assert.equal(tagName("refs/tags/v7.0.2"), "v7.0.2");
+  assert.ok(isCommit(PIN.commit.toUpperCase()));
+  assert.ok(!isCommit("v7.0.2"));
+});
+
+test("git(): an exported GIT_DIR does not redirect it away from the directory it is given", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "sp-git-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  execFileSync("git", ["init", "-q"], { cwd: dir, env: gitEnv() });
+  const saved = process.env.GIT_DIR;
+  process.env.GIT_DIR = join(root, ".git");
+  try {
+    assert.equal(realpathSync(git(["rev-parse", "--absolute-git-dir"], dir)), realpathSync(join(dir, ".git")));
+  } finally {
+    if (saved === undefined) delete process.env.GIT_DIR;
+    else process.env.GIT_DIR = saved;
+  }
+});
+
+test("run through a symlink, the script still runs: a bad argument exits 1 with its message", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "sp-link-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  symlinkSync(root, join(dir, "link"));
+  const r = spawnSync(process.execPath, [join(dir, "link", "scripts", "sync-superpowers.mjs"), "--chek"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /unknown argument: --chek/);
 });

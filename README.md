@@ -11,7 +11,7 @@ spxmode is a Claude Code plugin of sixteen agent skills: orchestrating a build a
 
 Every skill then runs under the `spx:` prefix, for example `/spx:review-loop`.
 
-At every session start, after `/clear` and after a compaction, spx's hook loads a short guide, `hooks/using-spxmode.md`, into the session. It sorts the skills by how they start (free, guarded, owner-only), maps each moment of a change to its skill, and lists the habits every skill assumes. That is what makes Claude reach for `spx:lead-plan` on "let's build X" and for the debugging guide on a bug without being asked. If the superpowers plugin is also installed, uninstall it: spx now carries the parts of it that lead-plan uses, and two start-up hooks would compete.
+At every session start, after `/clear` and after a compaction, spx's hook loads a short guide, `hooks/using-spxmode.md`, into the session. It sorts the skills by how they start (light, free, on request, guarded, owner-only), maps each moment of a change to its skill, and lists the habits every skill assumes. That is what makes Claude reach for `spx:lead-plan` on "let's build X" and for the debugging guide on a bug without being asked. If the superpowers plugin is also installed, uninstall it: spx now carries the parts of it that lead-plan uses, and two start-up hooks would compete.
 
 To make a repo carry the setup, declare the marketplace and enable the plugin in the repo's `.claude/settings.json`:
 
@@ -26,7 +26,7 @@ To make a repo carry the setup, declare the marketplace and enable the plugin in
 
 ## The skills
 
-Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Four are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. `lead-plan`'s check guards only its plan phase: its brainstorm phase starts on its own, whenever you ask for new creative work. Claude starts the other nine whenever your request fits their description.
+Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Four are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. `lead-plan`'s check guards only its plan phase: its brainstorm phase starts on its own, whenever you ask for new creative work. Of the other nine, Claude starts `how`, `why`, `blast-radius` and `verify` whenever the moment fits, and the five that write verification assets or install tools (`create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification`, `statechart`) only when you ask for what they do.
 
 | Group | Skill | Use it when |
 |---|---|---|
