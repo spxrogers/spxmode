@@ -23,6 +23,13 @@ json() {
   s="${s//$'\n'/\\n}"
   s="${s//$'\r'/\\r}"
   s="${s//$'\t'/\\t}"
+  # Every other control character (U+0001 to U+001F) as \u00XX: raw, it is invalid JSON.
+  local i hex ch
+  for ((i = 1; i < 32; i++)); do
+    printf -v hex '%02x' "$i"
+    printf -v ch "\\x$hex"
+    [[ $s == *"$ch"* ]] && s="${s//"$ch"/\\u00$hex}"
+  done
   out="$s"
 }
 

@@ -9,12 +9,25 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const guide = readFileSync(`${root}hooks/using-spxmode.md`, "utf8");
 const run = (env) => JSON.parse(execFileSync("/bin/bash", [`${root}hooks/session-start`], { env, encoding: "utf8" }));
 
-test("session-start: with an empty PATH, it prints the guide and the plugin root as Claude Code's SessionStart context", () => {
-  const out = run({ CLAUDE_PLUGIN_ROOT: '/opt/a "quoted"\\dir' });
+// PATH must be set to a directory with no tools: unset, bash falls back to its built-in default PATH.
+const NO_TOOLS = "/nonexistent";
+
+test("session-start: with no tools on PATH, it prints the guide and the plugin root as Claude Code's SessionStart context", () => {
+  const out = run({ PATH: NO_TOOLS, CLAUDE_PLUGIN_ROOT: '/opt/a "quoted"\\dir' });
   assert.equal(out.hookSpecificOutput.hookEventName, "SessionStart");
   const ctx = out.hookSpecificOutput.additionalContext;
   assert.ok(ctx.includes(guide.trimEnd()), "the guide, byte for byte");
   assert.ok(ctx.includes('The spx root is /opt/a "quoted"\\dir;'));
+});
+
+test("session-start: a plugin root holding control characters still gives valid JSON, and round-trips", () => {
+  const rootPath = "/opt/a\x1bb\x01c\fd\be\x1ff";
+  const ctx = run({ PATH: NO_TOOLS, CLAUDE_PLUGIN_ROOT: rootPath }).hookSpecificOutput.additionalContext;
+  assert.ok(ctx.includes(`The spx root is ${rootPath};`));
+});
+
+test("using-spxmode: holds no control characters other than newlines", () => {
+  assert.doesNotMatch(guide, /[\x00-\x09\x0b-\x1f]/);
 });
 
 test("hooks.json runs session-start on startup, clear and compact", () => {

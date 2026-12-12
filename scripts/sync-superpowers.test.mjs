@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEST, EDITS, PATHS, PIN, applyEdit, build, compare, upstreamNote } from "./sync-superpowers.mjs";
+import { DEST, EDITS, PATHS, PIN, applyEdit, build, compare, gitEnv, parseArgs, upstreamNote } from "./sync-superpowers.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -31,8 +31,13 @@ test("the committed UPSTREAM.md is the note the script writes for the pin", () =
   assert.equal(readFileSync(join(root, DEST, "UPSTREAM.md"), "utf8"), upstreamNote(PIN, EDITS));
 });
 
-test("build and compare: a fake upstream round-trips, and drift, extra files and lost modes are reported", () => {
-  const up = mkdtempSync(join(tmpdir(), "sp-up-"));
+test("build and compare: a fake upstream round-trips, and drift, extra files and lost modes are reported", (t) => {
+  const temp = (prefix) => {
+    const d = mkdtempSync(join(tmpdir(), prefix));
+    t.after(() => rmSync(d, { recursive: true, force: true }));
+    return d;
+  };
+  const up = temp("sp-up-");
   writeFileSync(join(up, "LICENSE"), "MIT\n");
   mkdirSync(join(up, "skills/brainstorming/scripts"), { recursive: true });
   mkdirSync(join(up, "skills/systematic-debugging"), { recursive: true });
@@ -45,8 +50,9 @@ test("build and compare: a fake upstream round-trips, and drift, extra files and
   writeFileSync(join(up, "skills/systematic-debugging/SKILL.md"), upstreamText("skills/systematic-debugging/SKILL.md"));
   assert.deepEqual(PATHS.sort(), ["LICENSE", "skills/brainstorming", "skills/systematic-debugging"]);
 
-  const a = mkdtempSync(join(tmpdir(), "sp-a-"));
-  const b = mkdtempSync(join(tmpdir(), "sp-b-"));
+  assert.deepEqual([...PATHS].sort(), ["LICENSE", "skills/brainstorming", "skills/systematic-debugging"]);
+  const a = temp("sp-a-");
+  const b = temp("sp-b-");
   build(up, a, PIN);
   build(up, b, PIN);
   assert.deepEqual(compare(a, b), []);
@@ -60,4 +66,23 @@ test("build and compare: a fake upstream round-trips, and drift, extra files and
     "mode differs: skills/brainstorming/scripts/start-server.sh",
     "not upstream: extra.md",
   ]);
+});
+
+test("parseArgs: --check and --ref <ref>; a missing or option-like ref, or an unknown argument, is refused", () => {
+  assert.deepEqual(parseArgs([]), { check: false, ref: null });
+  assert.deepEqual(parseArgs(["--check"]), { check: true, ref: null });
+  assert.deepEqual(parseArgs(["--ref", "v7.1.0"]), { check: false, ref: "v7.1.0" });
+  assert.throws(() => parseArgs(["--ref"]), /needs a tag/);
+  assert.throws(() => parseArgs(["--ref", "--check"]), /needs a tag/);
+  assert.throws(() => parseArgs(["--chek"]), /unknown argument: --chek/);
+});
+
+test("gitEnv: drops the variables that point git at another repository, keeps the rest", () => {
+  const env = gitEnv({ GIT_DIR: "/r/.git", GIT_WORK_TREE: "/r", GIT_INDEX_FILE: "/r/i", GIT_SSL_CAINFO: "/ca", HOME: "/h" });
+  assert.deepEqual(env, { GIT_SSL_CAINFO: "/ca", HOME: "/h" });
+});
+
+test("upstreamNote: a pin made from a bare commit names the commit once", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+  assert.match(upstreamNote({ ref: sha, commit: sha }, []), new RegExp(`\\*\\*Pin:\\*\\* \`${sha}\`\n`));
 });

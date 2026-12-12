@@ -14,16 +14,6 @@ jobs:
       - run: node --test scripts/*.test.mjs
       - run: node scripts/check.mjs
 
-  superpowers:
-    # lead-plan's copy of obra/superpowers must equal upstream at the pin plus the script's edits.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node scripts/sync-superpowers.mjs --check
-
   statechart:
     runs-on: ubuntu-latest
     steps:

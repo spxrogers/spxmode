@@ -1,0 +1,22 @@
+name: superpowers
+
+# lead-plan's copy of obra/superpowers must equal upstream at the pin plus the edits in
+# scripts/sync-superpowers.mjs. It fetches from GitHub, so it runs only when the copy or the
+# script changes, and retries once so a network blip does not fail the PR.
+
+on:
+  pull_request:
+    paths:
+      - "skills/lead-plan/superpowers/**"
+      - "scripts/sync-superpowers.mjs"
+      - ".github/workflows/superpowers.yml"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/sync-superpowers.mjs --check || { sleep 30; node scripts/sync-superpowers.mjs --check; }
