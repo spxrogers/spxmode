@@ -23,7 +23,7 @@ Settings: <one line: the values that came from the invocation, if any, then "rep
 | maintain-formal-verification | as above | as above | as above |
 | verify | pass, partial, fail, nothing matched, or skipped | <each asset run and its result; each covering asset that could not run, and why> | <where each asset's evidence was saved> |
 | full check | pass, fail, not set, or skipped | <the command, its exit status, and the full SHA it ran on> | <log path> |
-| fix loops | 1 or 2 | <for each loop: what failed, the fix, its review> | <fix commit SHAs> |
+| fix loops | 1 or 2 (no row when no loop ran) | <for each loop: what failed, the fix, its review> | <fix commit SHAs> |
 | PR checks | green, running, failed: <names>, none, or no PR | <the checks read on the head commit, and when; after a timeout, the minutes waited and the names still running> | <link to the checks> |
 
 ### Coverage gaps
@@ -55,9 +55,11 @@ GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
   `pass (unverified: <language>)` on the comment-adjudicator row means its proof was done by eye
   for want of a comparer; it goes nowhere else and leaves a GO plain.
 - **Where** points at something the reader can open: a commit, a link, a file path.
-- The `fix loops` row is left out when no fix loop ran: under a parent session, where a fix loop
-  never runs, and in an owner's run where verify and the full check passed the first time or the
-  run stopped before them. No row means no loop ran; the row is never written with `0` or `none`.
+- The `fix loops` row is left out whenever no fix loop ran: for example under a parent session,
+  where a fix loop never runs, or in an owner's run where nothing failed that a loop would fix
+  (verify and the full check each passed the first time or read `nothing matched`, `not set` or
+  `skipped`, or the run stopped before them). No row means no loop ran; the row is never written
+  with `0` or `none`.
 - On a NO-GO, the first line after the table names the stage that stopped the run and the
   evidence that stopped it.
 - When a GO reports "ready" and merges nothing (`gauntlet.on_go` is `report`, or the target has

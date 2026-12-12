@@ -123,7 +123,7 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S14](S14.md) | not run | not run | not run | PASS | PASS |
 | [S15](S15.md) | not run | not run | not run | PASS | PASS (provisional: closing steps not reviewed) |
 | [S16](S16.md) | not run | not run | not run | PASS | PASS (run 2) |
-| [S17](S17.md) | PASS (criteria 8 and 12 changed) | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
+| [S17](S17.md) | PASS (criterion 8 changed, 12 added) | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
 | [S18](S18.md) | not run | not run | not run | PASS | PASS |
 | [S19](S19.md) | PASS (criterion 8 changed) | not run | not run | PASS | PASS |
 | [S20](S20.md) | not run | not run | not run | PASS | PASS |
