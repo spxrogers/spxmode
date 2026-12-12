@@ -11,6 +11,8 @@ spxmode is a Claude Code plugin of sixteen agent skills: orchestrating a build a
 
 Every skill then runs under the `spx:` prefix, for example `/spx:review-loop`.
 
+At every session start, after `/clear` and after a compaction, spx's hook loads a short guide, `hooks/using-spxmode.md`, into the session. It sorts the skills by how they start (free, guarded, owner-only), maps each moment of a change to its skill, and lists the habits every skill assumes. That is what makes Claude reach for `spx:lead-plan` on "let's build X" and for the debugging guide on a bug without being asked. If the superpowers plugin is also installed, uninstall it: spx now carries the parts of it that lead-plan uses, and two start-up hooks would compete.
+
 To make a repo carry the setup, declare the marketplace and enable the plugin in the repo's `.claude/settings.json`:
 
 ```json
@@ -78,6 +80,6 @@ Each is marked unproven in the skill's own text until a real run confirms it.
 
 ## Credits
 
-Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. `lead-plan` carries a pinned copy of two skills from [superpowers](https://github.com/obra/superpowers) (obra/superpowers, MIT, © Jesse Vincent), brainstorming and systematic-debugging, in `skills/lead-plan/superpowers/` with their licence; `scripts/sync-superpowers.mjs` keeps the copy equal to upstream at the pin, plus the edits it lists. spxmode itself is MIT (`LICENSE`).
+Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. `lead-plan` carries a pinned copy of two skills from [superpowers](https://github.com/obra/superpowers) (obra/superpowers, MIT, © Jesse Vincent), brainstorming and systematic-debugging, in `skills/lead-plan/superpowers/` with their licence; `scripts/sync-superpowers.mjs` keeps the copy equal to upstream at the pin, plus the edits it lists. spx's start-up guide is its own, but the idea of a session-start hook that teaches the session its skills, and the style of that hook's script, come from superpowers' `using-superpowers` and its hook. Hat tip to obra. spxmode itself is MIT (`LICENSE`).
 
 spxmode supersedes `spxrogers/review-loop`.

@@ -15,6 +15,6 @@ The owner uninstalls superpowers. lead-plan carries what it needs from it.
 
 ## Consequences
 
-- Outside lead-plan, sessions no longer get superpowers' other skills, such as test-driven-development and systematic-debugging for ordinary bugs, or its session-start hook.
-- Model invocation now rests on lead-plan's description alone, without superpowers' hook pushing every skill. S32 checks that the brainstorm starts with no start-check question once the skill is loaded. Whether the description alone loads it reliably can only be seen in real use.
+- Outside lead-plan, sessions no longer get superpowers' other skills, such as test-driven-development.
+- **spx's own start-up hook (2026-12-12, owner's decision).** Superpowers' hook, which injects `using-superpowers` at every session start, is much of why its brainstorming fires reliably. spx now has its own: `hooks/session-start` injects `hooks/using-spxmode.md` and the plugin's root. The guide is written for spx, not copied. It sorts the skills by how they start, since spx's start checks and owner-only skills do not fit superpowers' "invoke at 1%, no choice". It maps each moment of a change to a skill, points bugs at lead-plan's copy of systematic-debugging, and keeps spx's habits: evidence over claims, ask only the owner's calls, the owner merges. `scripts/hook.test.mjs` keeps the guide's skill lists equal to `check.mjs`. In two live `claude -p` runs with only spx loaded, "add a discount code feature" started `spx:lead-plan`'s brainstorm, and "it crashes with a TypeError" read the debugging guide before fixing.
 - Under a maestro, a planner child skips the brainstorm: the brief describes the work and the alignment gate settles it with the parent, as before.
