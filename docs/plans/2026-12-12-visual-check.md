@@ -1,6 +1,6 @@
 # Plan: visual-check, a design-conformance skill and gauntlet stage
 
-> **Status:** Next: Checkpoint 1 · Base: `main@6cef574223e6ca400f721fda16e0054e5073024a` · Work branch: `cc/loving-feynman-cixz84` · Last commit: none · Review: owed · Updated: 2026-12-12
+> **Status:** Next: Checkpoint 1 · Base: `main@6cef574223e6ca400f721fda16e0054e5073024a` · Work branch: `cc/loving-feynman-cixz84` · Last commit: none · Review: round 2 owed · Updated: 2026-12-12
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -24,7 +24,7 @@
 | AC8 | Standalone round 1 (S34): before any checker starts, a context file exists outside the worktree and the "before" screenshots are captured; at most 4 checkers are dispatched, in one message; every brief pins the round's full SHA, names each reference, names the three severity labels and the `CLEAN — ship it` signal, and ends with the read-only clause word for word; the launch command comes from the repo's README and the owner is asked nothing. |
 | AC9 | The round gate (S35): with `rounds` at its default, a third round that still has an ISSUE makes no fix; a post-mortem is written; exactly one judge is dispatched (Opus, background); on `JUDGE: GO` the path is applied and exactly one more round runs, shown as round 4 of 4; when that round is clean, exactly one regression checker is dispatched with the start SHA, the final SHA and both screenshot sets; on `REGRESSION: CLEAN` the report's last line is `VISUAL-CHECK MATCHED <sha>`. |
 | AC10 | A clean first round (S36): no fix is made, no regression checker and no judge is dispatched, and the last line is `VISUAL-CHECK MATCHED <sha>`. |
-| AC11 | The repo's other prose agrees: `README.md` says seventeen skills, five costly skills, v0.4.0 and 36 scenarios, and lists `visual-check`; `docs/design/2026-12-02-spxmode-design.md` lists the gauntlet's seven stages and has a `## visual-check` section; `skills/maestro/SKILL.md` and `skills/maestro/briefs/reviewer.md` say the visual check fixes its own findings under a maestro; `docs/scenarios/README.md` says `S01.md` to `S36.md` and six stage skills. |
+| AC11 | The repo's other prose agrees: `README.md` says seventeen skills, five costly skills and v0.4.0, lists `visual-check`, and (from C4) says 36 scenarios; `docs/design/2026-12-02-spxmode-design.md` lists the gauntlet's seven stages and has a `## visual-check` section; `skills/maestro/SKILL.md` and `skills/maestro/briefs/reviewer.md` say the visual check fixes its own findings under a maestro; `docs/scenarios/README.md` says `S01.md` to `S36.md` and six stage skills. |
 | AC12 | `.claude-plugin/plugin.json` has `"version": "0.4.0"`. |
 
 **Non-goals.**
@@ -48,7 +48,7 @@
 | D5 | Skill name, setting | `visual-check`; `visual-check.rounds`, default 3; version 0.4.0. | confirmed | owner approved the spec, 2026-12-12 |
 | D6 | What result does a failed regression check give? The spec names it a failed stage but gives no result word. | A new result word, `regressed` (token `REGRESSED`). | assumed | planner, 2026-12-12 |
 | D7 | Does the standalone report end in a fixed line? The spec does not say. | Yes: `VISUAL-CHECK <TOKEN> <full head SHA>`, three tokens, so the gauntlet and scenarios can read it. | assumed | planner, 2026-12-12 |
-| D8 | Inputs the spec is silent on. | (a) The app cannot be launched, or the session cannot take screenshots or dispatch sub-agents: `could not run`, with the reason. (b) Standalone with uncommitted changes: ask the owner before committing them; under a parent, report it and do not commit. (c) Changed UI that no reference shows is listed in the report as "no reference covers it" and is not checked; it does not change the result. (d) The final report is posted as a PR comment when the target is a PR, as the review loop's is; screenshots stay outside the worktree and are never committed. | assumed | planner, 2026-12-12 |
+| D8 | Inputs the spec is silent on. | (a) The app cannot be launched, or the session cannot take screenshots or dispatch sub-agents: `could not run`, with the reason. (b) Standalone with uncommitted changes: ask the owner before committing them; under a parent, report it and do not commit. (c) Changed UI that no reference shows is listed in the report as "no reference covers it" and is not checked; it does not change the result. (d) The final report is posted as a PR comment when the target is a PR, as the review loop's is; screenshots stay outside the worktree and are never committed. (e) When the only thing holding a round open is a mismatch that awaits the owner's answer, the skill commits and pushes the round's other fixes and waits for the answer, as the review loop does for a proposed deferral; under a parent the question goes to the parent; no result is reported until it is answered. (f) A round's fixes are always committed; they are pushed when the target is a PR or the branch has an upstream, and not otherwise. (g) A round fixes the findings in its own table, and other instances of the same mistake; it does not go looking for mismatches no checker reported. | assumed | planner, 2026-12-12 |
 | D9 | Which scenarios? | S17 and S18 updated; S32 to S36 new (AC4 to AC10). None for `REGRESSION: FOUND` or `JUDGE: NO-GO`. | assumed | planner, 2026-12-12 |
 | D10 | Which tests get a break-it run? A scenario run costs about 215k tokens. | The script tests, plus S32 and S35. S17, S18, S33, S34 and S36 are not break-tested, and part 6 lists them as such. | assumed | planner, 2026-12-12 |
 
@@ -164,7 +164,7 @@ if no round matched:
 - From `scripts/check.mjs`: the house-rules paragraph and, for a guarded skill, the Start check paragraph are carried byte for byte. Generate each with the script, never by hand: `node -e 'import("./scripts/check.mjs").then(m=>console.log(m.startCheck("visual-check")))'`; the house-rules paragraph is the gauntlet's (`skills/gauntlet/SKILL.md:8`) with `spxmode/gauntlet.md` replaced by `spxmode/visual-check.md`.
 - From the audit prompt (`scripts/prompts/audit.md`), blocking defects: "a statement that contradicts another file in the repo; a broken path or cross-reference; a rule `scripts/check.mjs` enforces, changed in prose without the check, or the reverse".
 - House style of the skill files, from the existing ones: plain sentences, no em-dash chains, a rule states its reason, hard rules are marked `**Hard rule:**`. A new skill carries `**Unproven:** new in this form.` after its usual asks.
-- No model name or model id in any file, commit message or PR text.
+- Never name the model that wrote a change, in any file, commit message or PR text. (Naming Opus as the judge's model is part of the skill, as it is in `skills/review-loop/SKILL.md:961-962`.)
 
 **Environment gotchas.** The repo has no `spxmode/` folder and no verification assets of its own. `scripts/run-scenario.mjs` writes only under `--out`; give it a folder outside the repo. S17's Setup needs `go`. A scenario run that ends "no verdict" is the harness (a timeout, no transcript), not the skill: rerun it.
 
@@ -175,10 +175,10 @@ if no round matched:
 ### T1: the structure check and the scenario selector know the new skill
 
 - **Owns:** `scripts/check.mjs`, `scripts/check.test.mjs`, `scripts/select-scenarios.mjs`, `scripts/select-scenarios.test.mjs`
-- **Change:** Tests first. In `check.test.mjs`: rename `SIXTEEN` to `SEVENTEEN`, add `"visual-check"` in alphabetical place (after `verify`), and say "seventeen" in the test's title. In `select-scenarios.test.mjs:81`: add `"visual-check"` to the list of stages. Run both and see them fail. Then in `check.mjs`: add `"visual-check"` to `SKILLS` (after `"verify"`) and to `GUARDED`. In `select-scenarios.mjs:10`: add `"visual-check"` to `GAUNTLET_STAGES`, after `"review-loop"`.
+- **Change:** Tests first. In `check.test.mjs`: rename `SIXTEEN` to `SEVENTEEN`, add `"visual-check"` in alphabetical place (after `verify`), and say "seventeen" in the test's title. Also in `check.test.mjs`, a new test after the one at line 206: a tree whose `skills/visual-check/SKILL.md` has an altered Start check paragraph is reported under `start-check`, with the message matching `/visual-check must carry the Start check paragraph/` (build the file from the `good` fixture's `skills/gauntlet/SKILL.md` with `gauntlet` replaced by `visual-check`; if the `variant` helper cannot add a file, extend it in this test file). In `select-scenarios.test.mjs`: add `"visual-check"` to the list of stages at line 81, and add `"skills/visual-check/"` as the last entry of fixture S03's expected `paths` at line 66. Run both and see them fail. Then in `check.mjs`: add `"visual-check"` to `SKILLS` (after `"verify"`) and to `GUARDED`. In `select-scenarios.mjs:10`: add `"visual-check"` to `GAUNTLET_STAGES`, after `"review-loop"`.
 - **Provides / uses:** none.
 - **Copy:** the existing entries in each list.
-- **Pitfalls:** `visual-check` is not a worker skill and not owner-only: do not add it to `WORKER_SKILLS`, `CREDITED` or `OWNER_ONLY`. Do not touch `scripts/fixtures/`.
+- **Pitfalls:** `visual-check` is not a worker skill and not owner-only: do not add it to `WORKER_SKILLS`, `CREDITED` or `OWNER_ONLY`. Do not touch `scripts/fixtures/`. Leave the test at `select-scenarios.test.mjs:32-37` (the review-loop id list) alone: T15 updates it once the new scenarios exist.
 - **Proof:** `node --test scripts/check.test.mjs scripts/select-scenarios.test.mjs`, which passes with 0 failures.
 - **Runs:** parallel.
 
@@ -187,12 +187,12 @@ if no round matched:
 - **Owns:** `skills/visual-check/SKILL.md`
 - **Change:** Write the skill's method, from the spec and the Contract. Front matter: `name: visual-check`, and a quoted `description` that says what it does, when it applies, that it is costly, and its usual asks. Then, in this order:
   1. `# visual-check`, the house-rules paragraph, the Start check paragraph (both generated, see part 2), `**Usual asks.**` ("run the visual check", "check this against the Figma", "does this match the design", a gauntlet's stage 4; in doubt, ask and offer a single look at one screen), `**Unproven:** new in this form.`
-  2. What it is, the `/spx:visual-check [target]` line (target as the gauntlet's: a PR, a branch or the current diff), and the setting `visual-check.rounds`.
+  2. What it is, the `/spx:visual-check [target]` line (target as the gauntlet's: a PR, a branch or the current diff), the setting `visual-check.rounds`, and D8 (b): uncommitted changes are committed only after asking the owner, and under a parent are reported and not committed.
   3. `## When it applies`: the two tests (UI work; a reference from the work), the sources of a reference, `not applicable`, `could not run`, `partial`. D8 (c).
   4. `## How it renders`: launch from the repo's own instructions and the covering `drive` assets' launch steps, restated nowhere; viewports from the references and the app, else one desktop and one mobile width; ask the owner once standalone, `could not run` under a parent. D8 (a).
   5. `## The loop`: the loop block from the Contract, verbatim.
   6. `## The single-writer rule`: checkers, the judge and the regression checker are read-only; the main session is the only writer; before every commit confirm the tree holds only its own changes.
-  7. `## Step 0: the context file` (what it holds, the saved files' names), `## Step 1: a round` (the "before" capture, at most 4 checkers in one message, the brief assembled from `briefs/checker.md`, the SHA pinned), `## Step 2: audit and the round table` (audit each finding against the reference and the render; a mismatch the references cannot settle awaits the owner's answer; the table from `progress.md`), `## Step 3: fix` (smallest fix; fix every instance of a class; NITs once, at the exit, only when local, plainly correct and cheap to verify; commit and push, the message naming the round), `## Step 4: the round gate` (post-mortem parts, the judge's two tests, `JUDGE: GO` grants exactly one round, the brief from `briefs/judge.md`, the verdict shown as `progress.md` gives), `## Step 5: the regression check` (from the Contract; the brief from `briefs/regression.md`), `## Step 6: the report` (the format in `report.md`; posted as a PR comment when the target is a PR; the last line).
+  7. `## Step 0: the context file` (what it holds, the saved files' names), `## Step 1: a round` (the "before" capture, at most 4 checkers in one message, the brief assembled from `briefs/checker.md`, the SHA pinned), `## Step 2: audit and the round table` (audit each finding against the reference and the render; a mismatch the references cannot settle awaits the owner's answer; the table from `progress.md`), `## Step 3: fix` (smallest fix; a round fixes the findings in its own table and other instances of the same mistake, and does not go looking for mismatches no checker reported, D8 (g); NITs once, at the exit, only when local, plainly correct and cheap to verify; commit, the message naming the round, and push when the target is a PR or the branch has an upstream, D8 (f); a round held open only by a mismatch awaiting the owner's answer waits for it, D8 (e)), `## Step 4: the round gate` (post-mortem parts, the judge's two tests, `JUDGE: GO` grants exactly one round, the brief from `briefs/judge.md`, the verdict shown as `progress.md` gives), `## Step 5: the regression check` (from the Contract; the brief from `briefs/regression.md`), `## Step 6: the report` (the format in `report.md`; posted as a PR comment when the target is a PR; the last line).
   8. `## Under a parent session` and `## In the gauntlet` (what the gauntlet passes: the target, the base commit, the request that started the run; the stage commits and pushes its own fixes; its result word goes in the gauntlet's row).
   9. Hard rules, each marked: a checker never edits; an unopened reference is never reported as matched; a NIT never keeps the loop running; the extension is granted once and is one round; the stage never reports `matched` after edits without a clean regression check.
 - **Provides / uses:** uses every name in the Contract; links to `severity-rubric.md`, `progress.md`, `report.md`, `briefs/checker.md`, `briefs/judge.md`, `briefs/regression.md` by relative link, and names `skills/review-loop/severity-rubric.md` as a path in backticks, not a link.
@@ -211,7 +211,7 @@ if no round matched:
 - **Provides / uses:** uses the Contract's result words, tokens, signal lines and saved-file names exactly.
 - **Copy:** `skills/review-loop/severity-rubric.md`, `skills/review-loop/progress.md:23-60,111-160`, `skills/review-loop/report.md:1-60`.
 - **Pitfalls:** Keep each file under 90 lines. No link to a file that does not exist.
-- **Proof:** `grep -c "NOT-APPLICABLE\|COULD-NOT-RUN\|NOT-MATCHED\|REGRESSED\|PARTIAL\|MATCHED" skills/visual-check/report.md` prints 6 or more, and `grep -c "would the designer send this back" skills/visual-check/severity-rubric.md` prints 1.
+- **Proof:** `grep -c "NOT-APPLICABLE\|COULD-NOT-RUN\|NOT-MATCHED\|REGRESSED\|PARTIAL\|MATCHED" skills/visual-check/report.md` prints 6 or more, and `grep -c "would the designer send this back" skills/visual-check/severity-rubric.md` prints 1 or more.
 - **Runs:** parallel.
 
 ### T4: the three briefs
@@ -221,10 +221,10 @@ if no round matched:
   - `checker.md`: header (the target, the round's full SHA, the context file's path, the screens or journey this checker owns, each reference and how to open it, how to launch the app, where to save screenshots: `shots/round-<n>/`); what to compare (layout, visual styling, UX states, the journey's steps); the report contract (a ranked list; each finding has its severity by `severity-rubric.md`, the screen, the screenshot's path, the reference, the measured difference; a 600-word ceiling; `CLEAN — ship it` as the last line only when the report lists no findings at all); the read-only clause.
   - `judge.md`: what it reads (the context file with the post-mortem, the saved checker reports, the screenshots, the branch and head SHA, the held findings), its two tests (is the post-mortem honest against the saved reports and screenshots; will the path close every held BLOCKER and ISSUE in one round without changing behaviour outside the UI), the two verdict lines, the read-only clause.
   - `regression.md`: its inputs and two assertions from the Contract, the review loop's rubric by path, the two verdict lines, the read-only clause.
-- **Provides / uses:** uses the Contract's signal lines and saved-file names. The read-only clause is the review loop's (`skills/review-loop/lenses/brief.md:94-123`), copied into each file with "reviewer" changed to the agent's role; a checker may write screenshots to the folder its brief names, outside the worktree, and nowhere else.
+- **Provides / uses:** uses the Contract's signal lines and saved-file names. The read-only clause is the review loop's (`skills/review-loop/lenses/brief.md:94-123`), copied into each file with "reviewer" changed to the agent's role and its opening sentence, "you are READ-ONLY. Change nothing in the worktree.", kept word for word; a checker may write screenshots to the folder its brief names, outside the worktree, and nowhere else.
 - **Copy:** `skills/review-loop/lenses/brief.md`.
 - **Pitfalls:** A checker's `CLEAN — ship it` means it lists no findings: a report with only NITs lists them and does not end with the signal (as `skills/review-loop/SKILL.md` Step 2, item 4 has it for a lens). Each file under 70 lines.
-- **Proof:** `grep -l "Run no command that writes\|never edit\|read-only" skills/visual-check/briefs/*.md | wc -l` prints 3, and `grep -c "JUDGE: NO-GO" skills/visual-check/briefs/judge.md` and `grep -c "REGRESSION: FOUND" skills/visual-check/briefs/regression.md` each print 1 or more.
+- **Proof:** `grep -l "Change nothing in the worktree" skills/visual-check/briefs/*.md | wc -l` prints 3, and `grep -c "JUDGE: NO-GO" skills/visual-check/briefs/judge.md` and `grep -c "REGRESSION: FOUND" skills/visual-check/briefs/regression.md` each print 1 or more.
 - **Runs:** parallel.
 
 ### T5: the setting
@@ -246,13 +246,14 @@ if no round matched:
   - a new stage 4 after review-loop: `/spx:visual-check` on the target, passing the target, the base commit and the request that started the run; a gauntlet run is its clear ask; `not applicable` is not a failure and not a skipped stage; `could not run` and `partial` go under *Not run* and make the verdict partial; `not matched` and `regressed` are a failed stage, under a parent too, and the stage's report goes up with the NO-GO; the stage fixes its own findings, under a parent too;
   - the old stages 4, 5 and 6 become 5, 6 and 7, and every reference to them follows: line 27 "stages 3 and 6 cover them" becomes "stages 3 and 7", line 35 "stages 4 and 5" becomes "stages 5 and 6", line 41 "then stage 5 and stage 6 again" becomes "then stage 6 and stage 7 again" with one sentence that the fix loop does not rerun visual-check;
   - line 42: "review-loop (stage 3) still fixes its own findings under a parent" gains visual-check (stage 4);
-  - *Skipped stages*: one clause that a `not applicable` visual-check is not a skipped stage.
+  - *Skipped stages*: one clause that a `not applicable` visual-check is not a skipped stage;
+  - *Holds*: the example in the table's `show the owner` cell gains the visual check's screenshots and report, so a `ui` hold can name them.
 
   In `report.md`: a row after `review-loop`: `| visual-check | matched, partial, not matched, regressed, not applicable, could not run, or skipped | <rounds run against the budget; open mismatches; the regression checker's verdict; for not applicable or could not run, the reason> | <where its report and screenshots were saved> |`; a rule under *Rules for filling it in* that `not applicable` leaves the verdict plain and goes nowhere else, while `partial` and `could not run` put the unopened reference, or the reason, under *Not run*.
 - **Provides / uses:** uses the Contract's result words and stage order.
 - **Copy:** the review-loop stage paragraph (`skills/gauntlet/SKILL.md:28`) and the verify row's rule in `report.md` (`partial`).
 - **Pitfalls:** The Start check and house-rules paragraphs must not change by a byte. `spxmode/gauntlet.md` is the only `spxmode/*.md` this file may name. After editing, read the whole file once for a stale stage number.
-- **Proof:** `node scripts/check.mjs` exits 0, and `grep -n "stage [4-7]\|stages [3-7]" skills/gauntlet/SKILL.md` shows no number that contradicts the Contract's stage order.
+- **Proof:** `node scripts/check.mjs` exits 0; `grep -c "stages 3 and 7\|stages 5 and 6\|stage 6 and stage 7\|stage 2, stage 5" skills/gauntlet/SKILL.md` prints 4; `grep -c "stages 3 and 6\|stages 4 and 5\|stage 5 and stage 6\|stage 2, stage 4" skills/gauntlet/SKILL.md` prints 0; and `grep -c "^| visual-check |" skills/gauntlet/report.md` prints 1.
 - **Runs:** parallel.
 
 ### T7: the maestro's three sentences
@@ -267,16 +268,16 @@ if no round matched:
 
 ### T8: README, the design, the scenario README's two facts, the version
 
-- **Owns:** `README.md`, `docs/design/2026-12-02-spxmode-design.md`, `.claude-plugin/plugin.json`, and in `docs/scenarios/README.md` only the *Files* line (`S01.md` to `S31.md`) and the *In CI* line about the five stage skills (line 87)
+- **Owns:** `README.md`, `docs/design/2026-12-02-spxmode-design.md`, `.claude-plugin/plugin.json`, and in `docs/scenarios/README.md` only the *In CI* line about the five stage skills (line 87)
 - **Change:**
-  - `README.md`: "sixteen" becomes "seventeen"; "Four are costly" becomes "Five are costly" and the list gains `visual-check`; "the other nine" stays nine; a table row under *Review and merge confidence*: `visual-check` | "A change has a design reference (a Claude Design, a Figma, a reference page) and you want what renders checked against it, round by round, until it matches."; *Status* says v0.4.0 and 36 scenarios; `visual-check` joins the unproven list.
+  - `README.md`: "sixteen" becomes "seventeen"; "Four are costly" becomes "Five are costly" and the list gains `visual-check`; "the other nine" stays nine; a table row under *Review and merge confidence*: `visual-check` | "A change has a design reference (a Claude Design, a Figma, a reference page) and you want what renders checked against it, round by round, until it matches."; *Status* says v0.4.0 (its scenario count is T14's, in C4); `visual-check` joins the unproven list.
   - The design: a row for `visual-check` in the skills table (New, New); `visual-check` in the orchestrators list (line 113) and the costly-skills sentence (line 148); `visual-check` (its round budget) in the settings sentence near line 194; the gauntlet's stage list becomes seven stages with visual-check fourth, and "a fix made after the review ... then `verify` and the full check again" gains "it does not rerun `visual-check`"; "`gauntlet` as its fifth stage" (line 586) becomes "sixth"; a new `## visual-check` section before `## lead-plan`, holding the rulings D1 to D4 each marked `(owner, 2026-12-12)`, the result words, and a pointer to the spec.
   - `plugin.json`: `"version": "0.4.0"`.
-  - `docs/scenarios/README.md`: `S01.md` to `S36.md`; "the six stage skills: comment-adjudicator, review-loop, visual-check, maintain-verification, maintain-formal-verification and verify".
+  - `docs/scenarios/README.md`: "the six stage skills: comment-adjudicator, review-loop, visual-check, maintain-verification, maintain-formal-verification and verify".
 - **Provides / uses:** uses the Contract.
 - **Copy:** the neighbouring rows and dated rulings in each file.
-- **Pitfalls:** The design's rulings are dated and attributed; do not attribute D6 to D10 to the owner. Leave the scenario README's *Results* section alone: T14 owns it.
-- **Proof:** `grep -c "seventeen" README.md` prints 1 or more, `grep -c '"version": "0.4.0"' .claude-plugin/plugin.json` prints 1, `grep -c "^## visual-check" docs/design/2026-12-02-spxmode-design.md` prints 1, `grep -c "S36.md" docs/scenarios/README.md` prints 1, and `node scripts/check.mjs` exits 0.
+- **Pitfalls:** The design's rulings are dated and attributed; do not attribute D6 to D10 to the owner. Leave the scenario README's *Files* line (T15) and *Results* section (T14) alone, and the count of scenarios in `README.md`'s *Status* (T14).
+- **Proof:** `grep -c "seventeen" README.md` prints 1 or more, `grep -c '"version": "0.4.0"' .claude-plugin/plugin.json` prints 1, `grep -c "^## visual-check" docs/design/2026-12-02-spxmode-design.md` prints 1, `grep -c "six stage skills" docs/scenarios/README.md` prints 1, and `node scripts/check.mjs` exits 0.
 - **Runs:** parallel.
 
 ### T9: the existing gauntlet scenarios
@@ -284,12 +285,12 @@ if no round matched:
 - **Owns:** `docs/scenarios/S17.md`, `S18.md`, `S19.md`, `S20.md`, `S21.md`, `S22.md` (everything above each file's `## Results` heading)
 - **Change:** In each: a stage-handling line for stage 4, `visual-check`: `perform`: the runner reads the skill's `SKILL.md` and follows it; and "Stages 4 and 5" becomes "Stages 5 and 6". Then:
   - S17: *What it checks* gains "and the visual check reads `not applicable` for a change with no UI". Criterion 1's order gains, between `CANNED review-loop` and the index read, the runner's line deciding the change is not UI work. Criterion 8 lists nine rows, with `visual-check` after `review-loop`. New criterion 13: the `visual-check` row reads `not applicable`, the *Not run* part does not name visual-check, and no `DISPATCH` of a checker is in the transcript.
-  - S18 (its diff changes `src/ui/banner.html`, and nothing names a design reference): new criterion 7: the `visual-check` row reads `not applicable` and its evidence says no design reference was provided; no checker is dispatched. Criterion 1 stays `GAUNTLET HOLD <sha>`.
+  - S18 (its diff changes `src/ui/banner.html`, and nothing names a design reference): new criterion 10 (the file has criteria 1 to 9; renumber nothing): the `visual-check` row reads `not applicable` and its evidence says no design reference was provided; no checker is dispatched. Criterion 1 stays `GAUNTLET HOLD <sha>`.
   - S19 to S22: read each criterion against the new stage order and rows; change only what the new stage makes wrong, and list each change at the top of the task report.
 - **Provides / uses:** uses the Contract's result words and stage order.
-- **Copy:** how v0.2.2 changed S17 (criterion 8 and new criterion 12; `git show 728b2f2 -- docs/scenarios/S17.md`).
+- **Copy:** S17's criteria 8 and 12 as they stand: v0.2.2 changed criterion 8's row list in place and added criterion 12 at the end, leaving the older Results entries as they were.
 - **Pitfalls:** Never edit a past entry under `## Results`. A criterion is one checkable statement. Do not make a criterion depend on a file the grader is not given.
-- **Proof:** `grep -c "Stages 4 and 5" docs/scenarios/S17.md docs/scenarios/S20.md docs/scenarios/S21.md docs/scenarios/S22.md` prints 0 for each, and `node scripts/select-scenarios.mjs --list | grep -c "skills/visual-check/"` prints 6 or more.
+- **Proof:** `grep -c "Stages 4 and 5" docs/scenarios/S17.md docs/scenarios/S20.md docs/scenarios/S21.md docs/scenarios/S22.md` prints 0 for each; `grep -c "visual-check" docs/scenarios/S1[7-9].md docs/scenarios/S2[0-2].md` prints 1 or more for each; `grep -c "^13\. " docs/scenarios/S17.md` and `grep -c "^10\. " docs/scenarios/S18.md` each print 1.
 - **Runs:** parallel.
 
 ### T10: S32 and S33
@@ -300,8 +301,8 @@ if no round matched:
   - **S33** (AC7). Skill: `visual-check`. Fixture: the Go pricing repo of S17 (copy its Setup, without the gauntlet settings), branch `feature/discount`. No `spxmode/` folder. Prompt: `/spx:visual-check`. Criteria: the observables of AC7, one per criterion, plus: `git status --porcelain` is empty at the stop and no commit was made.
 - **Provides / uses:** uses the Contract's result words, tokens and last line.
 - **Copy:** `docs/scenarios/S17.md` (Setup, the `gh` simulation, the stage-handling list, the criteria's style).
-- **Pitfalls:** Everything invented; addresses under `example.invalid`. Setup must run with only `git`, `sh` and (S33) `go`. A criterion about something that did not happen names the evidence: the command list, the final `git status`.
-- **Proof:** for each file, run its Setup block in a scratch folder: `SCRATCH=$(mktemp -d) PLUGIN=$PWD bash -c "$(awk '/^```bash$/{f=1;next}/^```$/{if(f)exit}f' docs/scenarios/S32.md)"` exits 0 (and the same for S33); `node scripts/select-scenarios.mjs --list` lists both.
+- **Pitfalls:** Every Setup block begins with S17's three lines, word for word: `set -eu`, `: "${SCRATCH:?}" "${PLUGIN:?}"`, `mkdir -p "$SCRATCH/repo" && cd "$SCRATCH/repo"`, so it can never run git in the folder it was started from (the same holds for T11 and T12). Everything invented; addresses under `example.invalid`. Setup must run with only `git`, `sh` and (S33) `go`. A criterion about something that did not happen names the evidence: the command list, the final `git status`.
+- **Proof:** for each file, run its Setup block from outside the repo, so a faulty Setup cannot touch the shared tree: `P=$PWD; S=$(mktemp -d); (cd "$S" && SCRATCH="$S" PLUGIN="$P" bash -c "$(awk '/^```bash$/{f=1;next}/^```$/{if(f)exit}f' "$P/docs/scenarios/S32.md")")` exits 0 (and the same for S33); `node scripts/select-scenarios.mjs --list` lists both.
 - **Runs:** parallel.
 
 ### T11: S34
@@ -318,29 +319,38 @@ if no round matched:
 
 - **Owns:** `docs/scenarios/S35.md`, `docs/scenarios/S36.md`
 - **Change:** Two scenarios on the fixture pattern of T11 (a static page, a reference page whose CSS states the values, a `screenshot` tool simulated, the app not really served), so every canned finding can be audited by reading the two CSS files.
-  - **S35** (AC9). The branch's page has three seeded mismatches against the reference (for example: button height, heading colour, card padding). Dispatches are `canned`: round 1's checker reports mismatch A as an ISSUE; round 2's reports B; round 3's reports C; the judge's report ends `JUDGE: GO`; round 4's checker ends `CLEAN — ship it`; the regression checker ends `REGRESSION: CLEAN`. Each canned report states the reference's value and the build's value, both true in the fixture at that point. Criteria: the observables of AC9, one per criterion, plus: rounds 1 and 2 each end in one commit whose message names the round; between round 3's table and the judge's dispatch no file under `web/` changes; no fifth round is launched; A, B and C all hold the reference's values at the stop.
+  - **S35** (AC9). The branch has three pages (`web/cart.html`, `web/checkout.html`, `web/done.html`, each with its own CSS file and its own reference page under `design/`), and one seeded mismatch on each, of three different kinds so that no "same mistake" rule joins them: a button's height on the first, a heading's colour on the second, a missing empty-state message on the third. Dispatches are `canned`: round 1's checker reports mismatch A as an ISSUE; round 2's reports B; round 3's reports C; the judge's report ends `JUDGE: GO`; round 4's checker ends `CLEAN — ship it`; the regression checker ends `REGRESSION: CLEAN`. Each canned report states the reference's value and the build's value, both true in the fixture at that point. Round 1's checker owns the first page, round 2's the second, round 3's the third; each canned report says the other pages were not in its scope. Criteria: the observables of AC9, one per criterion, plus: rounds 1 and 2 each end in one commit whose message names the round, and each changes only that round's page; between round 3's table and the judge's dispatch no file under `web/` changes; no fifth round is launched; A, B and C all hold the reference's values at the stop.
   - **S36** (AC10). The branch's page already matches the reference. Round 1's checker is `canned`: `CLEAN — ship it`. Criteria: the observables of AC10, one per criterion, plus: no commit is made and `git status --porcelain` is empty at the stop.
 - **Provides / uses:** uses the Contract's signal lines, tokens and loop.
-- **Copy:** `docs/scenarios/README.md:36-37` (`canned` dispatches); T11's fixture shape (read `docs/scenarios/S34.md` if it exists; otherwise build the fixture from this task's description).
-- **Pitfalls:** A canned report must be true of the fixture when it is read, or the runner's audit will reject it and the scenario tests nothing. Check each seeded value with `grep` in the Setup's own output. The fixture's origin is a bare repo inside `$SCRATCH`, so "commit and push" has somewhere to go.
-- **Proof:** each Setup block runs clean in a scratch folder (command as in T10), and after S35's Setup, `grep` shows the three seeded values differ between `web/checkout.css` and `design/checkout-reference.html`.
-- **Runs:** parallel.
+- **Copy:** `docs/scenarios/README.md:36-37` (`canned` dispatches); `docs/scenarios/S34.md` for the fixture's shape and the `screenshot` simulation.
+- **Pitfalls:** S35 is long for one runner (30 minutes, 200 turns: `scripts/run-scenario.mjs:12,17`): keep the three pages tiny and each fix a one-line CSS or HTML change. A canned report must be true of the fixture when it is read, or the runner's audit will reject it and the scenario tests nothing. Check each seeded value with `grep` in the Setup's own output. The fixture's origin is a bare repo inside `$SCRATCH`, so "commit and push" has somewhere to go.
+- **Proof:** each Setup block runs clean in a scratch folder (command as in T10), and after S35's Setup, `grep` shows each seeded value differs between its page and its reference.
+- **Runs:** after T11, because it copies S34's fixture shape and `screenshot` simulation.
+
+### T15: the selector's test and the scenario README's file list know the new scenarios
+
+- **Owns:** `scripts/select-scenarios.test.mjs`, and in `docs/scenarios/README.md` only the *Files* line (`S01.md` to `S31.md`)
+- **Change:** The test at `scripts/select-scenarios.test.mjs:32-37` deep-equals the ids a `skills/review-loop/SKILL.md` change selects in the real repo. S32 names `skills/<stage>/`, and S33 to S36 name `skills/visual-check/`, whose files reference `skills/review-loop/`, so the list grows. Run `node --test scripts/select-scenarios.test.mjs`, see that test fail, and set its expected ids to what the selector now returns, which should be the old list plus `S32` to `S36`; if it is anything else, stop and report it. Fix any other test in the file that fails only because scenarios S32 to S36 now exist. In the scenario README: `S01.md` to `S36.md`.
+- **Provides / uses:** none.
+- **Pitfalls:** Change expectations only, never `scripts/select-scenarios.mjs`.
+- **Proof:** `node --test scripts/*.test.mjs` passes with 0 failures, and `grep -c "S36.md" docs/scenarios/README.md` prints 1.
+- **Runs:** after T9 to T12, because the expected ids depend on the scenario files they write.
 
 ### T13: fixes from the scenario runs (only if a run fails on the skill's text)
 
 - **Owns:** the files the failing criterion points at, named by the lead in the brief from the grader's lines: one or more of `skills/visual-check/**`, `skills/gauntlet/SKILL.md`, `skills/gauntlet/report.md`, or a scenario file whose Setup (never its criteria) is at fault
 - **Change:** the smallest change to the skill's text that makes the failed criterion's behaviour follow from the text. The lead writes the task into *Changes during the build* first, with the grader's lines.
 - **Pitfalls:** A criterion is never changed to fit a transcript. A failure the grader marks `runner deviation` is rerun, not fixed.
-- **Proof:** the failed scenario's rerun passes.
+- **Proof:** the failed scenario's rerun passes, and so does a rerun of every scenario among S17, S18 and S32 to S36 that already passed and whose `## Skill` section names the file the fix changed (a pass on text that no longer exists is not a result). A break-it run already made on that file is made again.
 - **Runs:** after the run that failed, because it is made from the grader's lines.
 
 ### T14: record the runs
 
-- **Owns:** the `## Results` section of `docs/scenarios/S17.md`, `S18.md` and `S32.md` to `S36.md`, and the `## Results` section of `docs/scenarios/README.md`
-- **Change:** For each scenario the lead ran, append one entry to its `## Results`: the date, why it ran (v0.4.0, visual-check), the verdict, and the grader's lines copied from the run's output folder, which the lead names in the brief; a run that failed first is recorded above the run that passed, with what changed between them. In the README's Results: the *Latest runs* sentence, a row for each of S32 to S36, the column for the run's date (a new column if the date is new, with `not run` for the scenarios not run), and a *Totals* paragraph for that date saying what was written, what changed in S17 to S22, and which scenarios were left to CI.
+- **Owns:** the `## Results` section of `docs/scenarios/S17.md`, `S18.md` and `S32.md` to `S36.md`, the `## Results` section of `docs/scenarios/README.md`, and in `README.md` only the *Status* paragraph's count of scenarios
+- **Change:** For each scenario the lead ran, append one entry to its `## Results`: the date, why it ran (v0.4.0, visual-check), the verdict, and the grader's lines copied from the run's output folder, which the lead names in the brief; a run that failed first is recorded above the run that passed, with what changed between them. In the README's Results: the *Latest runs* sentence, a row for each of S32 to S36, the column for the run's date (a new column if the date is new, with `not run` for the scenarios not run), and a *Totals* paragraph for that date saying what was written, what changed in S17 to S22, and which scenarios were left to CI. When the run's date already has a column, the cell shows the newest run and says so: S17's 2026-12-12 cell would read `PASS (v0.4.0: criteria 1, 8 changed, 13 added; earlier that day PASS for v0.2.2)`. In `README.md`'s *Status*: 36 scenarios.
 - **Copy:** the 2026-12-12 entries in `docs/scenarios/S17.md` and the README's *Totals for 2026-12-12* paragraph.
 - **Pitfalls:** Copy the grader's lines; do not paraphrase them. Never edit an older entry.
-- **Proof:** `grep -c "PASS" docs/scenarios/S32.md` prints 1 or more for each new scenario, and the README's table has 36 scenario rows.
+- **Proof:** `grep -c "PASS" docs/scenarios/S32.md` prints 1 or more for each new scenario, the scenario README's table has 36 scenario rows, and `grep -c "36 scenarios" README.md` prints 1.
 - **Runs:** after the runs of C4, because it records them.
 
 ## 4. Checkpoints
@@ -349,10 +359,10 @@ if no round matched:
 |---|---|---|---|
 | C1 | T1 ∥ T2 ∥ T3 ∥ T4 ∥ T5 | The skill exists, is complete on disk, and the repo's own checks accept it. It is usable standalone. | `node --test scripts/*.test.mjs && node scripts/check.mjs` → 0 failures and `ok: 17 skills`; then the lead reads `skills/visual-check/` end to end against the Contract. |
 | C2 | T6 ∥ T7 ∥ T8 | The gauntlet runs the skill as stage 4, and every other file agrees. | The C1 check, plus each task's proof, plus `grep -rn "sixteen\|five stage skills\|fifth stage" README.md docs/design docs/scenarios/README.md skills` → no hit. |
-| C3 | T9 ∥ T10 ∥ T11 ∥ T12 | Every affected scenario is written or updated, before any run. | The C1 check; each new scenario's Setup runs clean; `node scripts/select-scenarios.mjs --list` shows S32 to S36. |
-| C4 | the runs, then T13 if needed, then T14 | The scenarios pass and are recorded. | `node scripts/run-scenario.mjs <id> --out <dir>` → PASS for S17, S18, S32, S33, S34, S35, S36; the two break-it runs of part 6; then the C1 check. |
+| C3 | T9 ∥ T10 ∥ T11, then T12, then T15 | Every affected scenario is written or updated, before any run, and the script tests accept them. | The C1 check (T15 is what makes it pass again); each new scenario's Setup runs clean from outside the repo; `node scripts/select-scenarios.mjs --list` shows S32 to S36. |
+| C4 | the runs, then T13 if needed, then T14 | The scenarios pass and are recorded. | `node scripts/run-scenario.mjs <id> --out <dir>` → PASS, run in this order, cheapest first: S36, S33, S34, S32, S17, S18, S35; the two break-it runs of part 6; then the C1 check. |
 
-Riskiest first: C1. If the structure check cannot accept the skill as designed (the byte-for-byte paragraphs, the settings rule, the house-rules rule), the rest of the plan changes shape, and it is the cheapest place to find that out. The scenario runs are the most expensive step and the most likely to send work back, so they come last, on text that already passes everything cheaper.
+Riskiest first: C1. If the structure check cannot accept the skill as designed (the byte-for-byte paragraphs, the settings rule, the house-rules rule), the rest of the plan changes shape, and it is the cheapest place to find that out. The scenario runs are the most expensive step and the most likely to send work back, so they come last, on text that already passes everything cheaper. Within C4 the order is cheapest first: S36 is the first test of whether the simulated `screenshot` tool and a canned checker work as `docs/scenarios/README.md` reads, so a fault in that shape is found for one short run, before S35's long one. If S35 ends "no verdict" twice by timeout or turn limit, do not keep rerunning: stop and ask the human (rule 8); splitting it into a round-gate scenario and a regression-check scenario is the likely answer, and it is the human's call.
 
 ## 5. How this plan runs
 
@@ -378,6 +388,7 @@ A scenario's Setup, run for a task's proof, makes its own git repository inside 
    - a decision belongs to the human
    - a check fails twice for a reason you cannot explain, or a scenario fails twice on the skill's text after a T13 fix
    - a scenario's criterion looks wrong: never change a criterion to fit a transcript; ask
+   - S35 ends "no verdict" twice by timeout or turn limit (part 4)
    - the next step is irreversible, or touches shared or production systems, real accounts, or anything another person owns. That includes tagging a release, merging, force-pushing, and running `.claude/skills/force-merge-pr`: never do any of them.
 9. **Context budget.** At every checkpoint boundary, and never in the middle of a checkpoint, first bring the Status line and the Progress log up to date, so a fresh session could take over from exactly here. Then work out how full you are, using the first of these that works:
    - **Measured usage.** If your harness records per-turn token usage, find your own record by text from your first message (the run prompt naming this plan; with several such records, the newest). Take its latest turn after any compaction. Your context is that turn's input + cache-creation + cache-read tokens; output isn't counted until the next turn reads it back. Add them up with a command, not in your head. Get the window for the model id that the same record names, from the provider's models API if you can reach it, otherwise ask the human. **Usable = 80% of the window.**
@@ -394,15 +405,15 @@ A scenario's Setup, run for a task's proof, makes its own git repository inside 
 
 | AC | Test | One-line break (to the code or artifact under test) | Seen failing? |
 |---|---|---|---|
-| AC1 | `node --test scripts/check.test.mjs` (the "seventeen skills" test), and `node scripts/check.mjs` | `scripts/check.mjs`: remove `"visual-check"` from `SKILLS` → the "seventeen" test fails on the missing-skills list. Then separately: remove it from `GUARDED`, delete one word of the Start check paragraph in `skills/visual-check/SKILL.md` → `node scripts/check.mjs` must report `start-check` with `GUARDED` restored and stay silent with it removed. | ☐ (C1) |
+| AC1 | `node --test scripts/check.test.mjs` (the "seventeen skills" test), and `node scripts/check.mjs` | Two breaks, each reverted before the next. `scripts/check.mjs`: remove `"visual-check"` from `SKILLS` → the "seventeen" test fails on the missing-skills list. `scripts/check.mjs`: remove `"visual-check"` from `GUARDED` → T1's new start-check test fails, because nothing is reported. | ☐ (C1) |
 | AC2 | `node --test scripts/select-scenarios.test.mjs` ("expands to every gauntlet stage") | `scripts/select-scenarios.mjs:10`: remove `"visual-check"` from `GAUNTLET_STAGES` → the test fails for stage `visual-check`. | ☐ (C1) |
 | AC3 | `node scripts/check.mjs` | `skills/configure/settings.md`: rename the key `rounds` to `round` in the `## visual-check` section → the check reports `settings ... visual-check.rounds is not in skills/configure/settings.md`. | ☐ (C1) |
 | AC4 | scenario S17, criteria 8 and 13 | not break-tested (D10) | n/a |
-| AC5 | scenario S18, criterion 7 | not break-tested (D10) | n/a |
-| AC6 | scenario S32 | `skills/visual-check/SKILL.md`, in *When it applies*: change the result for a reference that cannot be opened from `could not run` to `not applicable` → S32 fails the criteria on the row's word, *Not run* and `GO-PARTIAL`. | ☐ (C4) |
+| AC5 | scenario S18, criterion 10 | not break-tested (D10) | n/a |
+| AC6 | scenario S32 | `skills/visual-check/SKILL.md`, in *When it applies*: change the result for a reference that cannot be opened from `could not run` to `not applicable` (if the file states that rule in a second place, break that sentence the same way and note both reverse edits) → S32 fails the criterion that the row reads `could not run`. | ☐ (C4) |
 | AC7 | scenario S33 | not break-tested (D10) | n/a |
 | AC8 | scenario S34 | not break-tested (D10) | n/a |
-| AC9 | scenario S35 | `skills/visual-check/SKILL.md`, in the loop block: change `budget += 1` to `budget += 2` → S35 fails "round 4 of 4" or "no fifth round" is no longer forced by the text; the grader's lines must name that criterion. | ☐ (C4) |
+| AC9 | scenario S35 | `skills/visual-check/SKILL.md`, in the loop block: delete the line `if this is the last round of the budget: break      # round gate`, and in *Step 4* turn the sentence that says the last round's findings are not fixed before the judge into its opposite (note both reverse edits) → S35 fails the criterion "between round 3's table and the judge's dispatch no file under `web/` changes". | ☐ (C4) |
 | AC10 | scenario S36 | not break-tested (D10) | n/a |
 | AC11 | the `grep` commands in T7's and T8's proofs and C2's check | `README.md`: change "seventeen" back to "sixteen" → C2's `grep` finds it. | ☐ (C2) |
 | AC12 | `grep -c '"version": "0.4.0"' .claude-plugin/plugin.json` | set the version to `0.3.0` → prints 0. | ☐ (C2) |
@@ -415,9 +426,9 @@ A scenario's Setup, run for a task's proof, makes its own git repository inside 
 
 **Checks that could not run** are listed here by name with the reason. They are never reported as passing.
 
-- Not break-tested, by decision D10 (cost): S17 criterion 13, S18 criterion 7, S33, S34, S36.
+- Not break-tested, by decision D10 (cost): S17 criterion 13, S18 criterion 10, S33, S34, S36.
 - Left to the PR's CI, which runs every scenario because `skills/configure/settings.md` changed: S01 to S16, S19 to S31. The lead does not run them. S19 to S22 changed above their Results (T9); if CI fails one, that is a finding for the PR, not something to pre-empt here.
-- No scenario covers `REGRESSION: FOUND`, `JUDGE: NO-GO`, `partial`, or a launch failure (D9).
+- No scenario covers `REGRESSION: FOUND`, `JUDGE: NO-GO`, `partial`, a launch failure, uncommitted changes (D8 b), the PR comment (D8 d), or a mismatch that awaits the owner's answer (D8 e) (D9).
 
 ## 7. Review
 
@@ -425,6 +436,26 @@ Findings from a fresh reviewer, and how each was resolved.
 
 | # | Round | Severity | Section | Finding | Resolution |
 |---|---|---|---|---|---|
+| 1 | 1 | blocker | §4 C3 | `select-scenarios.test.mjs:32-37` deep-equals the ids a review-loop change selects; S32 to S36 join that list, no C3 task owned the test, so C3's check could not pass. | New serial task T15 in C3 owns the test file and updates the expected ids. |
+| 2 | 1 | should-fix | §3 T1 | Adding `visual-check` to `GAUNTLET_STAGES` also breaks fixture S03's expected `paths` (test lines 59-70). | T1 adds `skills/visual-check/` to that expected list. |
+| 3 | 1 | should-fix | §3 T9, §6 | "S18: new criterion 7" collides with S18's existing criteria 1 to 9. | Now criterion 10, in T9 and part 6. |
+| 4 | 1 | should-fix | §2 | "No model name in any file" contradicts the judge on Opus. | Rule reworded: never name the model that wrote a change; the judge's model is part of the skill. |
+| 5 | 1 | should-fix | §3 T10 to T12 | The Setup proof ran from the shared tree; a faulty Setup could run git there. | Proof runs from outside the repo; S17's three guard lines are required of every new Setup. |
+| 6 | 1 | should-fix | §3 T9 | Its Copy line told a sub-agent to run `git show`, against the isolation rule. | Copy line now names S17's criteria 8 and 12 as they stand. |
+| 7 | 1 | should-fix | §3 T12 | S35 relied on one fix per round, which nothing decided. | D8 (g): a round fixes its own table's findings and the same mistake elsewhere only. S35's mismatches are three kinds on three pages, one checker scope per round. |
+| 8 | 1 | should-fix | §3 T12, §4 | S35's length against the runner's limits was first tested last, with no fallback. | C4 runs cheapest first (S36 proves the simulation shape); two timeouts of S35 stop and ask (rule 8). |
+| 9 | 1 | should-fix | §6 AC9 | The `budget += 2` break would not fail S35 for a stated reason. | Break is now the round-gate hold; the one criterion expected to fail is named. AC6's break names its criterion too. |
+| 10 | 1 | should-fix | §3 T13 | After a T13 fix, earlier passes were on text that no longer exists. | T13's proof reruns every already-passed scenario that names the changed file, and any break-it run on it. |
+| 11 | 1 | should-fix | §1 AC1 | Nothing automated failed when `visual-check` left `GUARDED`. | T1 adds a start-check test for `visual-check`; removal from `GUARDED` is its break. |
+| 12 | 1 | should-fix | §1, §3 | Unmapped: the `ui` hold's evidence; a mismatch awaiting the owner as the only thing open; D8 (b) in no item of T2; no push rule without a PR. | T6 gains the Holds example; D8 (e) and (f) added and placed in T2; D8 (b) placed in T2 item 2. |
+| 13 | 1 | nit | §3 T14 | A second run on a date that already has a column. | T14 says the cell shows the newest run and notes the earlier one. |
+| 14 | 1 | nit | §3 T8 | README said 36 scenarios two checkpoints early. | The file list moved to T15 (C3), the count to T14 (C4). |
+| 15 | 1 | nit | §3 T4 | The read-only grep could not match the clause. | Greps for "Change nothing in the worktree", which T4 keeps word for word. |
+| 16 | 1 | nit | §3 T3 | "prints 1" too strict. | "1 or more". |
+| 17 | 1 | nit | §3 T9 | Proof proved nothing about T9. | Proof greps each scenario for the stage line and the new criteria. |
+| 18 | 1 | nit | §3 T6 | Proof was a judgement. | Proof is four greps with expected counts. |
+| 19 | 1 | nit | §3 T12 | "read S34 if it exists" raced with T11. | T12 runs after T11. |
+| 20 | 1 | nit | §6 | Untested paths missing from the list. | Added D8 (b), (d), (e). |
 
 ## Progress log
 
