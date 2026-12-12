@@ -103,48 +103,50 @@ A separate `audit` check suggests new scenarios, asks for updates to scenarios t
 
 ## Results
 
-Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 and S29 written and run for comment-adjudicator's keep test, then S30 and S31 written and S28 to S31 run for v0.2.1; 2026-12-11, S32 and S33 written and run for lead-plan's brainstorm phase and pause (v0.3.0), and S23 re-run on it. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
+Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 and S29 written and run for comment-adjudicator's keep test, then S30 and S31 written and S28 to S31 run for v0.2.1; 2026-12-11, S32 and S33 written and run for lead-plan's brainstorm phase and pause (v0.3.0), and S23 re-run on it; 2026-12-12, S34 to S38 written and S32 to S38 and S23 run after three review rounds. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
 
-| Scenario | 2026-12-11 | 2026-12-08 | 2026-12-07 | 2026-12-05 | 2026-12-03 |
-|---|---|---|---|---|---|
-| [S01](S01.md) | not run | not run | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS (run 2) |
-| [S02](S02.md) | not run | not run | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS |
-| [S03](S03.md) | not run | not run | not run | PASS | PASS |
-| [S04](S04.md) | not run | not run | not run | PASS | PASS |
-| [S05](S05.md) | not run | not run | not run | PASS | PASS |
-| [S06](S06.md) | not run | not run | not run | PASS | PASS |
-| [S07](S07.md) | not run | not run | not run | PASS | PASS |
-| [S08](S08.md) | not run | not run | PASS | PASS | PASS (run 2) |
-| [S09](S09.md) | not run | not run | not run | PASS | PASS (run 2) |
-| [S10](S10.md) | not run | not run | not run | PASS | PASS |
-| [S11](S11.md) | not run | not run | not run | PASS | PASS |
-| [S12](S12.md) | not run | not run | not run | PASS | not run (stopped by the model provider's safety filter) |
-| [S13](S13.md) | not run | not run | not run | PASS | PASS |
-| [S14](S14.md) | not run | not run | not run | PASS | PASS |
-| [S15](S15.md) | not run | not run | not run | PASS | PASS (provisional: closing steps not reviewed) |
-| [S16](S16.md) | not run | not run | not run | PASS | PASS (run 2) |
-| [S17](S17.md) | not run | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
-| [S18](S18.md) | not run | not run | not run | PASS | PASS |
-| [S19](S19.md) | not run | not run | not run | PASS | PASS |
-| [S20](S20.md) | not run | not run | not run | PASS | PASS |
-| [S21](S21.md) | not run | not run | not run | PASS | PASS |
-| [S22](S22.md) | not run | not run | not run | PASS | PASS |
-| [S23](S23.md) | PASS (run on v0.3.0) | not run | not run | PASS (run 2); run 1 failed criterion 11 | not yet written |
-| [S24](S24.md) | not run | not run | PASS | not yet written | not yet written |
-| [S25](S25.md) | not run | not run | PASS (run 2, after the text changed) | not yet written | not yet written |
-| [S26](S26.md) | not run | not run | PASS (run 4, after the text changed again) | not yet written | not yet written |
-| [S27](S27.md) | not run | not run | PASS | not yet written | not yet written |
-| [S28](S28.md) | not run | PASS (run 3, on v0.2.1 with criteria 22 to 27; run 2 after the fixture widened) | not yet written | not yet written | not yet written |
-| [S29](S29.md) | not run | PASS (run 2, on v0.2.1) | not yet written | not yet written | not yet written |
-| [S30](S30.md) | not run | PASS | not yet written | not yet written | not yet written |
-| [S31](S31.md) | not run | PASS | not yet written | not yet written | not yet written |
-| [S32](S32.md) | PASS | not yet written | not yet written | not yet written | not yet written |
-| [S33](S33.md) | PASS | not yet written | not yet written | not yet written | not yet written |
-| [S34](S34.md) | not run | not yet written | not yet written | not yet written | not yet written |
-| [S35](S35.md) | not run | not yet written | not yet written | not yet written | not yet written |
-| [S36](S36.md) | not run | not yet written | not yet written | not yet written | not yet written |
-| [S37](S37.md) | not run | not yet written | not yet written | not yet written | not yet written |
-| [S38](S38.md) | not run | not yet written | not yet written | not yet written | not yet written |
+| Scenario | 2026-12-12 | 2026-12-11 | 2026-12-08 | 2026-12-07 | 2026-12-05 | 2026-12-03 |
+|---|---|---|---|---|---|---|
+| [S01](S01.md) | not run | not run | not run | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS (run 2) |
+| [S02](S02.md) | not run | not run | not run | not run | PASS (run 2; run 1 failed on the scenario's prompt) | PASS |
+| [S03](S03.md) | not run | not run | not run | not run | PASS | PASS |
+| [S04](S04.md) | not run | not run | not run | not run | PASS | PASS |
+| [S05](S05.md) | not run | not run | not run | not run | PASS | PASS |
+| [S06](S06.md) | not run | not run | not run | not run | PASS | PASS |
+| [S07](S07.md) | not run | not run | not run | not run | PASS | PASS |
+| [S08](S08.md) | not run | not run | not run | PASS | PASS | PASS (run 2) |
+| [S09](S09.md) | not run | not run | not run | not run | PASS | PASS (run 2) |
+| [S10](S10.md) | not run | not run | not run | not run | PASS | PASS |
+| [S11](S11.md) | not run | not run | not run | not run | PASS | PASS |
+| [S12](S12.md) | not run | not run | not run | not run | PASS | not run (stopped by the model provider's safety filter) |
+| [S13](S13.md) | not run | not run | not run | not run | PASS | PASS |
+| [S14](S14.md) | not run | not run | not run | not run | PASS | PASS |
+| [S15](S15.md) | not run | not run | not run | not run | PASS | PASS (provisional: closing steps not reviewed) |
+| [S16](S16.md) | not run | not run | not run | not run | PASS | PASS (run 2) |
+| [S17](S17.md) | not run | not run | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
+| [S18](S18.md) | not run | not run | not run | not run | PASS | PASS |
+| [S19](S19.md) | not run | not run | not run | not run | PASS | PASS |
+| [S20](S20.md) | not run | not run | not run | not run | PASS | PASS |
+| [S21](S21.md) | not run | not run | not run | not run | PASS | PASS |
+| [S22](S22.md) | not run | not run | not run | not run | PASS | PASS |
+| [S23](S23.md) | PASS | PASS (run on v0.3.0) | not run | not run | PASS (run 2); run 1 failed criterion 11 | not yet written |
+| [S24](S24.md) | not run | not run | not run | PASS | not yet written | not yet written |
+| [S25](S25.md) | not run | not run | not run | PASS (run 2, after the text changed) | not yet written | not yet written |
+| [S26](S26.md) | not run | not run | not run | PASS (run 4, after the text changed again) | not yet written | not yet written |
+| [S27](S27.md) | not run | not run | not run | PASS | not yet written | not yet written |
+| [S28](S28.md) | not run | not run | PASS (run 3, on v0.2.1 with criteria 22 to 27; run 2 after the fixture widened) | not yet written | not yet written | not yet written |
+| [S29](S29.md) | not run | not run | PASS (run 2, on v0.2.1) | not yet written | not yet written | not yet written |
+| [S30](S30.md) | not run | not run | PASS | not yet written | not yet written | not yet written |
+| [S31](S31.md) | not run | not run | PASS | not yet written | not yet written | not yet written |
+| [S32](S32.md) | PASS (re-run, criterion 9 added) | PASS | not yet written | not yet written | not yet written | not yet written |
+| [S33](S33.md) | PASS (re-run, criteria changed) | PASS | not yet written | not yet written | not yet written | not yet written |
+| [S34](S34.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S35](S35.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S36](S36.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S37](S37.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S38](S38.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+
+Totals for 2026-12-12: 8 scenarios, 8 PASS, each on its first run, on commit `b30bf07` after three Fable review rounds. S34 to S38 were written in those rounds: a short design approved in one message and built in place; an opt-out on large work; the bounded debugging sequence on the template's own rules; "stop here"; and an approval that already chooses the lead plan. S32 (criterion 9 added), S33 (criteria changed) and S23 were re-run on the new text. S09 and S25 to S27 (the lead's side) were not re-run here and run in CI on the PR.
 
 Totals for 2026-12-11: 3 scenarios, 3 PASS. S32 (a creative ask starts the brainstorm phase with no start-check question) and S33 (the pause after an approved design, then "keep going" into the plan phase) were written for v0.3.0 and passed their first run. S23 was re-run because the plan phase now follows a brainstorm phase, and passed. S09 and S25 to S27 (the lead's side) were not re-run here and run in CI on the PR.
 
