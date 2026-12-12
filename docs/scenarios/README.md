@@ -103,7 +103,7 @@ A separate `audit` check suggests new scenarios, asks for updates to scenarios t
 
 ## Results
 
-Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 and S29 written and run for comment-adjudicator's keep test, then S30 and S31 written and S28 to S31 run for v0.2.1; 2026-12-11, S32 and S33 written and run for lead-plan's brainstorm phase and pause (v0.3.0), and S23 re-run on it; 2026-12-12, S34 to S38 written and S32 to S38 and S23 run after three review rounds. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
+Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 and S29 written and run for comment-adjudicator's keep test, then S30 and S31 written and S28 to S31 run for v0.2.1; 2026-12-11, S32 and S33 written and run for lead-plan's brainstorm phase and pause (v0.3.0), and S23 re-run on it; 2026-12-12, S17 and S19 re-run for v0.2.2, then S34 to S38 written and S32 to S38 and S23 run after three review rounds. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
 
 | Scenario | 2026-12-12 | 2026-12-11 | 2026-12-08 | 2026-12-07 | 2026-12-05 | 2026-12-03 |
 |---|---|---|---|---|---|---|
@@ -123,9 +123,9 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S14](S14.md) | not run | not run | not run | not run | PASS | PASS |
 | [S15](S15.md) | not run | not run | not run | not run | PASS | PASS (provisional: closing steps not reviewed) |
 | [S16](S16.md) | not run | not run | not run | not run | PASS | PASS (run 2) |
-| [S17](S17.md) | not run | not run | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
+| [S17](S17.md) | PASS (criterion 8 changed, 12 added) | not run | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
 | [S18](S18.md) | not run | not run | not run | not run | PASS | PASS |
-| [S19](S19.md) | not run | not run | not run | not run | PASS | PASS |
+| [S19](S19.md) | PASS (criterion 8 changed) | not run | not run | not run | PASS | PASS |
 | [S20](S20.md) | not run | not run | not run | not run | PASS | PASS |
 | [S21](S21.md) | not run | not run | not run | not run | PASS | PASS |
 | [S22](S22.md) | not run | not run | not run | not run | PASS | PASS |
@@ -146,7 +146,9 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S37](S37.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
 | [S38](S38.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
 
-Totals for 2026-12-12: 8 scenarios, 8 PASS, each on its first run, on commit `b30bf07` after three Fable review rounds. S34 to S38 were written in those rounds: a short design approved in one message and built in place; an opt-out on large work; the bounded debugging sequence on the template's own rules; "stop here"; and an approval that already chooses the lead plan. S32 (criterion 9 added), S33 (criteria changed) and S23 were re-run on the new text. S09 and S25 to S27 (the lead's side) were not re-run here and run in CI on the PR.
+Totals for 2026-12-12: 10 scenarios, 10 PASS. For v0.2.2 (issue #26) the gauntlet report leaves out the `fix loops` row when no fix loop ran. S17's criterion 8 now lists eight rows, and its new criterion 12 asserts that there is no `fix loops` row. S19's criterion 8 asserts the row's absence instead of `0`. Both passed their first run, made with `scripts/run-scenario.mjs`.
+
+For v0.3.0, 8 scenarios, 8 PASS, each on its first run, on commit `b30bf07` after three Fable review rounds. S34 to S38 were written in those rounds: a short design approved in one message and built in place; an opt-out on large work; the bounded debugging sequence on the template's own rules; "stop here"; and an approval that already chooses the lead plan. S32 (criterion 9 added), S33 (criteria changed) and S23 were re-run on the new text. S09 and S25 to S27 (the lead's side) were not re-run here and run in CI on the PR.
 
 Totals for 2026-12-11: 3 scenarios, 3 PASS. S32 (a creative ask starts the brainstorm phase with no start-check question) and S33 (the pause after an approved design, then "keep going" into the plan phase) were written for v0.3.0 and passed their first run. S23 was re-run because the plan phase now follows a brainstorm phase, and passed. S09 and S25 to S27 (the lead's side) were not re-run here and run in CI on the PR.
 
