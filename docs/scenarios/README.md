@@ -85,7 +85,7 @@ Scenarios also run in GitHub Actions. The rules above still apply; CI only wraps
 **Which scenarios run on a PR.** The `scenarios` workflow picks them with `scripts/select-scenarios.mjs`:
 
 - A scenario runs when the PR changes its own file, or a path its `## Skill` section names as `$PLUGIN/...`, or a `skills/<y>/` folder that a named skill's files reference. References are followed one level only.
-- The gauntlet names its stages as `skills/<stage>/`. That stands for the five stage skills: comment-adjudicator, review-loop, maintain-verification, maintain-formal-verification and verify.
+- The gauntlet names its stages as `skills/<stage>/`. That stands for the six stage skills: comment-adjudicator, review-loop, visual-check, maintain-verification, maintain-formal-verification and verify.
 - A change to a shared file selects every scenario: `skills/configure/settings.md`, `docs/scenarios/README.md`, `docs/scenarios/sim/`, `scripts/run-scenario.mjs`, `scripts/prompts/runner.md` and `scripts/prompts/grader.md`.
 - A change only to `.github/`, `scripts/` (other than those harness files), `README.md` or `docs/design/` selects none.
 - When the path rule has not already selected every scenario, a read-only agent in the same workflow may add scenarios whose outcome the diff could change. If it fails, none are added.

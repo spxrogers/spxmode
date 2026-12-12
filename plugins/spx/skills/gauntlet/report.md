@@ -19,6 +19,7 @@ Settings: <one line: the values that came from the invocation, if any, then "rep
 | fast check | pass, fail, not set, or skipped | <the command and its exit status, or why it did not run> | <log path, or "this conversation"> |
 | comment-adjudicator (scope: diff) | pass, pass (unverified: <language>), fail, or skipped | <diff stat; proof result: astsame clean, the files that differed, or "unverified" and the language> | <the commit that holds its edits, or "no edits"> |
 | review-loop | converged, not converged, or skipped | <rounds run against the budget; open findings> | <link to its PR comment, or the saved report's path> |
+| visual-check | matched, partial, not matched, regressed, not applicable, could not run, or skipped | <rounds run against the budget; open mismatches; the regression checker's verdict; for not applicable or could not run, the reason> | <where its report and screenshots were saved> |
 | maintain-verification | pass, fail, code bug, nothing matched, or skipped | <assets checked; for each failure, drifted or code bug> | <commit SHA of its edits> |
 | maintain-formal-verification | as above | as above | as above |
 | verify | pass, partial, fail, nothing matched, or skipped | <each asset run and its result; each covering asset that could not run, and why> | <where each asset's evidence was saved> |
@@ -54,6 +55,11 @@ GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>
   asset could not run; that asset goes under *Not run*, so the verdict is a partial one.
   `pass (unverified: <language>)` on the comment-adjudicator row means its proof was done by eye
   for want of a comparer; it goes nowhere else and leaves a GO plain.
+- `not applicable` on the visual-check row means the change is not UI work or the work names no
+  design reference; it goes nowhere else and leaves the verdict plain, because nothing the stage
+  could have checked went unchecked. `partial` on that row means the references that opened
+  matched and at least one could not be opened; that reference goes under *Not run*. `could not
+  run` puts the stage and its reason under *Not run*. Either makes the verdict a partial one.
 - **Where** points at something the reader can open: a commit, a link, a file path.
 - The `fix loops` row is left out whenever no fix loop ran: for example under a parent session,
   where a fix loop never runs, or in an owner's run where nothing failed that a loop would fix
