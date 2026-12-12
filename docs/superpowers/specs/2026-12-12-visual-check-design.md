@@ -110,13 +110,13 @@ As the review loop does: the stage fixes its own findings under a parent, and a 
 
 ## Settings
 
-A new `## visual-check` section in `skills/configure/settings.md`:
+A new `visual-check` section in `skills/configure/settings.md`:
 
 | key | default | allowed | meaning |
 |---|---|---|---|
 | `rounds` | `3` | integer 1-9 | How many visual rounds run before the post-mortem and the judge. |
 
-**No house-rules file of its own** (the owner's ruling). The skill defines no sections for `spxmode/visual-check.md` and depends on none: whether a change is visual is the agent's call, references come from the work, launch comes from the repo's existing instructions, viewports from the app, and tolerances are the defaults above. A per-repo file would add little and would be reductive, since one repo can have several reference types by workstream. The skill still opens with the fixed house-rules paragraph every spx skill carries (`scripts/check.mjs` requires it verbatim), because that is how it reads `visual-check.rounds` from `spxmode/spxmode.md`.
+**No house-rules file of its own** (the owner's ruling). The skill defines no sections for `spxmode/visual-check.md` and depends on none: whether a change is visual is the agent's call, references come from the work, launch comes from the repo's existing instructions, viewports from the app, and tolerances are the defaults above. A per-repo file would add little and would be reductive, since one repo can have several reference types by workstream. The skill still opens with the fixed house-rules paragraph every spx skill carries (`scripts/check.mjs` requires it verbatim), because that is how it reads `visual-check.rounds` from `spxmode/spxmode.toml`.
 
 ## Approaches considered
 
@@ -134,7 +134,7 @@ For reviewing the stage's fixes: one single-agent regression check at the end (c
 - Stage-number citations: `skills/comment-adjudicator/SKILL.md` and its worker (unchanged numbers, checked), `skills/review-loop/SKILL.md` ("a gauntlet's stage 3", unchanged), the maestro's files where they list gauntlet stages.
 - `README.md`, `docs/design/2026-12-02-spxmode-design.md` (the rulings above, dated), `scripts/check.mjs` and its fixtures where they enumerate skills or stages.
 - Scenarios: new ones for (a) a non-UI change reading `not applicable` with a plain GO, (b) a UI change with no reference, (c) an unreadable reference giving a partial verdict, (d) the round gate: post-mortem, judge GO, exactly one more round, (e) the regression checker after edits; and updates to the gauntlet scenarios that list report rows (S17, S19 and any other).
-- Version: 0.3.0.
+- Version: 0.4.0.
 
 ## Left to the builder
 
