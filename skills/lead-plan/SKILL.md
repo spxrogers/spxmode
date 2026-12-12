@@ -37,14 +37,14 @@ Read `superpowers/skills/brainstorming/SKILL.md` in this skill's folder and foll
 
 - **Its paths.** Its own files sit beside it, so "in this directory" means that folder. Run the `scripts/...` commands in its `visual-companion.md` by their absolute path in that folder, never from the user's repo.
 - **No process notes.** The house-rules line ("run on the defaults and say so in one line") waits for the plan phase. The brainstorm's messages carry none.
-- **Where the design doc goes.** Before writing it, read the project's own rules, as in step 2 of *Before you write anything*. Their convention for design docs, or a folder that already holds them, wins over the copy's path. Never commit it to the base, meaning the repo's default branch or the branch a pull request would target, without the user's go. On another branch, commit it there. On the base, leave it uncommitted and say so. If the plan phase follows, the doc is committed on the plan's work branch (part 2 says how).
+- **Where the design doc goes.** Before writing it, read the project's own rules, as in step 2 of *Before you write anything*. Their convention for design docs, or a folder that already holds them, wins over the copy's path. Never commit it to the base, meaning the repo's default branch or the branch a pull request would target, without the user's go. On another branch, commit it there. On the base, leave it uncommitted and say so. If the plan phase follows, the doc is committed on the plan's work branch, as part 2 below says.
 - **How it ends.** It sends you back here, to *After the brainstorm*, once the user approves the design doc. That includes a short design the user approved in one message: write the doc, then pause.
 - **Exits with no doc.** Where it says a quick, clear task should just be done, do it. When the user opts out of its questions, the brainstorm ends there, with no design doc and no pause. If the work they opted into does not fit *When not to use* below (it needs parallel tasks, or more than this session), ask the start check's question before building: offer the lead plan, name building it here as the cheaper option, and wait.
 - **Spikes.** A spike the user agrees to is built without a doc or a pause, and stays throwaway. The brainstorm then carries on with what it taught you, as the copy says.
 
 ## After the brainstorm
 
-Once the user approves the design doc, add a line to it, `Approved by <who>, <YYYY-MM-DD>.`, so a later session can tell it from a draft, and commit it the way the doc was committed. Then stop and ask one question, in a message of its own: **keep going, or stop here?** Never go on without the answer. If the approval itself chose a route ("approved, now write the lead plan", "approved, build it"), that is the answer: confirm it in one line and go on. An approval that names no route ("approved, go ahead") still gets the question.
+Once the user approves the design doc, add a line to it, `Approved by <who>, <YYYY-MM-DD>.`, so a later session can tell it from a draft, and, if the doc was committed, commit the line on the same branch. Then stop and ask one question, in a message of its own: **keep going, or stop here?** Never go on without the answer. If the approval itself chose a route ("approved, now write the lead plan", "approved, build it"), that is the answer: confirm it in one line and go on. An approval that names no route ("approved, go ahead") still gets the question.
 
 - Name the design doc's path.
 - Say what keeping going would do, and recommend it or stopping. Keeping going means **building it here** when the work fits *When not to use* below (a single step, or no checkpoint would run two tasks in parallel and the whole change fits this session), and **writing the lead plan** (the plan phase) otherwise. Name the other route as well: the user's choice wins over your recommendation.
@@ -85,7 +85,7 @@ State the goal in one or two plain sentences (what changes, and why), and list t
 
 ### 2. Read first
 
-Read the code, docs and patterns this work touches. For each thing you will change, find what uses it and what it depends on. If you can't establish that, ask; don't guess. Record the **base**: the branch and commit the plan was written against. Name the **work branch** the lead commits to: a branch of its own, never the base branch itself. In the plan, list:
+Read the code, docs and patterns this work touches. For each thing you will change, find what uses it and what it depends on. If you can't establish that, ask; don't guess. Record the **base**: the branch and commit the plan was written against. Name the **work branch** the lead commits to: a branch of its own, never the base branch itself. If part 1's source design doc is not already on the base, commit it as the work branch's first commit, before the plan file's first commit, so the lead finds it and rule 2's clean-tree check accepts it. In the plan, list:
 
 - files the builder must read first, as `path:lines`, with why
 - docs, with the exact section and why

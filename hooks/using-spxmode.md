@@ -11,7 +11,7 @@ If you are a sub-agent, a maestro's child session, or a lead running a plan, you
 Before you act, check the moments below, and when one matches, start that skill and say so in one line, for example "Using spx:how to trace the retry path." How a skill starts depends on its kind:
 
 - **Light:** `lead-plan`'s brainstorm phase. Start it on any ask to build or change something. It decides for itself whether the task is quick and clear enough to just do.
-- **Free:** `how`, `why`, `blast-radius`, `verify`. Start one when its moment matches, in your own work too: a test that fails while you build, or the moment before you say "done".
+- **Free:** `how`, `why`, `blast-radius`, `verify`. Start one when its moment matches, in your own work too: a subsystem you must understand before you change it, or the moment before you say "done". The debugging guide works the same way when a test fails while you build.
 - **On request:** `create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification`, `statechart`. They write or edit assets in the repo, or install tools. Start one only when the user asks for what it does. When `spx:verify` points to one, pass the pointer on in one line and start it only if the user says so.
 - **Guarded:** `review-loop`, `gauntlet`, `comment-adjudicator`, and `lead-plan`'s plan phase. They are costly. When the ask names one, start it. When the ask only fits one, ask the user (or the parent session) first whether they want it or the cheaper option you name, and start it on a yes. Never skip its start check or argue past it.
 - **Owner-only:** `maestro`, `configure`, `correct`. Never start them. When one would help, say so once and give the command.
