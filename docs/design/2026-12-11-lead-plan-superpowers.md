@@ -70,3 +70,7 @@ One more Fable reviewer read the whole change at its merged, trimmed head. Verdi
 - The selector's skip of the superpowers copy and the `hooks/` scan in the repo check each have a test.
 
 Three smaller items were first left for a follow-up and then folded into this release, on the owner's call, since a later PR would pay for its own CI run anyway: S39, the first scenario that loads the start-up guide itself, so an edit to the guide now selects a scenario run; a root-cause step in the maestro's builder brief, which still escalated after two failures; and a one-word fix in the plan template.
+
+## lead-plan's description (2026-12-12)
+
+The description is what the session's skill list shows, and that list cuts long descriptions off at about 250 characters. The first version claimed every "modifying behavior" ask, bug fixes included, and its plan-phase triggers sat past the cut. Only the start-up guide sent bugs elsewhere, so a session without the hook could pull a bug fix into the brainstorm. The description now says "but not a bug fix" and names the brainstorm and the start of the plan-phase trigger within the first 250 characters. Two live runs with the hook removed: "add a discount code feature" started `spx:lead-plan`, and "Fix app.js so it stops crashing" did not.

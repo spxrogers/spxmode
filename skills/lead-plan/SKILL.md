@@ -1,6 +1,6 @@
 ---
 name: lead-plan
-description: You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new - to agree what to build first (it brainstorms the design with the user, then pauses to ask whether to keep going). Also use when the intent for a multi-step change has been agreed and the build is too big to do safely in the current conversation; when the work should be handed to a fresh session that coordinates sub-agents; or when asked to "brainstorm this", "write the plan", "plan this for a fresh session", "make this runnable", or "hand this off". Use this rather than a general brainstorming or plan-writing skill. Use before any implementation code is written.
+description: You MUST use this before any creative work - a new feature, a new component, a change in behaviour, or planning anything new, but not a bug fix. It brainstorms the design with the user, then asks whether to keep going. Also use it to "write the plan" or "hand this off" once the intent for a multi-step change is agreed and the build is too big to do safely in this conversation. It then writes one plan file that a fresh session runs as lead over sub-agents. Other asks for it are "brainstorm this", "plan this for a fresh session" and "make this runnable". Use it rather than a general brainstorming or plan-writing skill, and before any implementation code is written.
 ---
 
 # Lead plan
