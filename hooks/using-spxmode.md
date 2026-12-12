@@ -28,7 +28,7 @@ Noticing an On request or Guarded moment while you do other work is not an ask: 
 | "Why is it this way", a past decision, the history of a regression, a threshold someone picked | `spx:why` |
 | A bug, a failing test, behaviour you did not expect | The debugging guide, before any fix: `skills/lead-plan/superpowers/skills/systematic-debugging/SKILL.md` under the spx root given above this guide. It is a file, not a skill. |
 | Asked what a change could break, or a diff you don't trust, before it ships | `spx:blast-radius` |
-| About to say "done", "fixed" or "passing" | `spx:verify` when the repo has verification assets that cover the change: they are in `verification.dir` from `spxmode/spxmode.md`, else `spxmode/verifications/`. It launches the app, and for a formal asset may install its pinned Java and TLC. Otherwise run the checks yourself and quote their output. |
+| About to say "done", "fixed" or "passing" | `spx:verify` when the repo has verification assets that cover the change: they are in `verification.dir` from `spxmode/spxmode.toml`, else `spxmode/verifications/`. It launches the app, and for a formal asset may install its pinned Java and TLC. Otherwise run the checks yourself and quote their output. |
 | Asked for a scripted way to prove the app works the way a user sees it | `spx:create-verification` |
 | Asked to bring stale verification assets back in line with the code | `spx:maintain-verification` for drive assets, `spx:maintain-formal-verification` for formal ones |
 | Asked to prove or model-check something tests cannot reach (concurrency, retries, a state machine, a parser), keeping a check `verify` reruns | `spx:create-formal-verification` |

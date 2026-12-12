@@ -187,7 +187,7 @@ export function check(root, { partial = false } = {}) {
   }
 
   // stale-ref
-  for (const f of [...walk(skillsDir), ...walk(join(root, "agents"))]) {
+  for (const f of [...walk(skillsDir), ...walk(join(root, "agents")), ...walk(join(root, "hooks"))]) {
     const text = read(f);
     for (const s of STALE) if (text.includes(s)) add("stale-ref", f, `stale reference: ${s}`);
   }
