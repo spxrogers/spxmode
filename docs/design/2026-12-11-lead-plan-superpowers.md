@@ -41,3 +41,18 @@ Three Fable reviewers read the change with separate lenses: the code, lead-plan'
   The hook escapes every control character, and its tests run it with no tools on PATH.
 - **Scenarios.** S34 covers a short design approved in one message, built in place. S35 covers an opt-out on large work. S36 covers the bounded debugging sequence, on the template's own rules.
 
+
+## Review round 2 (2026-12-12)
+
+Three new Fable reviewers checked round 1's fixes and looked for new problems.
+
+- **Code.** `--ref` checks the tag or commit upstream before writing anything. Tags are read peeled. Network failures exit 2, and only those are retried in CI. A leftover in-place sort was removed.
+- **The guide.** Matching on the ask had gone too far: it switched off the moments inside your own work, and it moved the brainstorm's "is it settled?" judgment out of the brainstorm. The brainstorm is now its own kind, *Light*, started on any ask to build or change something. Free skills fire on their moment in your own work too. Pointers from `verify` are passed on, not started.
+- **lead-plan.**
+  - The approved design doc is the work branch's first commit, and rule 2 accepts it.
+  - "Keep going" means whatever route the pause said.
+  - A spike no longer ends the brainstorm.
+  - The debugging sequence now handles a diagnosis with no fix, a checkpoint-level failure, and retry briefs that carry the evidence.
+  - The diagnoser may rerun the check, and experiments outside the repository.
+- **Scenarios.** S36's fixture no longer gives the cause away. S37 covers "stop here", and S38 an approval that already chooses the route.
+- **Still untested by a scenario:** a spike, and the task sub-agent's side of debugging (its ownership and isolation winning over the guide).

@@ -60,7 +60,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 
 **Environment gotchas.** <ports, slow steps, flaky tests, things that need a restart>
 
-**spx root.** `<the absolute path of the planner's spx plugin root, two levels above the lead-plan skill's base directory>`. If that path is absent in your session, locate the installed spx plugin. Two files under it serve this plan: the **debugging guide**, `<spx root>/skills/lead-plan/superpowers/skills/systematic-debugging/SKILL.md` (rules 5 and 8, and the sub-agent brief), and the verify skill (part 6).
+**spx root.** `<the absolute path of the planner's spx plugin root, two levels above the lead-plan skill's base directory>`. If that path is absent in your session, locate the installed spx plugin. Two files under it serve this plan: the **debugging guide**, `<spx root>/skills/lead-plan/superpowers/skills/systematic-debugging/SKILL.md` (rule 5, the sub-agent brief and the diagnosis brief), and the verify skill (part 6).
 
 **Known noise in version-control status.** <tracked build output, tool-rewritten files; or "none">. "Clean" in part 5 means clean apart from this noise.
 
@@ -114,17 +114,17 @@ You are the **lead**. These rules are the plan; follow all of them.
 <keep the line for the chosen model and delete the other>
 
 1. **You write no code.** Every task, including one-line fixes, goes to a sub-agent. The one exception is the temporary break-it edit and its exact reverse in rule 6. You may edit this plan file. Merging task branches is integration, not writing code.
-2. **Starting or resuming.** If the Status line says "Review: owed" or "Review: round <n> owed", dispatch a fresh sub-agent with the reviewer brief in the appendix before anything else. Record every finding and its resolution in part 7. Fix or decline (with a reason) every blocker and should-fix. If a fix changed a task, checkpoint or proof, review again with a *new* sub-agent, up to two rounds. If the second round still finds a blocker, don't patch it and go on: stop and ask the human before splitting the plan (a split changes scope), or give the detail behind the blockers a check that runs before the build relies on it, record which in part 7, and have one more new sub-agent review the changed file. That review is the last one: it does not start a new count of two rounds. Take what is still open after it to the human. A Status line that says "Review: round 3 owed" means that last review is the one owed: run it, and take what is still open after it to the human. Then set "Review: done". Then take the first checkpoint in the Progress log that is not marked done. Confirm the working tree matches the last commit the log records (or the base, if none): it is at that commit, or at that commit followed only by commits that change nothing but this plan file (rule 6's plan commit, a hand-over note), and it is clean apart from the known noise in part 2. If it doesn't match, stop and report the mismatch to the human; don't guess. Before the first checkpoint you run, confirm the spx root in part 2 exists. If it doesn't, use the root your session start names, or find the folder holding `skills/lead-plan/SKILL.md` among the installed plugins, and correct part 2.
+2. **Starting or resuming.** If the Status line says "Review: owed" or "Review: round <n> owed", dispatch a fresh sub-agent with the reviewer brief in the appendix before anything else. Record every finding and its resolution in part 7. Fix or decline (with a reason) every blocker and should-fix. If a fix changed a task, checkpoint or proof, review again with a *new* sub-agent, up to two rounds. If the second round still finds a blocker, don't patch it and go on: stop and ask the human before splitting the plan (a split changes scope), or give the detail behind the blockers a check that runs before the build relies on it, record which in part 7, and have one more new sub-agent review the changed file. That review is the last one: it does not start a new count of two rounds. Take what is still open after it to the human. A Status line that says "Review: round 3 owed" means that last review is the one owed: run it, and take what is still open after it to the human. Then set "Review: done". Then take the first checkpoint in the Progress log that is not marked done. Confirm the working tree matches the last commit the log records (or the base, if none): it is at that commit, or at that commit followed only by commits that change nothing but this plan file and its source design (rule 6's plan commit, a hand-over note, the approved design doc), and it is clean apart from the known noise in part 2. If it doesn't match, stop and report the mismatch to the human; don't guess. Before the first checkpoint you run, confirm the spx root in part 2 exists. If it doesn't, use the root your session start names, or find the folder holding `skills/lead-plan/SKILL.md` among the installed plugins, and correct part 2. If you find none, note it in the Progress log and go on: the briefs carry a short fallback.
 3. **Dispatching.** Checkpoints are serial: start one only after the previous one is committed and logged. At the start of a checkpoint, give every task marked parallel to its own sub-agent, all at once, using the brief in the appendix. Dispatch a waiting task once what it waits on has passed rule 5. Nothing lands on the work branch until the checkpoint closes.
 4. **Sub-agents** follow the isolation rule above, which their brief carries word for word, and touch only what they own. They run no commands that change *tracked* files outside what they own (formatters over the whole tree, code generators, dependency installs), unless the task owns those outputs. Untracked caches and build output that the proof command writes are fine.
-5. **Verifying a report.** Treat every report as a claim. Read the diff (of the shared tree, or of the sub-agent's branch). Confirm it touches only what the task owns. Rerun the task's proof yourself. Anything that doesn't match goes back to the same sub-agent with the specific mismatch, or to a fresh one with the same brief if it has finished. **A failing check whose cause is not plain from its output** gets this sequence, and no other retries: the retry brief says to find the root cause first, following the debugging guide (part 2); if that retry's check fails too, dispatch one sub-agent with the diagnosis brief in the appendix, once no task sub-agent is running; send the fix it proposes to the task as its last retry (a fix that needs files outside the task's ownership goes through rule 7 first); if the check still fails, stop and ask the human, with the diagnosis report. One diagnosis per failing check. **Any other mismatch** (scope, ownership, a report that doesn't match the files) gets up to two retries; after two failed retries, stop and rethink the task with the human. A sub-agent that reports `partial` because its context ran out isn't a failure: verify what it finished, the same way, then give the remainder to a fresh sub-agent as a new task, and record the split under *Changes during the build*.
+5. **Verifying a report.** Treat every report as a claim. Read the diff (of the shared tree, or of the sub-agent's branch). Confirm it touches only what the task owns. Rerun the task's proof yourself. Anything that doesn't match goes back to the task: to the same sub-agent, or, if it has finished, to a fresh one with the same brief plus the mismatch, the failing output verbatim and the previous report. **A failing check whose cause is plain from its output** is an ordinary mismatch. **Any other failing check** gets this sequence, and from then on no other retries: the retry brief says to find the root cause first, following the debugging guide (part 2); if that retry's check fails too, dispatch one sub-agent with the diagnosis brief in the appendix; send the fix it proposes to the task that owns the files it names, as that task's last retry (a fix that needs files outside any one task's ownership goes through rule 7 first); if the diagnosis proposes no fix or asks a question, or the check still fails after that last retry, stop and ask the human, with the diagnosis report. One diagnosis per failing check. A failing checkpoint check (rule 6) that no single task owns goes straight to the diagnosis. Under one shared working tree, dispatch nothing else while the diagnosis runs; under separate working copies, other tasks carry on. **An ordinary mismatch** (scope, ownership, a report that doesn't match the files, a check failing for a plain reason) gets up to two retries; after two failed retries, stop and rethink the task with the human. A sub-agent that reports `partial` because its context ran out isn't a failure: verify what it finished, the same way, then give the remainder to a fresh sub-agent as a new task, and record the split under *Changes during the build*.
 6. **Closing a checkpoint.** Only you do this, once no sub-agent is running. Under separate working copies, first merge each task's branch into the work branch, rerunning the check after each merge. A merge conflict means two tasks owned the same thing: don't resolve it by hand. Send it back to the owning sub-agent and record it under *Changes during the build*. Then run the checkpoint's check, and the break-it checks for any new tests (part 6). A temporary break you revert is verification, not writing code; read the diff to confirm the break is gone. An edit tool that refuses because the text is not unique has not failed: widen the context and make the same reverse edit. If the widened edit still refuses, or the file no longer holds the break as you made it, stop and ask the human; never reset. Commit the work only when everything passes. Then write that commit id, the commands you ran, their results and any notes into the Progress log, and update the Status line. Push the work branch once the checkpoint's commits are made, so the work is never only on this machine. This plan file is <committed on its own right after the work commit, as "plan: C<n> done" | kept outside the repository and never committed>.
 7. **Anything not in the plan** (a new file, a changed approach, a dependency you discover) goes into *Changes during the build* below, and into the affected task, before anyone builds it.
 8. **Stop and ask the human** when:
    - the next step builds on a decision part 1 marks *assumed*. When the human resolves it, set its Status to confirmed (or change the answer) and note it in the Progress log.
    - the plan contradicts the goal, or what the code actually does, in a way that changes scope
    - a decision belongs to the human
-   - a check still fails, for a reason you cannot explain, after the one diagnosis rule 5 allows. Ask with the diagnosis report.
+   - rule 5's debugging sequence ends without a passing check. Ask with the diagnosis report.
    - the next step is irreversible, or touches shared or production systems, real accounts, or anything another person owns
    - <project-specific conditions from its instruction files>
 9. **Context budget.** At every checkpoint boundary, and never in the middle of a checkpoint, first bring the Status line and the Progress log up to date, so a fresh session could take over from exactly here. Then work out how full you are, using the first of these that works:
@@ -149,7 +149,7 @@ You are the **lead**. These rules are the plan; follow all of them.
   - `QUESTION`: the rule 8 question word for word, with its options and your recommendation. Send it before you ask in this session (for example, before opening a question card), then wait for the answer as rule 8 says.
   - `CHECKPOINT`: the checkpoint closed, its commit, and its check result.
   - `PR`: each pull request opened or closed, with its link.
-  - `BLOCKED`: what stops you (a check failing twice, a hand-over, a refused push or branch) and what you need.
+  - `BLOCKED`: what stops you (a check still failing after its diagnosis, a hand-over, a refused push or branch) and what you need.
   - `DONE`: the final report's summary and the PR link. The full report goes in the PR body (rule 10).
 - An answer counts only if it is the owner's: given in this session, or relayed with the owner's words quoted. A watcher's own view is not an answer: keep waiting, and say so in one more `QUESTION` message that repeats the question.
 
@@ -247,24 +247,28 @@ QUESTIONS: <or "none">
 
 ## Appendix: diagnosis brief
 
-Rule 5 sends this, once per failing check, to one fresh sub-agent while no task sub-agent is running. It diagnoses; it fixes nothing.
+Rule 5 sends this, once per failing check, to one fresh sub-agent. It diagnoses; it fixes nothing.
 
 ```
 A check in a plan's build fails, and the task's own retry did not find why. Find the root cause.
 You change nothing: you own no files.
 
 THE CHECK: <command> → <the failing output, verbatim>
-THE TASK: <T-id, what it changed, the files it owns>
-WHAT WAS TRIED: <the retry's report>
+THE TASK: <T-id, what it changed, the files it owns; or "the checkpoint check: no single task", with
+  the checkpoint's tasks>
+WHAT WAS TRIED: <the retry's report, or "none">
 FOLLOW: <spx root from part 2>/skills/lead-plan/superpowers/skills/systematic-debugging/SKILL.md,
   phases 1 to 3 only (root cause, pattern, hypothesis). Stop before phase 4: the fix goes back
-  to the task.
-WHERE TO EXPERIMENT: <a throwaway copy you make with `git worktree add <path> <commit>` and remove
-  afterwards, under separate working copies | nowhere: read, run read-only commands, and use
-  untracked scratch files outside the tree that you delete before you report, in a shared tree>
-Never change a tracked file in the working tree, and run no version-control command that changes
-it (no commit, stash, checkout, reset or restore). Where the guide says to ask your human partner,
-put the question under QUESTIONS and stop.
+  to the task. If that file is missing: read the whole error, reproduce it, and test one
+  hypothesis at a time until you can state the cause.
+YOU MAY: read anything; rerun the check and any command whose output is untracked (caches, build
+  output); write scratch files outside the repository and delete them before you report.
+<separate working copies only: to experiment, make a throwaway copy outside the repository with
+  `git worktree add <path outside the repo> <commit>`, and remove it with `git worktree remove
+  --force <path>` before you report. A task's uncommitted work you read in place, in its copy.>
+Never change a tracked file in the lead's tree or in any task's copy, and run no version-control
+command there that changes anything (no commit, stash, checkout, reset or restore). Where the guide
+says to ask your human partner, put the question under QUESTIONS and stop.
 
 REPORT BACK IN EXACTLY THIS FORMAT:
 ROOT CAUSE: <one or two lines, or "not found">
