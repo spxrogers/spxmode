@@ -98,3 +98,7 @@ test("fixture: a copy of another plugin inside a skill adds no paths, and a chan
   assert.deepEqual(selectScenarios(fixture, ["skills/a/superpowers/skills/copied/SKILL.md"]).ids, ["S01"]);
 });
 
+
+test("an edit to the start-up guide selects the scenario that loads it", () => {
+  assert.deepEqual(selectScenarios(repo, ["hooks/using-spxmode.md"]), { all: false, ids: ["S39"] });
+});

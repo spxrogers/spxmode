@@ -69,4 +69,4 @@ One more Fable reviewer read the whole change at its merged, trimmed head. Verdi
 - The drift workflow's job was named `check`, the same as CI's required job; it is now `superpowers-sync`.
 - The selector's skip of the superpowers copy and the `hooks/` scan in the repo check each have a test.
 
-Left for a follow-up: a scenario that loads the start-up guide itself (none does, so an edit to it selects no scenario run), and a root-cause step in the maestro's builder brief.
+Three smaller items were first left for a follow-up and then folded into this release, on the owner's call, since a later PR would pay for its own CI run anyway: S39, the first scenario that loads the start-up guide itself, so an edit to the guide now selects a scenario run; a root-cause step in the maestro's builder brief, which still escalated after two failures; and a one-word fix in the plan template.

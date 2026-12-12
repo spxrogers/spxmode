@@ -14,7 +14,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 
 **Goal.** <one or two plain sentences: what changes, and why>
 
-**Source.** <path to the design or spec this plan implements; every value it fixes is copied into this plan word for word. Or "none: the intent is quoted above">
+**Source.** <path to the design or spec this plan implements; every value it fixes is copied into this plan word for word. Or "none: the intent is quoted below">
 
 **Intent, as confirmed.** <the statement of intent the user confirmed, or the source's intent section, word for word>
 
