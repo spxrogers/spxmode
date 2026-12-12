@@ -40,7 +40,11 @@ Stop and message <parent> before going on if:
 - the work needs a change outside the file scope, a new dependency, a migration, or a change
   to what data the product stores;
 - the code and the repo's spec or design disagree;
-- a check fails twice for a reason you cannot explain;
+- a check still fails after you looked for its root cause. When a check fails and the cause is not
+  plain from its output, find the root cause before you change anything for it, following
+  `<spx root>/skills/lead-plan/superpowers/skills/systematic-debugging/SKILL.md` (if that path is
+  absent in your session, locate the installed spx plugin's copy of that file); stop if it fails
+  again after that;
 - <item-specific conditions>.
 
 ## Proof required

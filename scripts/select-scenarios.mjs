@@ -23,7 +23,8 @@ const STAGE = "skills/<stage>/";
 // `skills/configure/` is covered by SHARED, so its cross-references are not followed.
 const NOT_SCANNED = ["skills/configure/"];
 // A `skills/<y>/` reference with a skill-like name (lowercase, digits, single hyphens) or the `<stage>` template.
-const SKILL_REF = /(?<![A-Za-z0-9_.-])skills\/(<stage>|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\//g;
+// Not inside lead-plan's copy of superpowers (`superpowers/skills/<name>/`): those folders are part of lead-plan.
+const SKILL_REF = /(?<![A-Za-z0-9_.-])(?<!superpowers\/)skills\/(<stage>|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\//g;
 
 const read = (p) => readFileSync(p, "utf8");
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
@@ -71,6 +72,8 @@ const skillFolder = (p) => p.match(/^skills\/([^/]+)\//)?.[0] ?? null;
 function crossRefs(root, folder) {
   const found = new Set();
   for (const f of walk(join(root, folder))) {
+    // lead-plan's copy of superpowers names upstream's own paths (`skills/brainstorming/`), which are not spx skills.
+    if (relative(root, f).split("\\").join("/").includes("/superpowers/")) continue;
     let text;
     try { text = read(f); } catch { continue; }
     for (const m of text.matchAll(SKILL_REF)) for (const p of expandStage(m[0])) found.add(p);

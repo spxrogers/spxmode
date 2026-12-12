@@ -6,15 +6,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SKILLS = [
+export const SKILLS = [
   "blast-radius", "comment-adjudicator", "configure", "correct", "create-formal-verification",
   "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
   "maintain-verification", "review-loop", "statechart", "verify", "why",
 ];
 // Skills only the owner starts: no other agent runs them, so they set disable-model-invocation.
-const OWNER_ONLY = ["maestro", "configure", "correct"];
+export const OWNER_ONLY = ["maestro", "configure", "correct"];
 // Costly skills another agent runs as a step: no flag, and the Start check paragraph byte for byte.
-const GUARDED = ["gauntlet", "lead-plan", "review-loop", "comment-adjudicator"];
+export const GUARDED = ["gauntlet", "lead-plan", "review-loop", "comment-adjudicator"];
 // A backticked `<section>.md` names a file (each section's instruction file is spxmode/<section>.md), not a setting.
 const FILE_EXTENSIONS = ["md"];
 const WORKER_SKILLS = [
@@ -161,7 +161,7 @@ export function check(root, { partial = false } = {}) {
   }
 
   // links
-  const linkFiles = [...walk(skillsDir), ...walk(join(root, "agents"))].filter((f) => f.endsWith(".md")).concat(join(root, "README.md")).filter(existsSync);
+  const linkFiles = [...walk(skillsDir), ...walk(join(root, "agents")), ...walk(join(root, "hooks"))].filter((f) => f.endsWith(".md")).concat(join(root, "README.md")).filter(existsSync);
   for (const f of linkFiles) {
     const text = stripFences(read(f)).replace(/`[^`\n]*`/g, "");
     for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
@@ -187,7 +187,7 @@ export function check(root, { partial = false } = {}) {
   }
 
   // stale-ref
-  for (const f of [...walk(skillsDir), ...walk(join(root, "agents"))]) {
+  for (const f of [...walk(skillsDir), ...walk(join(root, "agents")), ...walk(join(root, "hooks"))]) {
     const text = read(f);
     for (const s of STALE) if (text.includes(s)) add("stale-ref", f, `stale reference: ${s}`);
   }

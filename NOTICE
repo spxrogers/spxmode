@@ -11,6 +11,12 @@ licensed under the MIT License below:
 Each adapted skill carries the line
 "Adapted from pstack (cursor/plugins, MIT, © Lauren Tan)."
 
+This plugin also includes a copy of two skills from superpowers
+(obra/superpowers, MIT, Copyright (c) 2025 Jesse Vincent): brainstorming and
+systematic-debugging, in skills/lead-plan/superpowers/, pinned to an upstream
+commit. That folder holds superpowers' LICENSE, and its UPSTREAM.md lists the
+pin and every edit made to upstream's text.
+
 ----------------------------------------------------------------------
 pstack LICENSE
 ----------------------------------------------------------------------
