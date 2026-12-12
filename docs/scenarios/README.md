@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S01.md` to `S33.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S36.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
@@ -140,6 +140,9 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S31](S31.md) | not run | PASS | not yet written | not yet written | not yet written |
 | [S32](S32.md) | PASS | not yet written | not yet written | not yet written | not yet written |
 | [S33](S33.md) | PASS | not yet written | not yet written | not yet written | not yet written |
+| [S34](S34.md) | not run | not yet written | not yet written | not yet written | not yet written |
+| [S35](S35.md) | not run | not yet written | not yet written | not yet written | not yet written |
+| [S36](S36.md) | not run | not yet written | not yet written | not yet written | not yet written |
 
 Totals for 2026-12-11: 3 scenarios, 3 PASS. S32 (a creative ask starts the brainstorm phase with no start-check question) and S33 (the pause after an approved design, then "keep going" into the plan phase) were written for v0.3.0 and passed their first run. S23 was re-run because the plan phase now follows a brainstorm phase, and passed. S09 and S25 to S27 (the lead's side) were not re-run here and run in CI on the PR.
 

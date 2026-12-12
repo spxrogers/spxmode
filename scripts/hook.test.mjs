@@ -42,7 +42,8 @@ test("using-spxmode: names every skill, and sorts each into the kind check.mjs g
   const names = (line) => [...line.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]).sort();
   assert.deepEqual(names(kind("Owner-only")), [...OWNER_ONLY].sort());
   assert.deepEqual(names(kind("Guarded")), [...GUARDED].sort());
-  assert.deepEqual(names(kind("Free")), SKILLS.filter((n) => !OWNER_ONLY.includes(n) && !GUARDED.includes(n)).sort());
+  const unguarded = SKILLS.filter((n) => !OWNER_ONLY.includes(n) && !GUARDED.includes(n)).sort();
+  assert.deepEqual([...names(kind("Free")), ...names(kind("On request"))].sort(), unguarded);
 });
 
 test("using-spxmode: the debugging guide it points to exists", () => {
