@@ -8,7 +8,7 @@ The spx plugin is how this session works. Its skills, under the `spx:` prefix, c
 
 Before you act, check whether a skill's description, or one of the two moments below, fits. When one does, start it and say so in one line ("Using spx:how to trace the retry path.").
 
-- **Light:** `lead-plan`'s brainstorm phase. Start it on any ask to build or change something, unless the user already confirmed the intent or approved a design. It decides for itself whether the task is quick enough to just do.
+- **Light:** `lead-plan`'s brainstorm phase. Start it on any ask to build or change something, unless the user already confirmed the intent or approved a design. It decides for itself whether the task is quick enough to just do. A bug goes to the debugging guide below, not here.
 - **Free:** `how`, `why`, `blast-radius`, `verify`. Start one when its moment comes, in your own work too.
 - **On request:** `create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification`, `statechart`. They write assets into the repo or install tools. Start one only when the user asks for what it does. When `spx:verify` points to one, pass that on in one line.
 - **Guarded:** `review-loop`, `gauntlet`, `comment-adjudicator`, and `lead-plan`'s plan phase. They are costly. When the ask names one, start it. When the ask only fits one, ask the user (or the parent session) first whether they want it or the cheaper option you name. Never skip its start check. `gauntlet` runs `review-loop` itself, so use one or the other, never both.

@@ -89,3 +89,12 @@ test("a file path matches exactly and a folder path matches by prefix", () => {
   assert.deepEqual(selectScenarios(repo, ["agents/statechart-worker.md.bak"]).ids, []);
   assert.deepEqual(selectScenarios(fixture, ["skills/ab/SKILL.md"]).ids, []);
 });
+
+test("fixture: a copy of another plugin inside a skill adds no paths, and a change under it selects the skill's scenarios", () => {
+  const s01 = listScenarios(fixture).find((s) => s.id === "S01");
+  // skills/a/SKILL.md names `superpowers/skills/copied/`, and the copied file names `skills/upstream-only/`.
+  assert.ok(!s01.paths.includes("skills/copied/"), "a `superpowers/skills/<x>/` reference is not a skill reference");
+  assert.ok(!s01.paths.includes("skills/upstream-only/"), "references inside the copy are not followed");
+  assert.deepEqual(selectScenarios(fixture, ["skills/a/superpowers/skills/copied/SKILL.md"]).ids, ["S01"]);
+});
+

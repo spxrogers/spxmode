@@ -16,14 +16,14 @@ The owner uninstalls superpowers. lead-plan carries what it needs from it.
 ## Consequences
 
 - Outside lead-plan, sessions no longer get superpowers' other skills, such as test-driven-development.
-- **spx's own start-up hook (2026-12-12, owner's decision).** Superpowers' hook, which injects `using-superpowers` at every session start, is much of why its brainstorming fires reliably. spx now has its own: `hooks/session-start` injects `hooks/using-spxmode.md` and the plugin's root. The guide is written for spx, not copied. It sorts the skills by how they start, since spx's start checks and owner-only skills do not fit superpowers' "invoke at 1%, no choice". It maps each moment of a change to a skill, points bugs at lead-plan's copy of systematic-debugging, and keeps spx's habits: evidence over claims, ask only the owner's calls, the owner merges. `scripts/hook.test.mjs` keeps the guide's skill lists equal to `check.mjs`. In two live `claude -p` runs with only spx loaded, "add a discount code feature" started `spx:lead-plan`'s brainstorm, and "it crashes with a TypeError" read the debugging guide before fixing.
+- **spx's own start-up hook (2026-12-12, owner's decision).** Superpowers' hook, which injects `using-superpowers` at every session start, is much of why its brainstorming fires reliably. spx now has its own: `hooks/session-start` injects `hooks/using-spxmode.md` and the plugin's root. The guide is written for spx, not copied. It sorts the skills by how they start, since spx's start checks and owner-only skills do not fit superpowers' "invoke at 1%, no choice". It points bugs at lead-plan's copy of systematic-debugging, and keeps spx's habits: evidence over claims, ask only the owner's calls, the owner merges. `scripts/hook.test.mjs` keeps the guide's skill lists equal to `check.mjs`. In two live `claude -p` runs with only spx loaded, "add a discount code feature" started `spx:lead-plan`'s brainstorm, and "it crashes with a TypeError" read the debugging guide before fixing.
 - Under a maestro, a planner child skips the brainstorm: the brief describes the work and the alignment gate settles it with the parent, as before.
 
 ## Review round 1 (2026-12-12)
 
 Three Fable reviewers read the change with separate lenses: the code, lead-plan's text, and the guide. What changed as a result:
 
-- **The guide matches on the ask, not the topic.** It now has four kinds. *On request* is a new kind for the skills that write assets or install tools: they start only when asked, or when `verify` points to them. Its rows are phrased as asks. `review-loop` and `gauntlet` are alternatives, because the gauntlet runs the loop. Noticing a moment during other work is a one-line mention. A brief from a parent is the ask. Instruction files beat a skill's defaults, not its hard rules.
+- **The guide matches on the ask, not the topic.** It now has four kinds (round 2 adds a fifth). *On request* is a new kind for the skills that write assets or install tools: they start only when asked, or when `verify` points to them. Its rows are phrased as asks. `review-loop` and `gauntlet` are alternatives, because the gauntlet runs the loop. Noticing a moment during other work is a one-line mention. A brief from a parent is the ask. Instruction files beat a skill's defaults, not its hard rules.
 - **The brainstorm.**
   - It always pauses after a design doc, including one approved in a single message.
   - It writes the doc where the project keeps designs, and never commits it to the base branch without the user's go.
@@ -60,3 +60,13 @@ Three new Fable reviewers checked round 1's fixes and looked for new problems.
 ## The guide's size (2026-12-12, owner's decision)
 
 The guide is injected at every session start, `/clear` and compaction, so its length is a standing cost. After the review rounds it had grown to 6,991 bytes, against 3,192 for superpowers' `using-superpowers`. Most of the difference was a table mapping moments to skills, which repeated what each skill's own description already says in the session's skill list. The guide now keeps only what a description cannot carry: how each kind of skill starts, the debugging guide (a file, not a skill), verifying before "done", the owner-only skills (hidden from the model's skill list), and the habits and precedence. It is 3,820 bytes, and a test fails above 4,500.
+
+## Final review (2026-12-12)
+
+One more Fable reviewer read the whole change at its merged, trimmed head. Verdict: ready to merge, no blockers. Fixed from it:
+
+- The trim had dropped the line that sends a bug to the debugging guide and not to the brainstorm; it is back.
+- The drift workflow's job was named `check`, the same as CI's required job; it is now `superpowers-sync`.
+- The selector's skip of the superpowers copy and the `hooks/` scan in the repo check each have a test.
+
+Left for a follow-up: a scenario that loads the start-up guide itself (none does, so an edit to it selects no scenario run), and a root-cause step in the maestro's builder brief.

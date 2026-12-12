@@ -12,7 +12,8 @@ on:
       - ".github/workflows/superpowers.yml"
 
 jobs:
-  check:
+  # Not `check`: that is CI's job name and a required status, and two jobs under one name make it ambiguous.
+  superpowers-sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

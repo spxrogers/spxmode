@@ -242,3 +242,15 @@ test("settings: a backticked Markdown file name is not a setting", async () => {
   const root = await variant({ "skills/hello/SKILL.md": (t) => `${t}\nThe repo's \`review.md\` file.\n` });
   assert.deepEqual(check(root), []);
 });
+
+test("stale-ref and links: a file under hooks/ is scanned too", async () => {
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const root = await variant({});
+  mkdirSync(join(root, "hooks"));
+  writeFileSync(join(root, "hooks", "guide.md"), "# Guide\n\nSee poteto-mode and [the method](../skills/how/MISSING.md).\n");
+  const found = check(root);
+  assert.deepEqual(rules(found).sort(), ["links", "stale-ref"]);
+  assert.ok(found.every((v) => v.path === "hooks/guide.md"));
+});
+
