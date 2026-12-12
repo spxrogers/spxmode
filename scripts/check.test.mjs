@@ -57,15 +57,17 @@ test("an installed node_modules folder under a skill is not checked", async () =
 
 // A copy of the good fixture with some files replaced or appended to.
 async function variant(edits) {
-  const { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } = await import("node:fs");
+  const { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
-  const { join } = await import("node:path");
+  const { dirname, join } = await import("node:path");
   const root = join(mkdtempSync(join(tmpdir(), "check-")), "good");
   cpSync(fixture("good"), root, { recursive: true });
   for (const [file, edit] of Object.entries(edits)) {
     const p = join(root, file);
-    if (edit === null) rmSync(p);
-    else writeFileSync(p, typeof edit === "function" ? edit(readFileSync(p, "utf8")) : edit);
+    if (edit === null) { rmSync(p); continue; }
+    // A string edit may add a file the good fixture does not have.
+    mkdirSync(dirname(p), { recursive: true });
+    writeFileSync(p, typeof edit === "function" ? edit(readFileSync(p, "utf8")) : edit);
   }
   return root;
 }
@@ -150,19 +152,19 @@ test("settings: a worker file under agents/ is checked too", async () => {
   assert.equal(found[0].path, "agents/how-worker.md");
 });
 
-const SIXTEEN = [
+const SEVENTEEN = [
   "blast-radius", "comment-adjudicator", "configure", "correct", "create-formal-verification",
   "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
-  "maintain-verification", "review-loop", "statechart", "verify", "why",
+  "maintain-verification", "review-loop", "statechart", "verify", "visual-check", "why",
 ];
 
-test("complete: without the partial option, every one of the sixteen skills must exist", () => {
+test("complete: without the partial option, every one of the seventeen skills must exist", () => {
   const found = checkTree(fixture("good"));
   assert.deepEqual(rules(found), ["complete"]);
   const present = ["configure", "gauntlet", "how", "verify"];
   assert.deepEqual(
     found.map((v) => v.path).sort(),
-    SIXTEEN.filter((n) => !present.includes(n)).map((n) => `skills/${n}/SKILL.md`).sort(),
+    SEVENTEEN.filter((n) => !present.includes(n)).map((n) => `skills/${n}/SKILL.md`).sort(),
   );
 });
 
@@ -208,6 +210,17 @@ test("start-check: a guarded skill whose Start check paragraph is altered is rep
   const found = check(root);
   assert.deepEqual(rules(found), ["start-check"]);
   assert.match(found[0].message, /gauntlet must carry the Start check paragraph/);
+});
+
+test("start-check: visual-check is guarded, so its altered Start check paragraph is reported", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const skill = readFileSync(join(fixture("good"), "skills", "gauntlet", "SKILL.md"), "utf8").replaceAll("gauntlet", "visual-check");
+  assert.deepEqual(check(await variant({ "skills/visual-check/SKILL.md": skill })), [], "the unaltered copy is clean");
+  const root = await variant({ "skills/visual-check/SKILL.md": skill.replace("ask the operator once", "ask the operator") });
+  const found = check(root);
+  assert.deepEqual(rules(found), ["start-check"]);
+  assert.match(found[0].message, /visual-check must carry the Start check paragraph/);
 });
 
 test("house-rules: a paragraph that leaves out a parent session's brief is reported", async () => {

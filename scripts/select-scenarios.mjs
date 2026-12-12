@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const GAUNTLET_STAGES = ["comment-adjudicator", "review-loop", "maintain-verification", "maintain-formal-verification", "verify"];
+export const GAUNTLET_STAGES = ["comment-adjudicator", "review-loop", "visual-check", "maintain-verification", "maintain-formal-verification", "verify"];
 
 // A change to any of these selects every scenario.
 export const SHARED = [

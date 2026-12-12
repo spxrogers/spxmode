@@ -9,12 +9,12 @@ import { fileURLToPath } from "node:url";
 export const SKILLS = [
   "blast-radius", "comment-adjudicator", "configure", "correct", "create-formal-verification",
   "create-verification", "gauntlet", "how", "lead-plan", "maestro", "maintain-formal-verification",
-  "maintain-verification", "review-loop", "statechart", "verify", "why",
+  "maintain-verification", "review-loop", "statechart", "verify", "visual-check", "why",
 ];
 // Skills only the owner starts: no other agent runs them, so they set disable-model-invocation.
 export const OWNER_ONLY = ["maestro", "configure", "correct"];
 // Costly skills another agent runs as a step: no flag, and the Start check paragraph byte for byte.
-export const GUARDED = ["gauntlet", "lead-plan", "review-loop", "comment-adjudicator"];
+export const GUARDED = ["gauntlet", "lead-plan", "review-loop", "comment-adjudicator", "visual-check"];
 // A backticked `<section>.md` names a file (each section's instruction file is spxmode/<section>.md), not a setting.
 const FILE_EXTENSIONS = ["md"];
 const WORKER_SKILLS = [

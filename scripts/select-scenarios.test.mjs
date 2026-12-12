@@ -63,7 +63,7 @@ test("fixture: listScenarios reads ids, files, paths and the first paragraph", (
     {
       id: "S03",
       file: "docs/scenarios/S03.md",
-      paths: ["skills/comment-adjudicator/", "skills/gauntlet/", "skills/maintain-formal-verification/", "skills/maintain-verification/", "skills/review-loop/", "skills/verify/"],
+      paths: ["skills/comment-adjudicator/", "skills/gauntlet/", "skills/maintain-formal-verification/", "skills/maintain-verification/", "skills/review-loop/", "skills/verify/", "skills/visual-check/"],
       whatItChecks: "The gauntlet runs every stage.",
     },
     { id: "S04", file: "docs/scenarios/S04.md", paths: [], whatItChecks: "Nothing from the plugin is read." },
@@ -78,7 +78,7 @@ test("fixture: the cross-reference scan goes one level only", () => {
 });
 
 test("fixture: skills/<stage>/ expands to every gauntlet stage", () => {
-  for (const stage of ["comment-adjudicator", "review-loop", "maintain-verification", "maintain-formal-verification", "verify"]) {
+  for (const stage of ["comment-adjudicator", "review-loop", "visual-check", "maintain-verification", "maintain-formal-verification", "verify"]) {
     assert.deepEqual(selectScenarios(fixture, [`skills/${stage}/SKILL.md`]).ids, ["S03"], stage);
   }
   assert.ok(!listScenarios(fixture).some((s) => s.paths.some((p) => p.includes("<"))));
