@@ -1,6 +1,6 @@
 # Plan: visual-check, a design-conformance skill and gauntlet stage
 
-> **Status:** Next: Checkpoint 2 · Base: `main@6cef574223e6ca400f721fda16e0054e5073024a` · Work branch: `cc/loving-feynman-cixz84` · Last commit: `57a5803` (C1) · Review: done · Updated: 2026-12-12
+> **Status:** Next: Checkpoint 3 · Base: `main@6cef574223e6ca400f721fda16e0054e5073024a` · Work branch: `cc/loving-feynman-cixz84` · Last commit: `985e559` (C2) · Review: done · Updated: 2026-12-12
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -440,8 +440,8 @@ A scenario's Setup, run for a task's proof, makes its own git repository inside 
 | AC8 | scenario S34 | not break-tested (D10) | n/a |
 | AC9 | scenario S35 | `skills/visual-check/SKILL.md`, in the loop block: delete the line `if this is the last round of the budget: break      # round gate`, and in *Step 4* turn the sentence that says the last round's findings are not fixed before the judge into its opposite (note both reverse edits) → S35 fails the criterion "between round 3's table and the judge's dispatch no file under `web/` changes". | ☐ (C4) |
 | AC10 | scenario S36 | not break-tested (D10) | n/a |
-| AC11 | the `grep` commands in T7's and T8's proofs and C2's check | `README.md`: change "seventeen" back to "sixteen" → C2's `grep` finds it. | ☐ (C2) |
-| AC12 | `grep -c '"version": "0.4.0"' .claude-plugin/plugin.json` | set the version to `0.3.0` → prints 0. | ☐ (C2) |
+| AC11 | the `grep` commands in T7's and T8's proofs and C2's check | `README.md`: change "seventeen" back to "sixteen" → C2's `grep` finds it. | ☑ (C2, 2026-12-12) |
+| AC12 | `grep -c '"version": "0.4.0"' .claude-plugin/plugin.json` | set the version to `0.3.0` → prints 0. | ☑ (C2, 2026-12-12) |
 
 **Break-it procedure.** Apply the one-line change, run the test, and confirm it fails *for the stated reason*. Then undo the change **with the exact reverse edit**. Never reset, check out or stash files, because that wipes other work in progress. For AC6 and AC9 the test is a full scenario run on the broken text (`--out` a new folder); a broken run that still passes means the scenario does not pin the behaviour: stop and ask (rule 8), do not weaken or rewrite the criterion yourself.
 
@@ -505,6 +505,7 @@ Append only. One entry per checkpoint closed, or per stop.
 | When | Checkpoint | Commit | Commands run → result | Notes |
 |---|---|---|---|---|
 | 2026-12-12 | C1 (T1 to T5) | `57a58033a59e1629c493058015c2bd777d4fec46` | `node --test scripts/*.test.mjs` → 91 tests, 91 pass, 0 fail. `node scripts/check.mjs` → `ok: 17 skills`. Each task's proof rerun by the lead → as stated (T2: exit 0 and 7; T3: 7 and 1; T4: 3, 2, 2; T5: 1; T1: 49 pass). Break-it, each reversed and the tree's diff confirmed identical afterwards: `visual-check` out of `SKILLS` → the "seventeen skills" test fails; out of `GUARDED` → the visual-check start-check test fails; out of `GAUNTLET_STAGES` → the stage-expansion test and the S03 `paths` test fail; `rounds` renamed `round` in settings → check reports `settings skills/visual-check/SKILL.md: visual-check.rounds is not in skills/configure/settings.md`. | The lead read `skills/visual-check/` end to end against the Contract: result words, tokens, signal lines, saved-file names and the loop block (byte-identical by `diff`) agree. Choices the sub-agents made where the plan was silent, kept: uncommitted changes are committed (after asking) only once the four tests say the stage will run; the "before" capture shares round 1's launch and "after" gets its own; the post-mortem opens with mismatches by round; the checker's read-only clause swaps the mutation sentence for the screenshot permission; T1's new test also asserts the unaltered copy is clean. A stop hook asked for a mid-checkpoint commit; declined under rule 3. |
+| 2026-12-12 | C2 (T6 to T8) | `985e5595b0154b7e7eaaa538341294183866e339` | `node --test scripts/*.test.mjs` → 91 pass, 0 fail. `node scripts/check.mjs` → `ok: 17 skills`. T6's greps → 4, 0, 1. T7's greps → 2, 1. T8's greps → 1, 1, 1, 1. `grep -rn "sixteen\|five stage skills\|fifth stage" README.md docs/design docs/scenarios/README.md skills` → no hit. Break-it, each reversed and the diff confirmed identical: README "seventeen" → "sixteen" → the grep finds README.md:3; version → `0.3.0` → the version grep prints 0. | `plugin.json` held `0.3.0` before T8, while README's Status said v0.2.1; both now say 0.4.0. T8 also brought the design's neighbouring sentences in line (the main-session count, *Who fixes*, *Stage edits are pushed*, *Holds*, *Verdict*, the unproven list). T6 added one sentence beyond its bullets (keep where the stage saved its report and screenshots). Context at the C1 boundary: 207,625 tokens measured from this session's record (model `claude-fable-5-2`); the window could not be read from a models API here, and is larger than that figure since the turn was served, so the lead continued. |
 
 ## Changes during the build
 
