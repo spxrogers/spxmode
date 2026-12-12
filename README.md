@@ -11,7 +11,7 @@ spxmode is a Claude Code plugin of sixteen agent skills: orchestrating a build a
 
 Every skill then runs under the `spx:` prefix, for example `/spx:review-loop`.
 
-At every session start, after `/clear` and after a compaction, spx's hook loads a short guide, `hooks/using-spxmode.md`, into the session. It sorts the skills by how they start (light, free, on request, guarded, owner-only), maps each moment of a change to its skill, and lists the habits every skill assumes. That is what makes Claude reach for `spx:lead-plan` on "let's build X" and for the debugging guide on a bug without being asked. If the superpowers plugin is also installed, uninstall it: spx now carries the parts of it that lead-plan uses, and two start-up hooks would compete.
+At every session start, after `/clear` and after a compaction, spx's hook loads a short guide, `hooks/using-spxmode.md`, into the session. It says how each kind of skill starts (light, free, on request, guarded, owner-only), covers the two moments no skill description carries (a bug, and the moment before saying "done"), and lists the habits every skill assumes. It is kept under 4,500 bytes, because it is loaded every time. That is what makes Claude reach for `spx:lead-plan` on "let's build X" and for the debugging guide on a bug without being asked. If the superpowers plugin is also installed, uninstall it: spx now carries the parts of it that lead-plan uses, and two start-up hooks would compete.
 
 To make a repo carry the setup, declare the marketplace and enable the plugin in the repo's `.claude/settings.json`:
 

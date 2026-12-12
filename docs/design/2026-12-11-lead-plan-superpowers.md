@@ -56,3 +56,7 @@ Three new Fable reviewers checked round 1's fixes and looked for new problems.
   - The diagnoser may rerun the check, and experiments outside the repository.
 - **Scenarios.** S36's fixture no longer gives the cause away. S37 covers "stop here", and S38 an approval that already chooses the route.
 - **Still untested by a scenario:** a spike, and the task sub-agent's side of debugging (its ownership and isolation winning over the guide).
+
+## The guide's size (2026-12-12, owner's decision)
+
+The guide is injected at every session start, `/clear` and compaction, so its length is a standing cost. After the review rounds it had grown to 6,991 bytes, against 3,192 for superpowers' `using-superpowers`. Most of the difference was a table mapping moments to skills, which repeated what each skill's own description already says in the session's skill list. The guide now keeps only what a description cannot carry: how each kind of skill starts, the debugging guide (a file, not a skill), verifying before "done", the owner-only skills (hidden from the model's skill list), and the habits and precedence. It is 3,820 bytes, and a test fails above 4,500.

@@ -26,6 +26,12 @@ test("session-start: a plugin root holding control characters still gives valid 
   assert.ok(ctx.includes(`The spx root is ${rootPath};`));
 });
 
+// The guide is injected at every session start, /clear and compaction, so its size is a standing cost.
+test("using-spxmode: stays within its size budget", () => {
+  const BUDGET = 4500;
+  assert.ok(Buffer.byteLength(guide) <= BUDGET, `the guide is ${Buffer.byteLength(guide)} bytes; the budget is ${BUDGET}. Cut before you add: a skill's own description already carries its trigger.`);
+});
+
 test("using-spxmode: holds no control characters other than newlines", () => {
   assert.doesNotMatch(guide, /[\x00-\x09\x0b-\x1f]/);
 });
@@ -37,9 +43,9 @@ test("hooks.json runs session-start on startup, clear and compact", () => {
 });
 
 test("using-spxmode: names every skill, and sorts each into the kind check.mjs gives it", () => {
-  for (const n of SKILLS) assert.ok(guide.includes(`spx:${n}`) || guide.includes(`/spx:${n}`), `the guide never names spx:${n}`);
+  for (const n of SKILLS) assert.ok(guide.includes(`\`${n}\``) || guide.includes(`spx:${n}`), `the guide never names ${n}`);
   const kind = (label) => guide.match(new RegExp(`^- \\*\\*${label}:\\*\\* (.*)$`, "m"))[1];
-  const names = (line) => [...line.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]).sort();
+  const names = (line) => [...new Set([...line.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]))].sort();
   assert.deepEqual(names(kind("Owner-only")), [...OWNER_ONLY].sort());
   assert.deepEqual(names(kind("Guarded")), [...GUARDED].sort());
   // The split between Free and On request is the guide's own: On request skills write assets or install tools.

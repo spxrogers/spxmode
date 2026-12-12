@@ -161,7 +161,7 @@ export function check(root, { partial = false } = {}) {
   }
 
   // links
-  const linkFiles = [...walk(skillsDir), ...walk(join(root, "agents"))].filter((f) => f.endsWith(".md")).concat(join(root, "README.md")).filter(existsSync);
+  const linkFiles = [...walk(skillsDir), ...walk(join(root, "agents")), ...walk(join(root, "hooks"))].filter((f) => f.endsWith(".md")).concat(join(root, "README.md")).filter(existsSync);
   for (const f of linkFiles) {
     const text = stripFences(read(f)).replace(/`[^`\n]*`/g, "");
     for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
