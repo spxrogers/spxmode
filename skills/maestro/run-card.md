@@ -1,6 +1,6 @@
 # The run card
 
-The one screen the maestro shows at kickoff, after the triage list: every setting in force for this run, so the owner sees the whole picture without opening `spxmode/spxmode.md`, which holds only what the repo changed. The defaults, allowed values and meanings live in the settings catalog of `/spx:configure` (its `settings.md`); this card never restates them, it shows what is in force.
+The one screen the maestro shows at kickoff, after the triage list: every setting in force for this run, so the owner sees the whole picture without opening `spxmode/spxmode.toml`, which holds only what the repo changed. The defaults, allowed values and meanings live in the settings catalog of `/spx:configure` (its `settings.md`); this card never restates them, it shows what is in force.
 
 ## Shape
 
@@ -44,7 +44,7 @@ The card lists every key of the catalog's `maestro` section, each of these:
 
 It adds `gauntlet.pr_check_wait_minutes`, because the maestro's merge gate waits on the PR's checks by the same rule as the gauntlet.
 
-**The `from` column** says where each value came from: `default` (the catalog), `repo` (the repo's `spxmode/spxmode.md`), or `run` (said at invocation or during this run). A model row shows the choice in force, the choices listed, and, when the first choice was unavailable, that it fell back and why. A value that is unknown or invalid in the repo's file is named under the card, with the value used in its place.
+**The `from` column** says where each value came from: `default` (the catalog), `repo` (the repo's `spxmode/spxmode.toml`), or `run` (said at invocation or during this run). A model row shows the choice in force, the choices listed, and, when the first choice was unavailable, that it fell back and why. A value that is unknown or invalid in the repo's file is named under the card, with the value used in its place.
 
 ## Changing a setting mid-run
 

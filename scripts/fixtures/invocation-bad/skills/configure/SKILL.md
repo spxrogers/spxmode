@@ -5,4 +5,4 @@ description: A fixture skill called configure.
 
 # configure
 
-Writes `spxmode/spxmode.md`.
+Writes `spxmode/spxmode.toml`.

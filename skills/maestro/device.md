@@ -76,7 +76,7 @@ The fallback. The maestro writes each task as a self-contained prompt from [brie
 
 ### `direct`
 
-The maestro messages a named session on the owner's computer itself. That needs the owner's trust permission for the computer, which is off unless the computer is listed in `maestro.trusted_computers`, in the repo's `spxmode/spxmode.md` or on the run card.
+The maestro messages a named session on the owner's computer itself. That needs the owner's trust permission for the computer, which is off unless the computer is listed in `maestro.trusted_computers`, in the repo's `spxmode/spxmode.toml` or on the run card.
 
 For a listed computer, when the first message to its session is refused for want of that permission:
 

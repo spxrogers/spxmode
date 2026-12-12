@@ -13,7 +13,7 @@ Sets a repo up for spxmode on its first run, and changes its settings on every l
 Every setting of every skill resolves in this order:
 
 1. A value the owner, or a parent session's brief, gives when invoking a skill, or during the run. It applies to that run only and is never written to the repo's files.
-2. The repo's `spxmode/spxmode.md`.
+2. The repo's `spxmode/spxmode.toml`.
 3. The default in `settings.md`.
 
 `configure` edits level 2 only. A value the owner states at invocation of `configure` itself (a section name) only chooses what to walk.
@@ -21,8 +21,8 @@ Every setting of every skill resolves in this order:
 ## Steps
 
 1. **Read `settings.md`** in this skill's folder. It is the catalog: every section, key, default and allowed value. Nothing outside it is a setting.
-2. **Read the repo's `spxmode/spxmode.md`** if present. Its format is a `## <section>` heading, then one `key: value` per line, a list comma-separated on one line. Nothing else in the file is read.
-   - Name any unknown key or invalid value found there, and ask the owner whether to drop it or fix it.
+2. **Read the repo's `spxmode/spxmode.toml`** if present. It is TOML: a `[<section>]` table per section, then one `key = value` per line. A string is quoted, an integer is bare, and a list is an array of strings, such as `trusted_computers = ["studio-mac"]`.
+   - Name any unknown key or invalid value found there, and ask the owner whether to drop it or fix it. A file that does not parse as TOML is named with the line it fails on, and the owner is asked how to fix it.
 3. **First run** (no `spxmode/` folder): create `spxmode/`. **On every run**, first or later, if `.reviewlooprc` exists at the repo root, move its content to `spxmode/review-loop.md` (creating `spxmode/` if needed), show the owner the new file, and delete `.reviewlooprc` only after the owner has seen it.
 4. **Walk the settings**, one question at a time, through `AskUserQuestion` (plain text when that tool is absent).
    - Show the current value. Put the default first, marked recommended, then each other choice with a line on what it means. Free-text and list settings take a typed answer.
@@ -30,6 +30,6 @@ Every setting of every skill resolves in this order:
    - With a `[section]` argument, such as `/spx:configure maestro`, walk only that section.
    - Later runs show the current values and change only what the owner picks.
 5. **Show the full effective settings once**, defaults included, so the owner sees the whole picture.
-6. **Write only what differs.** `spxmode/spxmode.md` holds only the keys whose value differs from the default in `settings.md`, each under its `## <section>` heading, and nothing else: it holds settings only. A skill finds its own instruction file, `spxmode/<skill>.md`, by that name, so `spxmode/spxmode.md` never points at one. A default that changes in spxmode then reaches every repo without an edit. If no key differs, write no `spxmode/spxmode.md`, and delete an existing one that has nothing left in it, whether or not instruction files exist.
+6. **Write only what differs.** `spxmode/spxmode.toml` holds only the keys whose value differs from the default in `settings.md`, each under its `[<section>]` table, and nothing else: it holds settings only. A skill finds its own instruction file, `spxmode/<skill>.md`, by that name, so `spxmode/spxmode.toml` never points at one. A default that changes in spxmode then reaches every repo without an edit. If no key differs, write no `spxmode/spxmode.toml`, and delete an existing one that has nothing left in it, whether or not instruction files exist.
 
-Any `model_*` value may be a comma-separated list of `<model> <effort>` choices, most preferred first; the first the session can use wins.
+Any `model_*` value may be one `"<model> <effort>"` string or an array of them, most preferred first; the first the session can use wins.
