@@ -51,10 +51,10 @@ Eleven skills do big work (`verify`, `how`, `why`, `blast-radius`, `statechart`,
 
 A repo keeps its rules in a `spxmode/` folder:
 
-- `spxmode/spxmode.md` holds settings, and only the ones that differ from the defaults.
+- `spxmode/spxmode.toml` holds settings, in TOML (a `[section]` table per skill, `key = value` lines), and only the ones that differ from the defaults.
 - `spxmode/<skill>.md` holds one skill's instructions for this repo, for example `spxmode/review-loop.md`.
 
-A skill reads `spxmode/spxmode.md` and its own file, never another skill's. A setting resolves in this order: the value given when you invoke the skill (that run only, never written), then the repo's `spxmode/spxmode.md`, then the default in `skills/configure/settings.md`.
+A skill reads `spxmode/spxmode.toml` and its own file, never another skill's. A setting resolves in this order: the value given when you invoke the skill (that run only, never written), then the repo's `spxmode/spxmode.toml`, then the default in `skills/configure/settings.md`.
 
 `/spx:configure` creates the folder, walks the settings one question at a time, writes only the differences, and converts the config file of the retired review-loop plugin. `/spx:configure maestro` does one section.
 
