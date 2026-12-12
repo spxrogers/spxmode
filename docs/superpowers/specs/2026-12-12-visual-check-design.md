@@ -32,8 +32,8 @@ The owner's ruling: after review-loop, because the review catches the larger cod
 
 The stage applies when both hold:
 
-1. **The change is UI work.** The diff touches something that renders. `spxmode/visual-check.md` → *UI paths* may list the repo's globs; without it, the session decides from the diff and says in one line how.
-2. **A design reference is provided.** Sources, in order: the invocation (or the parent's brief), the PR body and its linked issue, the plan or spec the PR names, and `spxmode/visual-check.md` → *References* (standing references, such as a design system page). A reference is a Claude Design, a Figma link, a reference page URL, or image files.
+1. **The change is UI work.** The diff touches something that renders. The session decides from the diff and says in one line how.
+2. **A design reference is provided.** References come from the work itself, never from repo configuration: the invocation (or the parent's brief), the PR body, its linked issue or ticket, and the idea, plan or spec the work names. A reference is a Claude Design, a Figma link, a reference page URL, or image files. One repo can carry several kinds, differing by workstream; the stage uses whichever this piece of work names.
 
 If either does not hold, the result is `not applicable`, with the reason. This is not a skipped stage: it does not make a verdict partial, the same way verify's `nothing matched` does not.
 
@@ -41,7 +41,9 @@ If a reference exists but the session cannot open it (a Figma the session is not
 
 ## How it renders
 
-The stage needs the app running. It takes how to launch and drive it from, in order: `spxmode/visual-check.md` → *Launch*, the `drive` verification assets that cover the diff (their launch steps only; the assets are not run or edited here), then `verification.existing_harnesses`. With none of these it asks the owner once, standalone; under a parent it reports `could not run`.
+The stage needs the app running. It takes how to launch and drive it from the sources of truth the repo already has: its own instructions for running the app (its instruction files, README, run scripts), and the launch steps of the `drive` verification assets that cover the diff (the assets are not run or edited here). It restates none of them. If it cannot find how to launch the app, it asks the owner once, standalone; under a parent it reports `could not run`.
+
+**Viewports** come from the app and the references: the sizes, themes and platforms the references show and the app actually ships. With nothing to go on, one desktop and one mobile width.
 
 ## The loop
 
@@ -80,6 +82,7 @@ Differences from the review loop, all deliberate:
 - **The judge answers `JUDGE: GO` or `JUDGE: NO-GO — <reason>`** on two tests: is the post-mortem honest against the saved checker reports and screenshots, and will the path close every held BLOCKER and ISSUE in one round without changing behaviour outside the UI.
 - **A mismatch the reference cannot settle** (the Figma and the reference page disagree, or the reference is silent on a state) is not a finding to fix. It awaits the owner's answer, like a proposed deferral in the review loop.
 - **Severity** is rated by a rubric of its own, `severity-rubric.md` in the skill's folder. In short: BLOCKER, a journey cannot be completed or a specified screen or state is missing; ISSUE, a visible departure from the reference a user or designer would notice (layout, hierarchy, spacing scale, colour, copy, a wrong state); NIT, a difference within rendering tolerance or one the reference does not pin.
+- **Tolerance is a sane default, not a setting.** The bar is good and great, not pedantic: font rendering, sub-pixel and few-pixel differences, and real content standing in for placeholder content are not findings above NIT. A checker asks "would the designer send this back?", not "is every pixel equal?".
 
 ## Who reviews the fixes
 
@@ -113,7 +116,7 @@ A new `## visual-check` section in `skills/configure/settings.md`:
 |---|---|---|---|
 | `rounds` | `3` | integer 1-9 | How many visual rounds run before the post-mortem and the judge. |
 
-The house-rules file `spxmode/visual-check.md` is prose under optional headings: *UI paths*, *References*, *Launch*, *Viewports* (the sizes and themes to capture; default one desktop and one mobile width, light theme), *Tolerances*.
+**No house-rules file of its own** (the owner's ruling). The skill defines no sections for `spxmode/visual-check.md` and depends on none: whether a change is visual is the agent's call, references come from the work, launch comes from the repo's existing instructions, viewports from the app, and tolerances are the defaults above. A per-repo file would add little and would be reductive, since one repo can have several reference types by workstream. The skill still opens with the fixed house-rules paragraph every spx skill carries (`scripts/check.mjs` requires it verbatim), because that is how it reads `visual-check.rounds` from `spxmode/spxmode.md`.
 
 ## Approaches considered
 
@@ -127,7 +130,7 @@ For reviewing the stage's fixes: one single-agent regression check at the end (c
 
 - New: `skills/visual-check/` (`SKILL.md`, `severity-rubric.md`, `progress.md`, `report.md`, briefs for the checker, the judge and the regression checker).
 - `skills/gauntlet/SKILL.md` and `report.md`: the stage, its row, its results, the description's stage list.
-- `skills/configure/settings.md`; `skills/configure` where it lists house-rules files.
+- `skills/configure/settings.md`.
 - Stage-number citations: `skills/comment-adjudicator/SKILL.md` and its worker (unchanged numbers, checked), `skills/review-loop/SKILL.md` ("a gauntlet's stage 3", unchanged), the maestro's files where they list gauntlet stages.
 - `README.md`, `docs/design/2026-12-02-spxmode-design.md` (the rulings above, dated), `scripts/check.mjs` and its fixtures where they enumerate skills or stages.
 - Scenarios: new ones for (a) a non-UI change reading `not applicable` with a plain GO, (b) a UI change with no reference, (c) an unreadable reference giving a partial verdict, (d) the round gate: post-mortem, judge GO, exactly one more round, (e) the regression checker after edits; and updates to the gauntlet scenarios that list report rows (S17, S19 and any other).
