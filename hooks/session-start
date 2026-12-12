@@ -1,0 +1,42 @@
+#!/bin/bash
+# SessionStart hook for spx: injects hooks/using-spxmode.md and the plugin's root as session context.
+# The idea, and the PATH-proof style (bash builtins only, no subshells or external commands, because
+# a SessionStart hook can start with an empty PATH), come from obra/superpowers' session-start hook.
+set -uo pipefail
+
+case "$0" in
+  */*) here="${0%/*}" ;;
+  *) here="." ;;
+esac
+root="${CLAUDE_PLUGIN_ROOT:-$here/..}"
+
+guide="Error: could not read hooks/using-spxmode.md"
+if [ -r "$here/using-spxmode.md" ]; then
+  IFS= read -r -d '' guide < "$here/using-spxmode.md" || true
+  while [[ $guide == *$'\n' ]]; do guide="${guide%$'\n'}"; done
+fi
+
+json() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  # Every other control character (U+0001 to U+001F) as \u00XX: raw, it is invalid JSON.
+  local i hex ch
+  for ((i = 1; i < 32; i++)); do
+    printf -v hex '%02x' "$i"
+    printf -v ch "\\x$hex"
+    [[ $s == *"$ch"* ]] && s="${s//"$ch"/\\u00$hex}"
+  done
+  out="$s"
+}
+
+json "$guide"; body="$out"
+json "$root"; root_json="$out"
+context="<spxmode>\\nThe spx plugin is installed. The spx root is ${root_json}; paths in this guide are relative to it.\\n\\n${body}\\n</spxmode>"
+
+trap '' PIPE
+printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$context" 2>/dev/null || true
+exit 0
