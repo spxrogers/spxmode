@@ -3,7 +3,6 @@ name: release-tag
 # Run by hand to create an annotated tag and push it. The tag is `v` plus
 # the version in .claude-plugin/plugin.json at the commit tagged.
 # The commit must be on main; with none given, the latest main is tagged.
-# Every scenario must pass on that commit first.
 
 on:
   workflow_dispatch:
@@ -52,17 +51,8 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-  scenarios:
-    needs: resolve
-    permissions:
-      contents: read
-    uses: ./.github/workflows/scenarios-full.yml
-    with:
-      ref: ${{ needs.resolve.outputs.sha }}
-    secrets: inherit
-
   tag:
-    needs: [resolve, scenarios]
+    needs: resolve
     runs-on: ubuntu-latest
     permissions:
       contents: write

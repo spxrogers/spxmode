@@ -98,7 +98,7 @@ A separate `audit` check suggests new scenarios, asks for updates to scenarios t
 
 **Results.** CI reports results in a PR comment and the job summary. It does not record them: a person still records each run in the scenario's `Results` section.
 
-**Full runs.** The `release-tag` workflow runs every scenario on the commit before it tags it. The `scenarios-full` workflow runs every scenario too, and is run by hand.
+**Full runs.** The `scenarios-full` workflow runs every scenario on a ref, and is run by hand. Nothing runs it automatically: `release-tag` tags without it.
 
 **Cost.** As a rule of thumb, one scenario costs about 215k tokens.
 
