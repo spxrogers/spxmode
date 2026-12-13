@@ -17,7 +17,7 @@ description: "Use to compare what a change renders with the design references th
 
 It runs in the main session. Setting: `visual-check.rounds`, the number of rounds before the post-mortem and the judge. This skill defines no sections for a house-rules file of its own and depends on none: one repo can carry several kinds of reference, differing by workstream, so what to check comes from the work and not from repo configuration.
 
-**Uncommitted changes.** Every round pins a commit and the report names one, so once the tests in *When it applies* say the stage will run, the current diff must be committed on a branch first. Ask the owner before committing it. Under a parent session never commit an uncommitted diff, since there is no owner to ask: report it to that session instead. A run that ends before that point (`not applicable`, or a reference that cannot be opened) commits nothing, names the current head, and says the uncommitted changes were read with it.
+**Uncommitted changes.** Every round pins a commit and the report names one, so once the tests in *When it applies* say the stage will run, the current diff must be committed on a branch first. Ask the owner before committing it. Under a parent session never commit an uncommitted diff, since there is no owner to ask: report it to that session instead. A run that ends before that point (`not applicable`, or `could not run` at test 3 or test 4) commits nothing, names the current head, and says the uncommitted changes were read with it.
 
 ## When it applies
 
@@ -186,7 +186,7 @@ Always three tokens: the token is `MATCHED`, `PARTIAL`, `NOT-MATCHED`, `REGRESSE
 
 **Save the report** as `report.md` in the run's folder before giving it, whenever the run got as far as Step 0, so the gauntlet's row and a parent session have a file to point at. A run that ended at the four tests made no folder: its short report is given in the conversation, and the reason it carries is all there is to keep.
 
-When the skill ran standalone on a PR, post the report as a comment on the PR, unless the result is `not applicable`. Under the gauntlet, post no comment at all, because the gauntlet's report carries this stage's row. Screenshots stay in the saved folder, beside the saved report; the report says where it is.
+When the skill ran standalone on a PR, post the report as a comment on the PR, unless the result is `not applicable`. Under the gauntlet, post no comment at all, because the gauntlet's report carries this stage's row. Under any other parent session, post one only when its brief asks for it. Screenshots stay in the saved folder, beside the saved report; the report says where it is.
 
 ## Under a parent session
 
