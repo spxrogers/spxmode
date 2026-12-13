@@ -6,9 +6,14 @@ Send this to a **fresh** sub-agent: one that has not seen the planning conversat
 Review the implementation plan at <plan path>. Read the whole file yourself. You may read
 the repository to check the plan's claims; do not edit anything.
 
-The plan will be run by a lead session with no other context. The lead hands tasks to
-sub-agents in parallel, verifies their work, and commits. Judge the plan on exactly four
-questions:
+The plan will be run by a lead session with no other context. The lead hands tasks, or chunks
+of tasks, to workers in parallel (in-session sub-agents, or remote agents on their own
+machines), verifies their work, and commits. Judge the plan on exactly four questions.
+
+If the Status line says "Graph: pending" or "Graph: owed", the plan's split into chunks and
+its choice of runners are not written yet: they are designed after this review and checked
+then. Do not report their absence, or their unfilled blocks, in part 4, in part 5's isolation
+and runner blocks, or in the chunk brief.
 
 1. DOES IT SERVE THE GOAL?
    - Does every acceptance criterion map to a task and to a test in part 6?
@@ -29,9 +34,18 @@ questions:
    - Do any two tasks in the same checkpoint own the same file or region? Look especially
      at lockfiles, generated code, central registries and index files, migrations, and
      shared config.
-   - Is there a single isolation model in part 5, and does every sub-agent brief carry its
-     rule word for word? A shared working tree whose sub-agents may run version-control
-     commands is a blocker.
+   - Does every worker have exactly one isolation model, and does every brief carry that
+     model's rule word for word? A plan with no Runners table names one model in part 5. A
+     shared working tree whose sub-agents may run version-control commands is a blocker.
+   - If the plan has a Runners table or a Chunks block: does every chunk name one runner, and
+     every runner one isolation model? Do any two chunks in the same checkpoint own the same
+     file or region? Does a chunk of more than one step run in one shared working tree (a
+     blocker)? Is every remote chunk's base pushed before the chunk starts? Is the choice of
+     each remote runner a row in part 1's Decisions, and does the plan stop a chunk at two
+     agents? Does anything let the lead merge a chunk on its agent's report, without reading
+     the diff and rerunning the checks itself (a blocker)? Would any chunk outgrow one
+     agent's context? Does any task outside the Chunks table wait on a task in a Chunks row of the same
+     checkpoint? It needs the merged chunks, so it belongs in the next checkpoint.
    - Is any step irreversible, or does it touch shared or production systems, without a
      stop-and-ask in part 5?
    - Does anything undo work by resetting or checking out files?

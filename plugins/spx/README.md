@@ -31,7 +31,7 @@ Three skills are started only by you, with the command, because no other agent e
 | Group | Skill | Use it when |
 |---|---|---|
 | Orchestration | `maestro` | You want this session to coordinate one repo: take work from its issues or plan files, fan it out to builder, reviewer and investigator workers, answer their questions, and merge behind its own gate. Cloud sessions are needed for child sessions. |
-| | `lead-plan` | You ask for something new to be built: it brainstorms the design with you, then asks whether to keep going or stop. Keeping going writes a plan a fresh session can run as lead over sub-agents, or builds small work in place. It starts at the plan when the intent is already agreed. It carries its own pinned copy of superpowers' brainstorming and debugging skills, so the superpowers plugin need not be installed. |
+| | `lead-plan` | You ask for something new to be built: it brainstorms the design with you, then asks whether to keep going or stop. Keeping going writes a plan a fresh session can run as lead over sub-agents, or builds small work in place. Before the plan is handed over, a sub-agent proposes one to three execution graphs (how the tasks are grouped into chunks, and whether each chunk runs on a sub-agent or on a remote agent with its own machine, such as a cloud child session), each drawn and marked max parallel, least parallel, or balanced, and you pick one. It starts at the plan when the intent is already agreed. It carries its own pinned copy of superpowers' brainstorming and debugging skills, so the superpowers plugin need not be installed. |
 | Review and merge confidence | `review-loop` | You want a pull request reviewed by four lenses in parallel (correctness, adversarial, API design, test rigor), round after round, until a round converges or the budget runs out. |
 | | `gauntlet` | You want a change taken through every check the repo has, stage by stage, ending in GO, HOLD or NO-GO on a named commit, optionally merging on GO. |
 | | `visual-check` | A change has a design reference (a Claude Design, a Figma, a reference page) and you want what renders checked against it, round by round, until it matches. |
@@ -67,7 +67,7 @@ A skill reads `spxmode/spxmode.toml` and its own file, never another skill's. A 
 
 ## Status
 
-This is v0.5.0. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 44 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.6.0. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 46 scenarios, each PASS on its latest run, and 5 more (S47 to S51, for a lead running chunks on remote agents) written and not yet run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 

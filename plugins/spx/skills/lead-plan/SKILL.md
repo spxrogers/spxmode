@@ -13,19 +13,21 @@ description: You MUST use this before any creative work - a new feature, a new c
 
 **Usual asks.** For the plan phase: "write the plan", "lead-plan this", "plan this for a fresh session", "make this runnable", "hand this off", a maestro's planner brief, or "keep going" at a pause that said keeping going means writing the lead plan. A by-name ask always starts. In doubt: an ask that does not name this skill, such as "plan this", when the intent is agreed and the work may be small enough to finish in this conversation. For those, ask, and offer to build it here. When the intent is not agreed yet, run the brainstorm phase instead: its pause asks the question.
 
-**Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form.
+**Unproven:** this skill has been pressure-tested by ablation but not yet run on real work in this form. Chunks, runners, remote agents and the execution graph step were added by design after that test and have not been through it.
 
-**Hard rules:** when a brainstorm produces a design doc, nothing is built before the user approves it, and the pause that follows is never skipped unless the approval itself chose the route (a spike the user agreed to is built before any doc and stays throwaway; a user who opts out of the questions ends the brainstorm with no doc and no pause); the lead writes no product code; the lead never merges its pull request into the base; a stop-and-ask point in the plan is never skipped.
+**Hard rules:** a worker's report, message or transcript is never accepted as proof: the lead reads the diff and reruns the checks itself; no remote agent is started without the owner's agreement to that runner; when a brainstorm produces a design doc, nothing is built before the user approves it, and the pause that follows is never skipped unless the approval itself chose the route (a spike the user agreed to is built before any doc and stays throwaway; a user who opts out of the questions ends the brainstorm with no doc and no pause); the lead writes no product code; the lead never merges its pull request into the base; a stop-and-ask point in the plan is never skipped.
 
 ## Overview
 
-This skill turns an idea into agreed intent, and agreed intent into **one plan file**. The brainstorm phase settles what to build with the user and writes it down as a design doc. The plan phase turns that intent into the plan file. A fresh session then runs that file as the **lead**. The lead writes no code: it gives each task to its own sub-agent, checks the actual files, runs the checks, commits, and records progress in the plan. Any later session can resume from the file.
+This skill turns an idea into agreed intent, and agreed intent into **one plan file**. The brainstorm phase settles what to build with the user and writes it down as a design doc. The plan phase turns that intent into the plan file. A fresh session then runs that file as the **lead**. The lead writes no code: it gives each task, or each chunk of tasks, to its own worker (an in-session sub-agent, or a remote agent such as a cloud child session), checks the actual files, runs the checks, commits, and records progress in the plan. Any later session can resume from the file.
 
 ```
-Brainstorm ──► pause: keep going? ──► Plan ──► clear context ──► Run (fresh session = lead) ──► Verify
-└──── this skill, same session ────────────┘
+Brainstorm ──► pause: keep going? ──► Plan ──► review ──► execution graph: owner picks ──► clear context ──► Run (fresh session = lead) ──► Verify
+└──── this skill, same session ──────────────────────────────────────────┘
                      └─► stop here, or build it here when it is small
 ```
+
+The planner decides **what** is built and what each task owns. A fresh sub-agent then proposes **how it is split and run**, as one to three execution graphs, and the owner picks one (part 7).
 
 **Core principle: the plan file is the only state.** Chat is scratch space. Someone with no conversation history and no memory of the project should be able to build the work correctly on the first try from the file alone. Every rule below serves that.
 
@@ -73,7 +75,7 @@ These are about the plan phase. When the goal is still open, the brainstorm phas
 
 ## The seven parts
 
-Fill in [plan-template.md](plan-template.md). Besides the seven parts it carries a Status line, two living sections the lead keeps up to date (Progress log, Changes during the build), the sub-agent brief and the diagnosis brief. Every section is required. "N/A because …" is acceptable; an empty section is not.
+Fill in [plan-template.md](plan-template.md). Besides the seven parts it carries a Status line, two living sections the lead keeps up to date (Progress log, Changes during the build), the sub-agent brief, the chunk brief and the diagnosis brief. Blocks the template marks "fill in only when" are deleted when they do not apply: a plan whose graph has no chunks carries no Chunks block, no runner table, no chunks-and-remote-agents block and no chunk brief, and reads as it always has. Every section is required. "N/A because …" is acceptable; an empty section is not.
 
 ### 1. The goal
 
@@ -97,13 +99,13 @@ Read the code, docs and patterns this work touches. For each thing you will chan
 
 ### 3. Tasks
 
-**Split the work by ownership, not by layer.** Each task owns its files, or, under separate working copies (part 5), named regions of a shared file. No two tasks in the same checkpoint own the same file or region. For each task write: what to change, the exhaustive list of what it owns, the existing code to copy (`path:line`), known pitfalls, and **the command that proves it works**. Mark which tasks can run in parallel. When a task has to wait, say what it waits for and why. Cut the tasks so that as many run in parallel as ownership allows.
+**Split the work by ownership, not by layer.** Each task owns its files, or, under separate working copies (part 5), named regions of a shared file. No two tasks in the same checkpoint own the same file or region. For each task write: what to change, the exhaustive list of what it owns, the existing code to copy (`path:line`), known pitfalls, **the command that proves it works**, and its **machine needs**: whether it is heavy on CPU or disk, needs a port or a service, or needs data of its own. Mark which tasks can run in parallel. When a task has to wait, say what it waits for and why. Cut the tasks so that as many run in parallel as ownership allows. These facts (what each task owns, needs and waits for) are what the execution graph is designed from; you do not group tasks into chunks or choose who runs them here.
 
 **A task says what the builder cannot decide alone, and no more.** That is the files, the names and signatures, the values the intent fixes, and the test that proves it. The builder writes good code once it knows those, so a function body that the signature and the test already determine does not belong in the plan: a plan longer than the code it describes has written the code. The opposite failure is a line that decides nothing ("handle edge cases", "add validation", "write tests for this"). One test catches both: could the builder write exactly one reasonable thing from this?
 
 **Where one task uses what another makes, the plan fixes the contract**: the exact names, signatures and types, written into both tasks. Parallel sub-agents never see each other's work, so the plan is the only place they can agree. A function with one name in the task that makes it and another in the task that calls it is a bug the plan wrote.
 
-**Files that every task wants to touch are the usual cause of collisions:** dependency manifests and lockfiles, generated code, central registries (routers, barrel and index files, DI wiring, enum lists), migration or schema sequences, shared config, snapshot files. Give each of these to exactly one task. If several tasks need it, add a serial **integration task** at the end of the checkpoint that makes those edits and regenerates whatever is generated, once. Under separate working copies there's usually a better shape: lay the shared wiring down first as a serial **wiring task** (registry entries, stubs, imports), so each parallel task only fills in its own region.
+**Files that every task wants to touch are the usual cause of collisions:** dependency manifests and lockfiles, generated code, central registries (routers, barrel and index files, DI wiring, enum lists), migration or schema sequences, shared config, snapshot files. Give each of these to exactly one task. If several tasks need it, add a serial **integration task** at the end of the checkpoint that makes those edits and regenerates whatever is generated, once. If the execution graph later puts those tasks in more than one chunk, the integration task cannot stay beside them: it becomes the last step of the one chunk that holds them all, or the next checkpoint's work. Under separate working copies there's usually a better shape: lay the shared wiring down first as a serial **wiring task** (registry entries, stubs, imports), so each parallel task only fills in its own region.
 
 **Detail that reading can't verify names the check that proves it.** Some tasks must pin code-level detail: workflow steps, config, an exact command sequence. Depth is fine, but whether such detail is right can't be settled by reading it, and each review round finds more gaps in it. So the task names the check that proves that detail before the build relies on it, such as a linter, a dry run or a scratch pull request, and the checkpoint runs it.
 
@@ -117,12 +119,14 @@ Put risk first. If one checkpoint's failure would invalidate the rest of the pla
 
 If the change is a single step, skip checkpoints. (If that is the case, also re-read *When not to use*.)
 
+**What you write here, and what comes later.** Before the review, part 4 lists the checkpoints (the points where the work must stand on its own), each one's tasks and check, and the risk order. How each checkpoint's tasks are split into chunks, and what runs them, is the execution graph: it is designed after the review and written in from the owner's pick (part 7). The Status line says `Graph: pending` until then. Until then, too, part 5 holds the numbered rules and none of what the graph decides: its Isolation model line says "pending: written from the execution graph", and it has no rule lines, no Runners table and no chunks-and-remote-agents block. The reviewer is told not to report their absence.
+
 ### 5. How it runs
 
 The plan carries its own run protocol, written to the lead. Part 5 of the template has the full text. Adapt the specifics, such as commit conventions and stop conditions this project requires, and keep every rule. In short:
 
-- The lead **writes no code**, except the temporary break-it edit in part 6. At the start of each checkpoint, every task that can run in parallel goes to its own sub-agent, all at once.
-- Each brief names the task, **what it owns and only that**, the bar to meet and the report format, and carries the isolation model's rule (below) word for word.
+- The lead **writes no code**, except the temporary break-it edit in part 6. At the start of each checkpoint, every task that can run in parallel goes to its own sub-agent, all at once. Where the picked graph has chunks, every chunk of the checkpoint goes to its own worker, all at once.
+- Each brief names the task or the chunk, **what it owns and only that**, the bar to meet and the report format, and carries its isolation model's rule (below) word for word.
 - **Only the lead** integrates the work, runs the checkpoint's check, commits to the plan's work branch and pushes it as it goes, and writes the result into the plan.
 - **Done** is the work branch pushed and a pull request opened against the base, with the final report in its body. The lead never merges it: the merge is the owner's, so nothing lands on the base that he has not seen.
 - Anything that comes up that isn't in the plan goes **into the plan before anyone builds it**.
@@ -133,10 +137,54 @@ The plan carries its own run protocol, written to the lead. Part 5 of the templa
 
 #### Isolation model
 
-Parallel sub-agents never share a working copy *and* version control. Choose one model, write it into part 5, and copy that model's rule word for word into every sub-agent's brief.
+No two workers ever share a working copy *and* version control. The model follows from what a worker shares with the others. Each worker has exactly one, and its brief carries that model's rule word for word. A plan may mix them.
 
-- **Separate working copies** (git worktrees, or your version control's equivalent). Use this when it's available. Each sub-agent works only in its own copy and commits only to its own branch. Tasks that edit the same file change separate regions of it, and the shared wiring is laid down first, as a serial task. The lead merges, then reruns the checks on the merged result.
-- **One shared working tree.** Tasks own disjoint files. Sub-agents run **no version-control commands at all**. "Don't commit" isn't enough: stash, checkout, reset and restore rewrite files other agents are editing. Only the lead commits.
+| Model | Workers share | In short |
+|---|---|---|
+| **Separate working copies** (git worktrees, or your version control's equivalent) | The machine | Each worker works only in its own copy and commits only to its own branch. Tasks that edit the same file change separate regions of it, and the shared wiring is laid down first, as a serial task. The lead merges, then reruns the checks on the merged result. |
+| **One shared working tree** | Files and version control | Tasks own disjoint files. Workers run **no version-control commands at all**. "Don't commit" isn't enough: stash, checkout, reset and restore rewrite files other agents are editing. Only the lead commits. |
+| **Separate machines** | Nothing but the remote | Each worker has its own clone on its own machine, commits to its own branch and pushes after every step. It pushes to no other branch, never force-pushes, opens no pull request and merges into no branch but its own. |
+
+Among in-session sub-agents, use separate working copies when they are available. Separate machines is for work that needs a machine: a task that is heavy on CPU or disk, or needs its own port, service or data, which a worktree does not isolate. It costs a fresh clone and setup for each worker.
+
+What separate machines changes for the lead, all of it written into the plan:
+
+- **The base is pushed first.** A remote agent clones from the remote, so the lead pushes the work branch, with any wiring task already on it, before it starts one.
+- **The lead reads and proves from the pushed branch**, never in place, and never by checking that branch out in its main checkout, where sub-agents may be working.
+- **Reading and proving happen at different times.** The lead can read a pushed step's diff at once. It reruns the chunk's checks itself at the join, one chunk at a time, once every chunk has reported done and no worker of its own is still running anywhere: those checks were sent to another machine because they are heavy.
+- **The lead works from commits, not branch names.** It reads, proves and merges the fetched head of a chunk's branch by its id, and deletes the remote branch only after confirming the pushed work branch holds all of it.
+
+#### Runners
+
+A **runner** is a kind of worker: an in-session sub-agent, a cloud child session, another service's remote agent. Nothing in this skill's rules names one. The plan records each runner it uses as a column of facts in part 5: its isolation model, how the lead starts it, how its report arrives, how the lead waits and how long silence may last, whether and how the lead can message it, read its conversation and stop it, whether it can dispatch workers of its own, what the lead does with it at the end, and what the lead does if it cannot be started. A new kind of worker is a new column, not a change to this skill. The template carries two filled examples.
+
+Fill a runner's facts from what your own session can see: the tool or the command exists. Do not start a live remote agent to prove it; the lead confirms each runner can start before the first checkpoint that uses it.
+
+**A remote agent** is a worker on separate machines. It must be able to do three things: start from a brief, push a branch, and signal that it has finished. Everything else is optional, and the plan says what the lead does with it and without it:
+
+| Capability | Unlocks | Without it |
+|---|---|---|
+| **Message in** (lead to agent) | A retry or a mismatch goes to the same agent with its context intact. The lead answers its questions, passes on a scope change, or asks it to push now. | A rejected chunk goes to a replacement agent. A question means the agent pushes, reports `blocked` and stops. |
+| **Message out** (agent to lead) | Step reports and questions arrive on their own. | The lead polls the branch and the agent's status. |
+| **Read conversation** | Liveness, recovering a report that never arrived, and "what was tried" for a diagnosis. | The lead waits for a push or the silence limit. |
+| **Stop** | Pulling back an agent that has gone off track. | The lead starts no replacement until the agent has ended, or asks the owner. |
+| **Own workers** | The agent gives its chunk's parallel tasks to sub-agents of its own. | It builds its steps itself, in order. |
+
+One rule sits over that table: **never trust blindly.** A message, a status and a transcript steer and inform, and each is only a claim. Nothing is accepted until it is pushed, the lead has read the diff, and the lead has rerun the checks itself.
+
+**The owner agrees to a remote runner before one is started.** It costs money, and a third-party service is sent the brief. The agreement is the owner's pick of an execution graph (part 7), recorded in part 1's **Decisions**. It covers that runner only: a fallback to another remote runner needs its own row. It covers **two agents at most for a chunk on a remote runner**: one try, and one replacement if the first fails for any reason (rejected and unreachable, silent, ended early, out of context). After that the lead stops and asks.
+
+#### Chunks
+
+A **chunk** is an ordered run of **steps** in one checkpoint, owned by one worker. A step is one or more of the chunk's tasks, with a check, and the worker commits after each. Chunks of one checkpoint run side by side; the checkpoint closes at the **join**, where the lead proves each chunk, merges the chunk branches into the work branch and runs the checkpoint's check and the break-it checks. A task in no chunk is a chunk of one step, which is how a plan without chunks runs. A task that needs a checkpoint's merged chunks goes in the next checkpoint, never beside them.
+
+- **Ownership.** A chunk owns what its tasks own. No two chunks in one checkpoint own the same file or region. Shared wiring is a serial task on the work branch, done before the chunks branch from it.
+- **Where a checkpoint must fall.** Chunks run side by side for as long as neither needs the other's output. Where one does, either the plan fixes the contract and a wiring task lays it down first, or that point is a join. An assumption two chunks share that nobody has proved gets a small early checkpoint of its own.
+- **The chunk's worker** may write code itself, and is encouraged to parallelise its own tasks: where the runner can dispatch workers, it gives tasks that do not need each other to sub-agents in working copies of their own, and verifies each as the lead would. "Writes no code" is the main lead's rule, not the chunk's.
+- **Size.** A chunk fits comfortably in one agent's context. Running out of context uses up its one replacement, so a chunk that would need a successor to finish is too big.
+- **More than one step needs commits.** Such a chunk runs under separate working copies or separate machines, never in one shared working tree.
+- **What it costs.** The work branch is known good only as of the last join. Finished steps of an open checkpoint are on their chunk branches: resumable, not merged. Merges are later and bigger, so disjoint ownership and wiring-first carry more weight.
+- **Clean-up.** Once a checkpoint's commit is pushed, the lead deletes the chunk branches it merged, after confirming each is fully merged: a remote chunk's branch on the remote, a sub-agent chunk's branch locally.
 
 ### 6. The proof
 
@@ -159,6 +207,19 @@ When the plan is written, give it to a **fresh sub-agent** to review, using [rev
 
 **A second round that still finds a blocker means the plan is not converging.** Patching it and handing over sends the lead fixes no one has reviewed. Find what produced the blockers instead. If it is the plan's breadth, split it into plans that each work alone; a split changes scope, so agree it with the owner first. If it is detail that reading can't verify, give that detail a check that runs before the build relies on it (part 3). Once the change is made (for a split, only after the owner has agreed to it), record in part 7 which you did, set the Status line to `Review: round 3 owed`, and have one more new reviewer read the changed file. That review is the last one: it does not start a new count of two rounds. Anything still open after it goes to the user.
 
+#### The execution graph, after the review
+
+Once the review has converged, how the plan is split and run is designed as a step of its own, by a **fresh sub-agent**, using [execution-graph-brief.md](execution-graph-brief.md). You do not design it yourself, for the same reason you do not review your own plan.
+
+1. **Dispatch the designer.** Give it the plan's path, never a summary, and the runners on offer: the ones your session can start, plus any the repo's house rules or the owner named. For each runner say its isolation model, whether it costs money, whether it sends the brief to an outside service, and whether it can dispatch workers of its own. The designer edits nothing.
+2. **It returns one to three execution graphs.** Each one gives its checkpoints and joins, its chunks with their steps and tasks, the runner and isolation model of each chunk, a drawing of the graph as a timeline (time left to right, a lane for each worker, a node for each task, a bar for each join; a Mermaid flowchart when the timeline would be too wide), how it **leans** (`max parallel`, `least parallel`, or `balanced`: how much of the work runs side by side) with what that buys and gives up against the others, what it changes about how well the work gets checked, what it costs and risks, and what it needs that the plan lacks. When there is more than one they lean differently. One always starts no remote agent, when the plan can be built that way, so that spending nothing outside the session is always on offer; it is usually the `least parallel` one. It recommends one.
+3. **The owner picks.** Show the graphs as returned, each with its drawing and its lean, then the designer's recommendation, and your own view if it differs. Then wait. A single graph is shown and confirmed too. Never write the graph in, and never hand over, before the pick.
+4. **Record it.** The pick goes in part 1's **Decisions** as confirmed, in the owner's words, naming every runner the graph uses. That row is the owner's agreement to any remote runner in it.
+5. **Write it in.** Write the picked graph into part 4 (its drawing, its lean, and the Chunks block if it has chunks) and into part 5: the isolation model and its rule lines, and, if part 4 has a Chunks block, the Runners table (with a column for every runner in use, the in-session sub-agent included), the chunks-and-remote-agents block and the template's chunk brief appendix, which the lead fills for each chunk when it dispatches. The rule lines keep their `<branch>`, `<commit>` and `<path>` placeholders; the lead fills them for each worker. Keep the *Under a maestro* bullet on remote agents only when the graph has a remote runner. Add to part 3 any task the graph needs, such as a wiring task; where its NEEDS asks for a checkpoint, add that to part 4 with a check of its own and move the task into it; and note the graphs not picked in their appendix. Delete what the graph does not use: the rule lines of isolation models no runner uses, the example runner columns that are not in use, and every "fill in only when" block that does not apply. Then set `Graph: picked` on the Status line.
+6. **Safety check.** The graph was written after the review, so send the changed file to one **new** fresh reviewer. Send the reviewer brief whole, with one line added at its top: "Answer question 3 only. Under the other three, write 'not reviewed'." Record its findings in part 7 and fix them. One round; anything still open goes to the owner. Never hand over before it is back.
+
+**If you can't dispatch a sub-agent,** set `Graph: owed` and leave part 4 without a split. The lead reads only the plan, so keep in it, unfilled and as the template has them, everything the pick may need: part 4's execution graph and Chunks blocks, all three isolation rule lines, the Runners table, the chunks-and-remote-agents block, the remote-agents bullet under *Under a maestro* when there is a parent, and the chunk brief appendix. Paste execution-graph-brief.md, with the runners on offer filled in, into the plan's appendix for it. Rule 2 of the template then has the lead run the designer, ask for the pick, fill those blocks and delete the ones the pick does not use, before checkpoint 1.
+
 **Assumed decisions.** Mark every decision you made without the user as *assumed* in part 1. List the assumptions in your hand-over message and get them confirmed or corrected before the user clears the context. An assumption the lead builds on is a decision nobody made.
 
 Save the plan as one file. End by telling the user to clear the context and run it in a fresh session, and give them the exact prompt:
@@ -172,6 +233,7 @@ Under a maestro, this last step is different: see *Under a maestro*, below.
 When the plan has a parent session (a `maestro` running this item as one of its children), the planner and the lead are separate child sessions, and the parent stands in for the user. Part 5 of the plan says so when it applies, using the block in the template. Without a parent session none of this applies and the skill behaves as written above.
 
 - **Who writes, who runs.** A planner child writes the plan and has it reviewed. A fresh lead child runs it. The planner does not become the lead. The parent starts the lead only after it has relayed the plan's *assumed* decisions to the owner and they are confirmed, so the hand-over message lists them and marks the review as recorded. Under a parent, the work branch is the branch the parent's brief gave, which is also where the plan file is committed. Confirmed means confirmed by the owner: an answer the parent gave as its own call is recorded as *assumed*, with the parent named, and is relayed before the lead starts.
+- **The execution graph goes to the parent.** The planner sends the designer's graphs to the parent as one `QUESTION`, each with its drawing and its lean, and waits for the pick. A pick that starts remote agents must be the owner's, relayed in the owner's words: a lead's remote agents are the parent's grandchildren, and its spend limit does not see them.
 - **The planner's closing message goes to the parent.** Part 7's "tell the user to clear the context and run it in a fresh session" does not apply. The planner sends the parent a `DONE` that lists the assumed decisions and says where the plan's review is recorded, then stops; the parent relays the assumptions and starts the lead.
 - **"Stop and ask the user" means one message to the parent.** Every place this skill or the plan says to stop and ask the user (an assumed decision, a scope conflict, a check still failing after its diagnosis, an irreversible step) becomes one message to the parent, one question at a time, sent as `QUESTION`. The lead waits for the answer, then continues. A question from a sub-agent reaches the owner only through the lead and then the parent.
 - **Hand-over goes through the parent.** At the context limit, at a checkpoint boundary, the lead first brings the Status line and Progress log up to date. It then sends `BLOCKED` with `needs: hand-over` and `head:` (the full pushed head), states that everything is committed and pushed, and stops. It never starts its own successor: the parent starts the next lead on the same plan and branch, once it has confirmed that head on the remote. If the parent replies that the head is not there, the lead pushes and sends the hand-over again.
@@ -199,11 +261,11 @@ Each message starts with its word, as the maestro's messages do. An answer count
 |---|---|---|
 | 1 Goal | The goal in plain words, checkable acceptance criteria, non-goals, decisions | Could a stranger tell "done" from "not done"? |
 | 2 Read first | `path:lines` with reasons, doc sections, code to copy, verified commands, quoted rules | Could someone new build from the file alone? |
-| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, parallel or wait reason; a check for any detail reading can't verify | Do any two parallel tasks own the same thing? |
-| 4 Checkpoints | Groups that work on their own, each with a named check, riskiest first | Could the work stop after any checkpoint? |
-| 5 How it runs | The lead protocol from the template, adapted; the isolation model | Does the lead ever write code or trust a report? Do sub-agents ever share a working copy and version control? |
+| 3 Tasks | Owned files or regions, change, code to copy, pitfalls, proof command, machine needs, parallel or wait reason; a check for any detail reading can't verify | Do any two parallel tasks own the same thing? |
+| 4 Checkpoints | Groups that work on their own, each with a named check, riskiest first; after the pick, the execution graph and its chunks | Could the work stop after any checkpoint? Do any two chunks own the same thing? |
+| 5 How it runs | The lead protocol from the template, adapted; each runner and its isolation model | Does the lead ever write code or trust a report? Do workers ever share a working copy and version control? Did the owner agree to every remote runner? |
 | 6 Proof | Criterion → test → one-line break; full-build commands; real-entry-point check | Has every test been seen to fail? |
-| 7 Review | Fresh-reviewer findings and their resolutions, in the file | Does any finding live only in the chat? |
+| 7 Review | Fresh-reviewer findings and their resolutions, in the file; the execution graph the owner picked | Does any finding live only in the chat? Did the owner pick the graph? |
 
 ## Common mistakes
 
@@ -212,6 +274,8 @@ Each message starts with its word, as the maestro's messages do. An answer count
 | "As discussed above" or "the approach we agreed" in the plan | The fresh session has no idea what that means | Write out what was agreed |
 | Tasks split by layer (backend, frontend, tests) | Parallel sub-agents edit the same files and overwrite each other | Split by ownership; lay the wiring down first, or add an integration task |
 | A shared-tree brief that says only "don't commit" | A sub-agent's stash or checkout rewrites other agents' files | Copy the isolation model's rule into every brief word for word |
+| A remote agent's "all checks pass" is merged | The lead never saw the checks run; a wrong chunk lands on the work branch | Read the pushed diff, then rerun the chunk's checks yourself at the join |
+| The planner picks the runners itself | The owner pays for remote agents nobody offered a cheaper path to | The designer proposes, the owner picks, and the pick is a Decisions row |
 | Proof is "tests pass" | Tests that can't fail pass too | One test per criterion, each seen to fail |
 | Commands recalled, not run | The builder's first step fails | Run each command while planning and copy it exactly |
 | The lead makes "just one small fix" itself | Its context fills up with code and it loses track of the coordination | Even a one-line fix goes to a sub-agent |

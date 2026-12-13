@@ -77,3 +77,7 @@ The method comes from ccstatusline's "Context % (usable)" widget (`sirmalloc/ccs
 The lead can't receive the window size the way a statusline does, because the harness passes that only to the statusline command. So the lead looks up the window for the model id in its own record: from the models API, or from a dated table carried in the plan. Each agent finds its own record by text from its first message: the run prompt for the lead, the brief's TASK line for a sub-agent. In Claude Code, sub-agents each have their own record, at `subagents/agent-*.jsonl`. When nothing is recorded, compaction is the next signal, and after that a work budget of N checkpoints.
 
 **Verification:** three runs, seven scenarios each, on fake Claude Code records with traps (a sub-agent entry, an older session, a compaction followed by an API-error entry, a Haiku 4.5 record, a harness that records no usage, a sub-agent near the limit). All 21 decisions were correct. One run added up wrong (122,002 for 120,002) without changing its decision, so rule 9 and the brief now say to add up with a command.
+
+## Added since this test (2026-12-13)
+
+A third isolation model (separate machines), runners, chunks, the remote agent contract and the execution graph step were added by design (`docs/design/2026-12-13-lead-plan-remote-agents.md`). None of them has been through this ablation. The two models tested above are unchanged, and a plan that uses only in-session sub-agents carries none of the new blocks.
