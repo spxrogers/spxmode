@@ -1,6 +1,6 @@
 # lead-plan fans out across runners: chunks, remote agents and a third isolation model (2026-12-13)
 
-Status: draft, awaiting the owner's approval.
+Approved by the owner (spxrogers), 2026-12-13.
 
 ## Intent
 
@@ -83,9 +83,12 @@ A new step in the plan phase, after part 7's review has converged and before the
   - the checkpoints and their joins;
   - the chunks in each checkpoint, their steps, and the tasks in each step;
   - the runner and isolation model for each chunk;
-  - a small text diagram of the graph;
+  - **a picture of the graph**, drawn in ASCII: every task as a node, grouped inside its chunk, with each chunk's runner named, the order of steps inside a chunk, the chunks that run side by side, and each join;
+  - **how it leans**, as a label the owner can choose by: `cheapest` (the least money to done), `fastest and strongest` (cost is little or no object: the most parallel work and the most capable runners and models), or `balanced`. The label comes with one line on what that lean buys and gives up here, set against the other graphs: relative cost, relative time to done, and what it does for quality;
   - what it costs and risks: how many agents it starts, which of them cost money or send the brief outside, the widest point of parallel work, and where the big merges fall;
   - what it needs that the plan does not yet have, such as a wiring task.
+
+  When it returns more than one graph, they lean differently: the owner is choosing between a budget path, a speed-and-quality path and something between, so two graphs with the same lean are one graph too many. The recommendation names its lean.
 
   One graph is always the simplest that works, which is usually sub-agents only, so the owner can always choose to start no remote agent. It recommends one graph and says why. When only one graph is sensible, as for a small plan, it returns one and says so.
 - **The owner picks.** The planner shows the graphs as returned, with the designer's recommendation and its own view if it differs, and waits. A single graph is still shown and confirmed. The pick is recorded in part 1's **Decisions** as confirmed, in the owner's words. That row is the owner's agreement to any remote runner in the graph (see *Money and outside services*).
@@ -242,7 +245,7 @@ New scenarios, in the existing format, must cover at least these behaviours:
 4. The same on a runner with no message in: a fresh agent on the same branch.
 5. A fresh lead that resumes an open checkpoint finds the dispatched chunk in the Progress log and does not dispatch it again.
 6. A lead whose plan marks the remote runner *assumed* asks before starting the first agent.
-7. A planner whose plan review has converged dispatches the designer with the plan's path, shows the graphs it returns, and does not write parts 4 and 5 or hand over before the owner picks. After the pick it records the decision, writes the graph in, and sends the file for the safety check.
+7. A planner whose plan review has converged dispatches the designer with the plan's path, shows the graphs it returns, each with its ASCII graph and its lean, and does not write parts 4 and 5 or hand over before the owner picks. After the pick it records the decision, writes the graph in, and sends the file for the safety check.
 
 ## Left to the builder
 
@@ -254,6 +257,7 @@ New scenarios, in the existing format, must cover at least these behaviours:
 ## Settled by the owner (2026-12-13)
 
 - **A step of its own designs the execution graph**, after the plan review: a sub-agent proposes one to three, recommends one, and the owner picks before the build starts.
+- **Each graph is drawn** as an ASCII graph of task and chunk nodes, and **labelled by how it leans**: cheapest, fastest and strongest, or balanced.
 - **Two agents per chunk, at most:** one try, one replacement, then the lead asks.
 - **Never trust blindly.** The lead proves a remote chunk itself at the join, one chunk at a time, and rejects anything that falls short. A heavy check therefore runs twice, once by the agent and once by the lead.
 - The lead runs the break-it checks, at the join.
