@@ -143,7 +143,7 @@ No two workers ever share a working copy *and* version control. The model follow
 |---|---|---|
 | **Separate working copies** (git worktrees, or your version control's equivalent) | The machine | Each worker works only in its own copy and commits only to its own branch. Tasks that edit the same file change separate regions of it, and the shared wiring is laid down first, as a serial task. The lead merges, then reruns the checks on the merged result. |
 | **One shared working tree** | Files and version control | Tasks own disjoint files. Workers run **no version-control commands at all**. "Don't commit" isn't enough: stash, checkout, reset and restore rewrite files other agents are editing. Only the lead commits. |
-| **Separate machines** | Nothing but the remote | Each worker has its own clone on its own machine, commits to its own branch and pushes after every step. It pushes to no other branch, never force-pushes, opens no pull request and merges nothing. |
+| **Separate machines** | Nothing but the remote | Each worker has its own clone on its own machine, commits to its own branch and pushes after every step. It pushes to no other branch, never force-pushes, opens no pull request and merges into no branch but its own. |
 
 Among in-session sub-agents, use separate working copies when they are available. Separate machines is for work that needs a machine: a task that is heavy on CPU or disk, or needs its own port, service or data, which a worktree does not isolate. It costs a fresh clone and setup for each worker.
 
@@ -167,7 +167,7 @@ Fill a runner's facts from what your own session can see: the tool or the comman
 | **Message in** (lead to agent) | A retry or a mismatch goes to the same agent with its context intact. The lead answers its questions, passes on a scope change, or asks it to push now. | A rejected chunk goes to a replacement agent. A question means the agent pushes, reports `blocked` and stops. |
 | **Message out** (agent to lead) | Step reports and questions arrive on their own. | The lead polls the branch and the agent's status. |
 | **Read conversation** | Liveness, recovering a report that never arrived, and "what was tried" for a diagnosis. | The lead waits for a push or the silence limit. |
-| **Stop** | Pulling back an agent that has gone off track. | The lead lets it finish and discards the result. |
+| **Stop** | Pulling back an agent that has gone off track. | The lead starts no replacement until the agent has ended, or asks the owner. |
 | **Own workers** | The agent gives its chunk's parallel tasks to sub-agents of its own. | It builds its steps itself, in order. |
 
 One rule sits over that table: **never trust blindly.** A message, a status and a transcript steer and inform, and each is only a claim. Nothing is accepted until it is pushed, the lead has read the diff, and the lead has rerun the checks itself.
@@ -184,7 +184,7 @@ A **chunk** is an ordered run of **steps** in one checkpoint, owned by one worke
 - **Size.** A chunk fits comfortably in one agent's context. Running out of context uses up its one replacement, so a chunk that would need a successor to finish is too big.
 - **More than one step needs commits.** Such a chunk runs under separate working copies or separate machines, never in one shared working tree.
 - **What it costs.** The work branch is known good only as of the last join. Finished steps of an open checkpoint are on their chunk branches: resumable, not merged. Merges are later and bigger, so disjoint ownership and wiring-first carry more weight.
-- **Clean-up.** Once a checkpoint's commit is pushed, the lead deletes the chunk branches it merged, here and on the remote, after confirming each is fully merged.
+- **Clean-up.** Once a checkpoint's commit is pushed, the lead deletes the chunk branches it merged, after confirming each is fully merged: a remote chunk's branch on the remote, a sub-agent chunk's branch locally.
 
 ### 6. The proof
 
@@ -218,7 +218,7 @@ Once the review has converged, how the plan is split and run is designed as a st
 5. **Write it in.** Write the picked graph into part 4 (its drawing, its lean, and the Chunks block if it has chunks) and into part 5: the isolation model and its rule lines, and, if part 4 has a Chunks block, the Runners table (with a column for every runner in use, the in-session sub-agent included), the chunks-and-remote-agents block and the template's chunk brief appendix, which the lead fills for each chunk when it dispatches. The rule lines keep their `<branch>`, `<commit>` and `<path>` placeholders; the lead fills them for each worker. Keep the *Under a maestro* bullet on remote agents only when the graph has a remote runner. Add to part 3 any task the graph needs, such as a wiring task, and note the graphs not picked in their appendix. Delete what the graph does not use: the rule lines of isolation models no runner uses, the example runner columns that are not in use, and every "fill in only when" block that does not apply. Then set `Graph: picked` on the Status line.
 6. **Safety check.** The graph was written after the review, so send the changed file to one **new** fresh reviewer. Send the reviewer brief whole, with one line added at its top: "Answer question 3 only. Under the other three, write 'not reviewed'." Record its findings in part 7 and fix them. One round; anything still open goes to the owner. Never hand over before it is back.
 
-**If you can't dispatch a sub-agent,** set `Graph: owed` and leave part 4 without a split. The lead reads only the plan, so keep in it, unfilled and as the template has them, everything the pick may need: part 4's execution graph and Chunks blocks, all three isolation rule lines, the Runners table, the chunks-and-remote-agents block and the chunk brief appendix. Paste execution-graph-brief.md, with the runners on offer filled in, into the plan's appendix for it. Rule 2 of the template then has the lead run the designer, ask for the pick, fill those blocks and delete the ones the pick does not use, before checkpoint 1.
+**If you can't dispatch a sub-agent,** set `Graph: owed` and leave part 4 without a split. The lead reads only the plan, so keep in it, unfilled and as the template has them, everything the pick may need: part 4's execution graph and Chunks blocks, all three isolation rule lines, the Runners table, the chunks-and-remote-agents block, the remote-agents bullet under *Under a maestro* when there is a parent, and the chunk brief appendix. Paste execution-graph-brief.md, with the runners on offer filled in, into the plan's appendix for it. Rule 2 of the template then has the lead run the designer, ask for the pick, fill those blocks and delete the ones the pick does not use, before checkpoint 1.
 
 **Assumed decisions.** Mark every decision you made without the user as *assumed* in part 1. List the assumptions in your hand-over message and get them confirmed or corrected before the user clears the context. An assumption the lead builds on is a decision nobody made.
 
