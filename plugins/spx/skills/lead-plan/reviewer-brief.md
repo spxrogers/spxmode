@@ -44,7 +44,7 @@ and runner blocks, or in the chunk brief.
      each remote runner a row in part 1's Decisions, and does the plan stop a chunk at two
      agents? Does anything let the lead merge a chunk on its agent's report, without reading
      the diff and rerunning the checks itself (a blocker)? Would any chunk outgrow one
-     agent's context? Does any task in no chunk wait on a task that is in a chunk of the same
+     agent's context? Does any task outside the Chunks table wait on a task in a Chunks row of the same
      checkpoint? It needs the merged chunks, so it belongs in the next checkpoint.
    - Is any step irreversible, or does it touch shared or production systems, without a
      stop-and-ask in part 5?

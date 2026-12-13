@@ -158,5 +158,5 @@ Give no praise and no summary of the plan, and do not rewrite it.
 
 - Show the owner every graph as returned, with its drawing and its lean, then the recommendation, then your own view if it differs. Wait for the pick. Under a parent session, send them as one `QUESTION`.
 - Record the pick in part 1's **Decisions**, confirmed, in the owner's words, naming every runner the graph uses.
-- Write the picked graph into parts 4 and 5, add any task under its NEEDS to part 3, note the graphs not picked in the plan's appendix for them, and set `Graph: picked` on the Status line.
+- Write the picked graph into parts 4 and 5, add any task under its NEEDS to part 3 (and any checkpoint it asks for to part 4, with a check of its own), note the graphs not picked in the plan's appendix for them, and set `Graph: picked` on the Status line.
 - Send the changed file to one new fresh reviewer, with the reviewer brief whole and one line added at its top: "Answer question 3 only. Under the other three, write 'not reviewed'." Record its findings in part 7.

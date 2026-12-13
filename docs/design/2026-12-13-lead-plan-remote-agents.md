@@ -276,6 +276,7 @@ New scenarios, in the existing format (S45 to S51; the open 0.5.0 pull request t
 - No new setting.
 - The designer runs for every plan, small ones included. For a small plan it returns one graph, which is still shown to the owner and confirmed before it is written in.
 - One graph always starts no remote agent, when the plan can be built that way.
-- A task that needs a checkpoint's merged chunks is the next checkpoint's work. Nothing is built between a join's merges and its check: a lead that finds such a task in the same checkpoint as the chunks stops and asks (third and fourth reviews, 2026-12-13).
+- A task that needs a checkpoint's merged chunks is the next checkpoint's work. Nothing is built between a join's merges and its check: a lead that finds such a task in the same checkpoint as the chunks stops and asks before it dispatches anything (third and fourth reviews, 2026-12-13).
+- Waiting is an ordered list in the template: waiting on the lead, finished without a message, ended with work missing, otherwise stalled. A start that times out is marked "start unconfirmed" and settled with the human as an id, "never started" or "unconfirmed"; only "never started" frees the agent's slot (fourth and fifth reviews, 2026-12-13).
 - The picked graph gets a one-round safety check by a new reviewer, since it is written after the main review.
 - The planner no longer designs checkpoints' parallel shape itself; it lists what must work on its own and the risk order, and the designer does the rest.
