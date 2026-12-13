@@ -66,7 +66,7 @@ A skill reads `spxmode/spxmode.toml` and its own file, never another skill's. A 
 
 ## Status
 
-This is v0.4.1. The scenario runs in `docs/scenarios/` are the only testing so far: 39 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.4.1. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 39 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 
@@ -80,6 +80,6 @@ Each is marked unproven in the skill's own text until a real run confirms it.
 
 ## Credits
 
-Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. `lead-plan` carries a pinned copy of two skills from [superpowers](https://github.com/obra/superpowers) (obra/superpowers, MIT, © Jesse Vincent), brainstorming and systematic-debugging, in `skills/lead-plan/superpowers/` with their licence; `scripts/sync-superpowers.mjs` keeps the copy equal to upstream at the pin, plus the edits it lists. spx's start-up guide is its own, but the idea of a session-start hook that teaches the session its skills, and the style of that hook's script, come from superpowers' `using-superpowers` and its hook. Hat tip to obra. spxmode itself is MIT (`LICENSE`).
+Several skills are adapted from [pstack](https://github.com/cursor/plugins) (cursor/plugins, MIT, © Lauren Tan). Its licence text is in `NOTICE`. `lead-plan` carries a pinned copy of two skills from [superpowers](https://github.com/obra/superpowers) (obra/superpowers, MIT, © Jesse Vincent), brainstorming and systematic-debugging, in `skills/lead-plan/superpowers/` with their licence; `scripts/sync-superpowers.mjs` (in the repository root) keeps the copy equal to upstream at the pin, plus the edits it lists. spx's start-up guide is its own, but the idea of a session-start hook that teaches the session its skills, and the style of that hook's script, come from superpowers' `using-superpowers` and its hook. Hat tip to obra. spxmode itself is MIT (`LICENSE`).
 
 spxmode supersedes `spxrogers/review-loop`.
