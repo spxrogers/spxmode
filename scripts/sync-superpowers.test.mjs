@@ -19,17 +19,17 @@ test("applyEdit: replaces text found exactly once, and fails when it is absent o
 
 test("the committed copy carries every edit and no superpowers: skill name upstream would route to", () => {
   for (const e of EDITS) {
-    const text = readFileSync(join(root, DEST, e.file), "utf8");
+    const text = readFileSync(join(root, "plugins", "spx", DEST, e.file), "utf8");
     assert.ok(text.includes(e.to), `${e.file} lacks the edit for: ${e.why}`);
     assert.ok(!text.includes(e.from), `${e.file} still holds upstream's text: ${e.from}`);
   }
   for (const f of ["skills/brainstorming/SKILL.md", "skills/systematic-debugging/SKILL.md"]) {
-    assert.doesNotMatch(readFileSync(join(root, DEST, f), "utf8"), /superpowers:[a-z]/, f);
+    assert.doesNotMatch(readFileSync(join(root, "plugins", "spx", DEST, f), "utf8"), /superpowers:[a-z]/, f);
   }
 });
 
 test("the committed UPSTREAM.md is the note the script writes for the pin", () => {
-  assert.equal(readFileSync(join(root, DEST, "UPSTREAM.md"), "utf8"), upstreamNote(PIN, EDITS));
+  assert.equal(readFileSync(join(root, "plugins", "spx", DEST, "UPSTREAM.md"), "utf8"), upstreamNote(PIN, EDITS));
 });
 
 test("build and compare: a fake upstream round-trips, and drift, extra files and lost modes are reported", (t) => {
@@ -42,7 +42,7 @@ test("build and compare: a fake upstream round-trips, and drift, extra files and
   writeFileSync(join(up, "LICENSE"), "MIT\n");
   mkdirSync(join(up, "skills/brainstorming/scripts"), { recursive: true });
   mkdirSync(join(up, "skills/systematic-debugging"), { recursive: true });
-  const real = (f) => readFileSync(join(root, DEST, f), "utf8");
+  const real = (f) => readFileSync(join(root, "plugins", "spx", DEST, f), "utf8");
   // Undo the edits on the committed copy to get upstream's text back.
   const upstreamText = (f) => EDITS.filter((e) => e.file === f).reduce((t, e) => t.replace(e.to, e.from), real(f));
   writeFileSync(join(up, "skills/brainstorming/SKILL.md"), upstreamText("skills/brainstorming/SKILL.md"));

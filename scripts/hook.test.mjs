@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { GUARDED, OWNER_ONLY, SKILLS } from "./check.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../plugins/spx/", import.meta.url));
 const guide = readFileSync(`${root}hooks/using-spxmode.md`, "utf8");
 const run = (env) => JSON.parse(execFileSync("/bin/bash", [`${root}hooks/session-start`], { env, encoding: "utf8" }));
 
@@ -39,7 +39,7 @@ test("using-spxmode: holds no control characters other than newlines", () => {
 test("hooks.json runs session-start on startup, clear and compact", () => {
   const h = JSON.parse(readFileSync(`${root}hooks/hooks.json`, "utf8")).hooks.SessionStart[0];
   assert.equal(h.matcher, "startup|clear|compact");
-  assert.equal(h.hooks[0].command, '"${CLAUDE_PLUGIN_ROOT}/hooks/session-start"');
+  assert.equal(h.hooks[0].command, 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start"');
 });
 
 test("using-spxmode: names every skill, and sorts each into the kind check.mjs gives it", () => {
