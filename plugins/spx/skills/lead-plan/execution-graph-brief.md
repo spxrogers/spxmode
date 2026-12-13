@@ -40,7 +40,7 @@ THE RULES A GRAPH MUST KEEP
 7. The riskiest checkpoint stays first.
 
 RETURN ONE TO THREE GRAPHS. When you return more than one, they must lean differently: the owner
-is choosing between a budget path, a speed-and-quality path, and something between. Two graphs
+is choosing between a budget path, a speed path, and something between. Two graphs
 with the same lean are one too many. One graph is always the simplest that works, which is usually
 in-session sub-agents only, so that starting no remote agent is always on offer. When only one
 graph is sensible, as for a small plan, return one and say why.
@@ -48,9 +48,14 @@ graph is sensible, as for a small plan, return one and say why.
 For each graph, in this form:
 
 GRAPH <n>: <a short name>
-LEAN: cheapest | fastest and strongest | balanced
-  <one line: what this lean buys and gives up here, against your other graphs: relative cost,
-  relative time to done, and what it does for quality>
+LEAN: cheapest | fastest | balanced
+  <one line: what this lean buys and gives up here, against your other graphs: relative cost
+  and relative time to done>
+QUALITY: <one line: what this graph changes about how well the work gets checked, for better or
+  worse, against your other graphs: a fuller check a chunk can run on its own machine, smaller
+  diffs for the lead to read, an earlier join, a bigger merge; or "the same as the others". The
+  lead reads every diff and reruns every check in every graph, so a faster graph is not a
+  better-checked one unless you can say why>
 DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is a lane: one line,
   labelled with its chunk and its runner. Each task is a node, `[T3 load]`, on its lane. Nodes
   joined by `──` on one lane run in order. Tasks that run together inside one chunk are stacked
