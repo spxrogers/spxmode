@@ -215,7 +215,7 @@ Choosing a remote runner is a decision with a row in part 1's **Decisions**: it 
 What a confirmed row covers:
 
 - **That runner only.** A fallback under *If unavailable* that names another remote runner needs a Decisions row of its own.
-- **A bounded number of agents.** The row states a cap on agents started per chunk, counting retries and restarts after a stall. The planner sets it; the default is three. At the cap the lead stops and asks.
+- **Two agents per chunk, at most.** The first agent should do the whole chunk. If it fails for any reason (its work is rejected and it cannot be messaged, it goes silent, or it runs out of context), the lead may start one replacement on the same branch. If that one fails too, the lead stops and asks, with what each agent did. A retry sent by message to the same agent starts no new agent and stays under the existing retry limits. So the designer sizes every chunk to fit comfortably in one agent's context: a chunk that would need a successor to finish is too big, and is split.
 - **The owner's word.** Under a maestro, the existing rule holds: an answer the parent gives as its own call is *assumed*, so the lead starts remote agents only on the parent's brief or on the owner's words relayed.
 
 ### Under a maestro
@@ -254,6 +254,7 @@ New scenarios, in the existing format, must cover at least these behaviours:
 ## Settled by the owner (2026-12-13)
 
 - **A step of its own designs the execution graph**, after the plan review: a sub-agent proposes one to three, recommends one, and the owner picks before the build starts.
+- **Two agents per chunk, at most:** one try, one replacement, then the lead asks.
 - **Never trust blindly.** The lead proves a remote chunk itself at the join, one chunk at a time, and rejects anything that falls short. A heavy check therefore runs twice, once by the agent and once by the lead.
 - The lead runs the break-it checks, at the join.
 - A chunk's agent may write code and is encouraged to parallelise its own tasks.
@@ -267,7 +268,6 @@ New scenarios, in the existing format, must cover at least these behaviours:
 
 - The new model is named "separate machines", and the general word is "remote agent", after the owner's phrase.
 - The planner checks that a runner's tool exists and does not start a live agent to prove it.
-- A confirmed remote runner covers at most three agents per chunk before the lead asks again.
 - No new setting.
 - The designer runs for every plan, small ones included. For a small plan it returns one graph, and the owner's confirmation rides in the hand-over message that already asks about assumed decisions.
 - One graph is always the simplest that works, so starting no remote agent is always on offer.
