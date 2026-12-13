@@ -10,9 +10,10 @@ The plan will be run by a lead session with no other context. The lead hands tas
 of tasks, to workers in parallel (in-session sub-agents, or remote agents on their own
 machines), verifies their work, and commits. Judge the plan on exactly four questions.
 
-If the Status line says "Graph: pending", the plan's split into chunks and its choice of
-runners are not written yet: they are designed after this review and checked then. Do not
-report their absence, in part 4 or in part 5's isolation and runner blocks.
+If the Status line says "Graph: pending" or "Graph: owed", the plan's split into chunks and
+its choice of runners are not written yet: they are designed after this review and checked
+then. Do not report their absence, or their unfilled blocks, in part 4, in part 5's isolation
+and runner blocks, or in the chunk brief.
 
 1. DOES IT SERVE THE GOAL?
    - Does every acceptance criterion map to a task and to a test in part 6?

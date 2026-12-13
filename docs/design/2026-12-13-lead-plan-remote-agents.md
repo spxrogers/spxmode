@@ -273,7 +273,7 @@ New scenarios, in the existing format (S45 to S51; the open 0.5.0 pull request t
 - The new model is named "separate machines", and the general word is "remote agent", after the owner's phrase.
 - The planner checks that a runner's tool exists and does not start a live agent to prove it.
 - No new setting.
-- The designer runs for every plan, small ones included. For a small plan it returns one graph, and the owner's confirmation rides in the hand-over message that already asks about assumed decisions.
+- The designer runs for every plan, small ones included. For a small plan it returns one graph, which is still shown to the owner and confirmed before it is written in.
 - One graph is always the simplest that works, so starting no remote agent is always on offer.
 - The picked graph gets a one-round safety check by a new reviewer, since it is written after the main review.
 - The planner no longer designs checkpoints' parallel shape itself; it lists what must work on its own and the risk order, and the designer does the rest.

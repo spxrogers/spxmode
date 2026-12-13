@@ -28,7 +28,8 @@ THE RULES A GRAPH MUST KEEP
 1. No two chunks in one checkpoint own the same file or region. Where several need one file,
    name a serial wiring task that runs on the work branch before the chunks start.
 2. Chunks run side by side only while neither needs the other's output. Where one does, the plan
-   must already fix the contract, or that point is a join.
+   must already fix the contract; otherwise put the two tasks in one chunk as ordered steps, or
+   say under NEEDS that the plan needs a checkpoint between them. You add no checkpoint yourself.
 3. A chunk of more than one step never runs in one shared working tree.
 4. A chunk fits comfortably in one agent's context: a handful of tasks. One that would need a
    successor to finish is too big.
