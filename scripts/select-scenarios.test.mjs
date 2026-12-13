@@ -32,7 +32,7 @@ test("each shared path selects every scenario", () => {
 test("a review-loop change selects its scenarios and the gauntlet's", () => {
   assert.deepEqual(selectScenarios(repo, ["skills/review-loop/SKILL.md"]), {
     all: false,
-    ids: ["S01", "S02", "S10", "S17", "S18", "S19", "S20", "S21", "S22", "S32", "S33", "S34", "S35", "S36"],
+    ids: ["S01", "S02", "S10", "S17", "S18", "S19", "S20", "S21", "S22", "S40", "S41", "S42", "S43", "S44"],
   });
 });
 

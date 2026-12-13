@@ -134,7 +134,7 @@ For reviewing the stage's fixes: one single-agent regression check at the end (c
 - Stage-number citations: `skills/comment-adjudicator/SKILL.md` and its worker (unchanged numbers, checked), `skills/review-loop/SKILL.md` ("a gauntlet's stage 3", unchanged), the maestro's files where they list gauntlet stages.
 - `README.md`, `docs/design/2026-12-02-spxmode-design.md` (the rulings above, dated), `scripts/check.mjs` and its fixtures where they enumerate skills or stages.
 - Scenarios: new ones for (a) a non-UI change reading `not applicable` with a plain GO, (b) a UI change with no reference, (c) an unreadable reference giving a partial verdict, (d) the round gate: post-mortem, judge GO, exactly one more round, (e) the regression checker after edits; and updates to the gauntlet scenarios that list report rows (S17, S19 and any other).
-- Version: 0.4.0.
+- Version: 0.5.0 (0.4.0 when this was approved; main took 0.4.0 first).
 
 ## Left to the builder
 

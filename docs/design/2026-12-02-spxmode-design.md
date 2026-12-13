@@ -96,7 +96,7 @@ The owner chose A, with a `/spx:configure` skill and no router.
 | `comment-adjudicator` | Written on a private project this week as `comment-pass`, after pstack's `no-comments` | Piloted on one package | Renamed (each comment gets a verdict: keep, cut, or turn into a check); made stack-neutral (below). |
 | `gauntlet` | New | New | One command that takes a diff or PR through every check and ends in GO, HOLD or NO-GO, or `GO-PARTIAL` or `HOLD-PARTIAL` when a stage was skipped (below). |
 | `configure` | New | New | Sets a repo up and changes its settings later (below). |
-| `visual-check` | New | New | Added in 0.4.0 (owner, 2026-12-12). Renders what a change built, compares it with the design references the work names, and loops until they match; also the gauntlet's fourth stage (below). |
+| `visual-check` | New | New | Added in 0.5.0 (owner, 2026-12-12). Renders what a change built, compares it with the design references the work names, and loops until they match; also the gauntlet's fourth stage (below). |
 
 Ported skills drop their references to pstack's other skills (`poteto-mode`, `arena`, `unslop`,
 `architect`) or point at the spx equivalent.
@@ -521,7 +521,7 @@ verdict is `GO-PARTIAL`, or `HOLD-PARTIAL` when a hold applies, never "GO (parti
 
 ## visual-check
 
-Added in 0.4.0. Nothing in the gauntlet compared what renders against the design: the review loop
+Added in 0.5.0. Nothing in the gauntlet compared what renders against the design: the review loop
 reads code, and `verify` walks the app against the repo's own recipes. `/spx:visual-check
 [target]` renders what a change built, compares it with the design references the work names (a
 Claude Design, a Figma link, a reference page URL or image files), and loops until they match. It
@@ -743,7 +743,7 @@ repo hosts or checks that code.
 - The `artifact` ledger, and whether a local session can read an artifact.
 - How the maestro reads each child's spend to enforce the ceiling.
 - Every ported pstack skill except `statechart`.
-- `visual-check`, new in 0.4.0 (2026-12-12).
+- `visual-check`, new in 0.5.0 (2026-12-12).
 
 Each is marked unproven in the skill's own text until a real run confirms it.
 
