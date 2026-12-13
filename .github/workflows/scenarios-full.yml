@@ -1,7 +1,7 @@
 name: scenarios-full
 
-# Runs every scenario on one commit and reports in the job summary. Run by hand, or called by
-# release-tag.yml on the commit it would tag. It posts no comment and opens no issue.
+# Runs every scenario on one commit and reports in the job summary. Run by hand only.
+# It posts no comment and opens no issue.
 
 on:
   workflow_dispatch:
@@ -11,15 +11,6 @@ on:
         required: false
         default: main
         type: string
-  workflow_call:
-    inputs:
-      ref:
-        description: "Full sha to run every scenario on"
-        required: true
-        type: string
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN:
-        required: true
 
 permissions:
   contents: read

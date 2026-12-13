@@ -54,7 +54,7 @@ These would make it a failure even if it technically worked:
 | B. Only the touched scenarios, plus an audit, as required checks | Cost follows the change, about 1M tokens for a typical PR. Misses drift between skills that a file mapping cannot see. |
 | **C. B, plus the full suite as a gate on `release-tag` and on a manual trigger** | B's cost, plus a full run only at release. The release gate catches cross-skill drift before a version ships. |
 
-**Picked: C** (owner, 2026-12-07). The owner then added a light-touch review to the audit job, with no nightly run and the model set to Opus at medium effort.
+**Picked: C** (owner, 2026-12-07); **changed to B plus a manual full run** (owner, 2026-12-13): `release-tag` no longer runs the full suite, because the PR gate already runs what a change touches and a full run per release cost more than the drift it could catch. `scenarios-full` is still run by hand. The release-gate text below is left as first written. The owner then added a light-touch review to the audit job, with no nightly run and the model set to Opus at medium effort.
 
 ## Design
 
