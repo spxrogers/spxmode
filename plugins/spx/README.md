@@ -31,7 +31,7 @@ Three skills are started only by you, with the command, because no other agent e
 | Group | Skill | Use it when |
 |---|---|---|
 | Orchestration | `maestro` | You want this session to coordinate one repo: take work from its issues or plan files, fan it out to builder, reviewer and investigator workers, answer their questions, and merge behind its own gate. Cloud sessions are needed for child sessions. |
-| | `lead-plan` | You ask for something new to be built: it brainstorms the design with you, then asks whether to keep going or stop. Keeping going writes a plan a fresh session can run as lead over sub-agents, or builds small work in place. It starts at the plan when the intent is already agreed. It carries its own pinned copy of superpowers' brainstorming and debugging skills, so the superpowers plugin need not be installed. |
+| | `lead-plan` | You ask for something new to be built: it brainstorms the design with you, then asks whether to keep going or stop. Keeping going writes a plan a fresh session can run as lead over sub-agents, or builds small work in place. Before the plan is handed over, a sub-agent proposes one to three execution graphs (how the tasks are grouped into chunks, and whether each chunk runs on a sub-agent or on a remote agent with its own machine, such as a cloud child session), each drawn and marked cheapest, fastest and strongest, or balanced, and you pick one. It starts at the plan when the intent is already agreed. It carries its own pinned copy of superpowers' brainstorming and debugging skills, so the superpowers plugin need not be installed. |
 | Review and merge confidence | `review-loop` | You want a pull request reviewed by four lenses in parallel (correctness, adversarial, API design, test rigor), round after round, until a round converges or the budget runs out. |
 | | `gauntlet` | You want a change taken through every check the repo has, stage by stage, ending in GO, HOLD or NO-GO on a named commit, optionally merging on GO. |
 | | `comment-adjudicator` | You want the comment rule applied to a scope: each comment kept, cut or turned into a check, with proof that only comments and string literals changed. |
@@ -66,7 +66,7 @@ A skill reads `spxmode/spxmode.toml` and its own file, never another skill's. A 
 
 ## Status
 
-This is v0.4.1. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 39 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.6.0. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 39 scenarios, each PASS on its latest run, and 7 more (S45 to S51, for lead-plan's chunks, remote agents and execution graph) written and not yet run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 

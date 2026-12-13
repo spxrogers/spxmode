@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S01.md` to `S39.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S39.md` and `S45.md` to `S51.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
@@ -147,6 +147,8 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S37](S37.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
 | [S38](S38.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
 | [S39](S39.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+
+Written 2026-12-13 for v0.6.0 and not yet run, so they have no row above: S45 to S51, for lead-plan's execution graph step (S45, S46), a lead starting a remote chunk (S47), a remote chunk whose pushed work breaks ownership, on a runner that can be messaged (S48) and on one that cannot (S49), a fresh lead resuming an open checkpoint (S50), and a remote runner that was only assumed (S51). S40 to S44 are taken by the visual-check change.
 
 Totals for 2026-12-12: 11 scenarios, 11 PASS. For v0.2.2 (issue #26) the gauntlet report leaves out the `fix loops` row when no fix loop ran. S17's criterion 8 now lists eight rows, and its new criterion 12 asserts that there is no `fix loops` row. S19's criterion 8 asserts the row's absence instead of `0`. Both passed their first run, made with `scripts/run-scenario.mjs`.
 

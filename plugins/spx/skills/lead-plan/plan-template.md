@@ -6,7 +6,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 
 # Plan: <title>
 
-> **Status:** Next: Checkpoint 1 · Base: `<branch>@<commit>` · Work branch: `<branch the lead commits to; never the base branch>` · Last commit: none · Review: done | owed | round <n> owed · Updated: <YYYY-MM-DD>
+> **Status:** Next: Checkpoint 1 · Base: `<branch>@<commit>` · Work branch: `<branch the lead commits to; never the base branch>` · Last commit: none · Review: done | owed | round <n> owed · Graph: pending | picked | owed · Updated: <YYYY-MM-DD>
 >
 > **If you are the lead, read this whole file before doing anything, then follow part 5.**
 
@@ -32,6 +32,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 | Question | Answer | Status | Who / when |
 |---|---|---|---|
 | <question> | <answer> | confirmed / assumed | <user, date> |
+| Which execution graph runs this plan? | <the graph's name and lean; every runner it uses, naming each that costs money or sends the brief outside> | confirmed / assumed | <the owner's words, date> |
 
 ## 2. Read first
 
@@ -74,6 +75,7 @@ Copy everything below the line into the plan file and fill every section. Keep t
 - **Copy:** `<path>:<line>`
 - **Pitfalls:** <known traps>
 - **Proof:** `<command>`, which passes when <condition>
+- **Machine needs:** <none | heavy on CPU or disk | a port or a service | its own data: say which>
 - **Runs:** parallel | after T<n>, because <reason>
 
 ### T2: <name>
@@ -101,20 +103,59 @@ Copy everything below the line into the plan file and fill every section. Keep t
 
 Riskiest first: <which checkpoint would invalidate the plan if it failed, and why it is first>.
 
+**Execution graph** (written from the graph the owner picked; until then: "pending: the Tasks column above lists each checkpoint's tasks with no split").
+
+```
+<the picked graph, as the designer drew it: every task a node inside its chunk, each chunk's
+runner, the steps in order, the chunks that run side by side, and each join>
+```
+
+Lean: <cheapest | fastest and strongest | balanced>. <one line: what it buys and gives up>
+
+**Chunks** (fill in only when the picked graph has a chunk of more than one step, or a chunk on a remote runner; otherwise delete this block. A task in no chunk is a chunk of one step, on an in-session sub-agent.)
+
+| Checkpoint | Chunk | Runner | Branch | Steps, in order: tasks → check | Owns |
+|---|---|---|---|---|---|
+| C1 | A | `<runner name from part 5>` | `<work branch>-c1-a` | 1: T1 → `<command>`; 2: T2 ∥ T3 → `<command>` | <everything its tasks own> |
+| C1 | B | `<runner>` | `<work branch>-c1-b` | 1: T4 → `<command>` | <…> |
+
+- No two chunks in one checkpoint own the same file or region. Shared wiring is a serial task on the work branch, done before the chunks branch from it.
+- A chunk of more than one step never runs in one shared working tree: it has to commit each step.
+- A chunk fits comfortably in one agent's context. One that would need a successor to finish is too big: split it.
+- **Merge order at the join:** <A, then B>.
+- **Known good.** The work branch is known good only as of the last join. Finished steps of an open checkpoint sit on their chunk branches: resumable, not merged.
+- <optional: a lighter check you can run early on a pushed step, per chunk. It adds to the proof at the join and never replaces it.>
+
 ## 5. How this plan runs
 
 You are the **lead**. These rules are the plan; follow all of them.
 
-**Isolation model:** <separate working copies | one shared working tree>
+**Isolation model:** <separate working copies | one shared working tree | by runner: see the Runners table>
 
 **Isolation rule** (every sub-agent brief carries it word for word):
 - *Separate working copies:* "Work only in your own working copy at `<path>` and commit only to your branch `<branch>`. Change only the files and regions you own."
 - *One shared working tree:* "Change only the files you own. Run no version-control commands at all: no commit, stash, checkout, reset or restore. Other agents are editing this tree."
+- *Separate machines:* "Work only in your own clone, on your branch `<branch>`, which starts at `<commit>`. Change only the files and regions you own. Commit and push to that branch after every step. Push to no other branch, never force-push, open no pull request and merge nothing."
 
-<keep the line for the chosen model and delete the other>
+<keep the line for each model in use and delete the others>
+
+**Runners** (fill in only when the picked graph uses a runner other than the in-session sub-agent; otherwise delete this table, and every task goes to an in-session sub-agent under the one model named above). A runner is a kind of worker. Each has exactly one isolation model, and no two workers ever share a working copy and version control. The two filled columns are examples; keep the columns for the runners in use, correct them to what your session has, and delete the others.
+
+| Fact | `sub-agent` *(example: Claude Code's Agent tool)* | `child-session` *(example: a Claude Code cloud child session)* | `<another runner>` |
+|---|---|---|---|
+| Isolation model | separate working copies | separate machines | <one of the three> |
+| Start | the Agent tool, with the brief; its own git worktree | `create_session` with the brief as its prompt, this repository, the base commit as its revision and the chunk's branch as the branch it pushes | <how you start one with a brief, on a base commit, to a branch> |
+| Report | its hand-back | a message it sends with `send_message` to `@parent`; a final chat reply never arrives | <how its report reaches you> |
+| Wait | you are woken when it hands back | end your turn: its message starts a new one. It may finish without one, so also look at `get_session` (its status) when the silence limit passes; set a timed check-in for that limit if your session has one. Silence limit: <minutes> | <how you wait, how you tell it is alive, the silence limit> |
+| Message in | a message to the same agent while it is addressable, else none | `send_message` to its session id | <how, or "none"> |
+| Read conversation | none | `list_events` on its session id | <how, or "none"> |
+| Stop | none | `interrupt_session` | <how, or "none"> |
+| Own workers | <yes, to the nesting depth your session allows \| no> | yes: its own sub-agents | <yes \| no> |
+| End | nothing; remove its worktree once merged | `archive_session` once its chunk is merged | <what you do with it once its chunk is merged, or "nothing"> |
+| If unavailable | stop and ask | <`sub-agent`, running this checkpoint's chunks one at a time \| another runner by name, which needs its own Decisions row if it is remote \| stop and ask> | <…> |
 
 1. **You write no code.** Every task, including one-line fixes, goes to a sub-agent. The one exception is the temporary break-it edit and its exact reverse in rule 6. You may edit this plan file. Merging task branches is integration, not writing code.
-2. **Starting or resuming.** If the Status line says "Review: owed" or "Review: round <n> owed", dispatch a fresh sub-agent with the reviewer brief in the appendix before anything else. Record every finding and its resolution in part 7. Fix or decline (with a reason) every blocker and should-fix. If a fix changed a task, checkpoint or proof, review again with a *new* sub-agent, up to two rounds. If the second round still finds a blocker, don't patch it and go on: stop and ask the human before splitting the plan (a split changes scope), or give the detail behind the blockers a check that runs before the build relies on it, record which in part 7, and have one more new sub-agent review the changed file. That review is the last one: it does not start a new count of two rounds. Take what is still open after it to the human. A Status line that says "Review: round 3 owed" means that last review is the one owed: run it, and take what is still open after it to the human. Then set "Review: done". Then take the first checkpoint in the Progress log that is not marked done. Confirm the working tree matches the last commit the log records (or the base, if none): it is at that commit, or at that commit followed only by commits that change nothing but this plan file and its source design (rule 6's plan commit, a hand-over note, the approved design doc), and it is clean apart from the known noise in part 2. If it doesn't match, stop and report the mismatch to the human; don't guess. Before the first checkpoint you run, confirm the spx root in part 2 exists. If it doesn't, use the root your session start names, or find the folder holding `skills/lead-plan/SKILL.md` among the installed plugins, and correct part 2. If you find none, note it in the Progress log and go on: the briefs carry a short fallback.
+2. **Starting or resuming.** If the Status line says "Review: owed" or "Review: round <n> owed", dispatch a fresh sub-agent with the reviewer brief in the appendix before anything else. Record every finding and its resolution in part 7. Fix or decline (with a reason) every blocker and should-fix. If a fix changed a task, checkpoint or proof, review again with a *new* sub-agent, up to two rounds. If the second round still finds a blocker, don't patch it and go on: stop and ask the human before splitting the plan (a split changes scope), or give the detail behind the blockers a check that runs before the build relies on it, record which in part 7, and have one more new sub-agent review the changed file. That review is the last one: it does not start a new count of two rounds. Take what is still open after it to the human. A Status line that says "Review: round 3 owed" means that last review is the one owed: run it, and take what is still open after it to the human. Then set "Review: done". If the Status line says "Graph: owed", do that next: dispatch a fresh sub-agent with the execution graph brief in the appendix, show the human the graphs it returns, each with its drawing and its lean, and stop and ask which one runs (rule 8). Record the pick in part 1's Decisions in the human's words, write the graph into parts 4 and 5 and any task it needs into part 3, note the graphs not picked in their appendix, and have one new sub-agent read the file on the reviewer brief's question 3 only, recording its findings in part 7. Then set "Graph: picked". Then take the first checkpoint in the Progress log that is not marked done. Confirm the working tree matches the last commit the log records (or the base, if none): it is at that commit, or at that commit followed only by commits that change nothing but this plan file and its source design (rule 6's plan commit, a hand-over note, the approved design doc), and it is clean apart from the known noise in part 2. If it doesn't match, stop and report the mismatch to the human; don't guess. Before the first checkpoint you run, confirm the spx root in part 2 exists. If it doesn't, use the root your session start names, or find the folder holding `skills/lead-plan/SKILL.md` among the installed plugins, and correct part 2. If you find none, note it in the Progress log and go on: the briefs carry a short fallback.
 3. **Dispatching.** Checkpoints are serial: start one only after the previous one is committed and logged. At the start of a checkpoint, give every task marked parallel to its own sub-agent, all at once, using the brief in the appendix. Dispatch a waiting task once what it waits on has passed rule 5. Nothing lands on the work branch until the checkpoint closes.
 4. **Sub-agents** follow the isolation rule above, which their brief carries word for word, and touch only what they own. They run no commands that change *tracked* files outside what they own (formatters over the whole tree, code generators, dependency installs), unless the task owns those outputs. Untracked caches and build output that the proof command writes are fine.
 5. **Verifying a report.** Treat every report as a claim. Read the diff (of the shared tree, or of the sub-agent's branch). Confirm it touches only what the task owns. Rerun the task's proof yourself. Anything that doesn't match goes back to the task: to the same sub-agent, or, if it has finished, to a fresh one with the same brief plus the mismatch, the failing output verbatim and the previous report. **A failing check whose cause is plain from its output** is an ordinary mismatch. **Any other failing check** gets this sequence, and from then on no other retries: the retry brief says to find the root cause first, following the debugging guide (part 2); if that retry's check fails too, dispatch one sub-agent with the diagnosis brief in the appendix; send the fix it proposes to the task that owns the files it names, as that task's last retry (a fix that needs files outside any one task's ownership goes through rule 7 first); if the diagnosis proposes no fix or asks a question, or the check still fails after that last retry, stop and ask the human, with the diagnosis report. One diagnosis per failing check. A failing checkpoint check (rule 6) that no single task owns goes straight to the diagnosis. Under one shared working tree, dispatch nothing else while the diagnosis runs; under separate working copies, other tasks carry on. A retry in that sequence whose check passes but which mismatches in another way (scope, ownership, its report) is an ordinary mismatch from there. **An ordinary mismatch** (scope, ownership, a report that doesn't match the files, a check failing for a plain reason) gets up to two retries; after two failed retries, stop and rethink the task with the human. A sub-agent that reports `partial` because its context ran out isn't a failure: verify what it finished, the same way, then give the remainder to a fresh sub-agent as a new task, and record the split under *Changes during the build*.
@@ -126,6 +167,7 @@ You are the **lead**. These rules are the plan; follow all of them.
    - a decision belongs to the human
    - rule 5's debugging sequence ends without a passing check. Ask with the diagnosis report.
    - the next step is irreversible, or touches shared or production systems, real accounts, or anything another person owns
+   - the Status line says "Graph: owed" and the graphs are back: the pick is the human's (rule 2)
    - <project-specific conditions from its instruction files>
 9. **Context budget.** At every checkpoint boundary, and never in the middle of a checkpoint, first bring the Status line and the Progress log up to date, so a fresh session could take over from exactly here. Then work out how full you are, using the first of these that works:
    - **Measured usage.** If your harness records per-turn token usage, find your own record by text from your first message (the run prompt naming this plan; with several such records, the newest). Take its latest turn after any compaction. Your context is that turn's input + cache-creation + cache-read tokens; output isn't counted until the next turn reads it back. Add them up with a command, not in your head. Get the window for the model id that the same record names, from the provider's models API if you can reach it, otherwise from the table below. **Usable = 80% of the window.**
@@ -143,6 +185,25 @@ You are the **lead**. These rules are the plan; follow all of them.
    *Table as of 2026-11-03. Prefer the models API (`max_input_tokens`) when you can reach it. For a model not listed, ask the human.*
 10. **Done** means every checkpoint is marked done, the full check passes, the real-entry-point use in part 6 is done, and the log records all of it; and the work branch is pushed, with a pull request open against the base. Put the final report in the PR body: what shipped, the evidence, and anything that could not be verified, by name. Never merge it; the merge is the human's.
 
+**Chunks and remote agents** (fill in only when part 4 has a Chunks block; otherwise delete this block). These add to the rules above, and for a chunk they win where the two differ.
+
+- **Words.** A *chunk* is an ordered run of steps owned by one worker. A *step* is one or more of the chunk's tasks, with a check; the worker commits after each. A *remote agent* is a worker with its own machine and its own clone. A *join* is closing a checkpoint (rule 6).
+- **Never trust blindly.** A worker's report, a remote agent's message, its status and its transcript steer and inform you, and each is only a claim. You accept nothing until it is committed where you can fetch it, you have read the diff, and you have rerun the checks yourself.
+- **Before a checkpoint (adds to rule 2).** Confirm that every runner the checkpoint uses can start: the tool or command in its Start row exists in your session. If one cannot, do what its *If unavailable* row says. If the Decisions row that chose a remote runner is marked *assumed*, rule 8 applies before you start the first remote agent.
+- **Resuming an open checkpoint (adds to rule 2).** The Progress log has a `dispatch` row for every chunk already started, with its agent and its branch. For each one, look at the branch and the agent before anything else, and carry on from where it is. Never dispatch a chunk again while its agent is alive. An agent that has ended without finishing its chunk counts as one failed agent under the limit below.
+- **Dispatching (adds to rule 3).** Push the work branch first: a remote agent clones from the remote, so a chunk's base is a commit that is already pushed. Then start every chunk of the checkpoint on its runner, each with the chunk brief in the appendix (a one-step chunk on an in-session sub-agent takes the sub-agent brief). For each chunk on a remote runner, write a Progress log row at once: `dispatch`, the chunk, the runner, the agent's id, the branch and the base commit. If this plan file is committed (rule 6), commit and push that row, so a later lead can find the agent. Then wait as the runner's Wait row says.
+- **Two agents per chunk, at most.** The first agent should do the whole chunk. If it fails for any reason (its work is rejected and it cannot be messaged, it goes silent, it ends early, or it runs out of context and reports `partial`), you may start one replacement, on the same branch, with the chunk brief, the steps that remain, what went wrong, and the previous report. If the replacement fails too, stop and ask the human, with what each agent did. A retry sent by message to the same agent starts no new agent; it stays under rule 5's retry limits.
+- **Reading and proving (adds to rule 5).** A chunk on a remote runner is verified in two halves.
+  - *Read*, whenever a step is pushed: fetch the chunk's branch and confirm that the diff from its base touches only what the chunk owns and matches the report. Never check a chunk's branch out in your main checkout, where sub-agents may be working: read it with `git diff` and `git show`, or in a working copy of your own outside the repository (`git worktree add <path outside the repo> <branch>`, removed when the chunk is merged).
+  - *Prove*, at the join: rerun every step's check yourself on the chunk's head, one chunk at a time, once no other worker is running on your machine. A chunk was put on a remote machine because its checks are heavy or need their own data, so never rerun them beside running workers. Until you have proved it, a reported check result is a claim and the chunk is not merged. A lighter check that part 4 names for a step may be run when the step is pushed; it never replaces the proof.
+  - *A mismatch or a failed proof* goes back to the chunk: by Message in, to the same agent, where the runner has it; otherwise to a replacement, within the two-agent limit.
+  - *Diagnosis.* The diagnosis sub-agent reads a remote chunk's work from the fetched branch. In its brief, replace the separate-working-copies line with: "to read or experiment, make a throwaway copy of `<chunk branch>` outside the repository with `git worktree add <path outside the repo> <chunk branch>`, and remove it before you report." Where the runner has Read conversation, fill WHAT WAS TRIED from the agent's transcript. Other remote chunks carry on while it runs.
+- **Waiting and silence.** Wait as the runner's Wait row says. A chunk that has been silent past its limit, with no new push, is stalled: read its conversation or its status if the runner lets you, and message it if you can. If it stays silent, stop it if you can; that agent has failed.
+- **A remote agent's question.** Answer what this plan settles. Anything else is a rule 8 stop, and the human's answer goes down in the human's words. Where the runner has no Message in, the agent has pushed and stopped as `blocked`, and the answer goes in the replacement's brief.
+- **The join (adds to rule 6).** Once every chunk of the checkpoint has reported done and been read, and no worker is running: take the chunks in part 4's merge order. For each, prove it, merge its branch into the work branch, and rerun its checks on the merged result. A merge conflict means two chunks owned the same thing: don't resolve it by hand; send it back to the owning chunk and record it under *Changes during the build*. Then run the checkpoint's check and the break-it checks, and reject anything that falls short. Commit, log and push as rule 6 says.
+- **Cleaning up, after that push.** Do what each runner's End row says for the agents whose chunks merged. Then delete each merged chunk branch, here and on the remote, after `git merge-base --is-ancestor <chunk head> <work branch>` confirms the pushed work branch holds it. Delete only chunk branches this plan names, and never one that is not fully merged. Remove the working copies you made to read them.
+- **The final report (adds to rule 10)** says how many agents each chunk took, and names any chunk branch that was not deleted, with the reason.
+
 **Watched by another session** (fill in only when a session that is not a maestro starts and watches the lead for the owner; otherwise delete this block). Watcher: <session id>. The owner follows the watcher, not this session. The rules above stay as written; this block only adds messages.
 - Send each message to the watcher as a message (in a Claude Code cloud session, `send_message` to its session id). A chat reply never reaches it.
 - Each message starts with its word, then the lines that apply:
@@ -159,6 +220,7 @@ You are the **lead**. These rules are the plan; follow all of them.
 - Rule 8's "stop and ask the human" is one message to the parent, `QUESTION`, one question at a time. The lead waits for the answer. A sub-agent's question reaches the human only through the lead and then the parent.
 - At the context limit (rule 9), after bringing the Status line and Progress log up to date, commit and push everything, then send `BLOCKED` with `needs: hand-over` and `head:` (the full pushed head), state that everything is committed and pushed, and stop. Never start a successor yourself, and ignore rule 9's "start a fresh session yourself": the parent starts the next lead on this plan and branch, once it has confirmed that head on the remote. If the parent replies that the head is not there, push and send the hand-over again.
 - The final report (rule 10) is a `DONE` message with `pr:` and `head:`. The full report goes in the PR body.
+- <only with a Chunks block> Remote agents you start are this parent's grandchildren, and its spend limit does not see them. Unless the parent's brief allowed remote agents, send one `QUESTION` before you start the first. Only the owner's words, relayed, let you start: an answer the parent gives as its own call does not.
 - Messages start with `DONE`, `QUESTION` or `BLOCKED`, then `pr:`, `head:`, `check:`, `needs:`, `link:`, `question:` lines as they apply. `question:` holds the question, the options and your recommendation, and goes only with `QUESTION`.
 
 ## 6. Proof
@@ -198,6 +260,82 @@ Scope changes and discoveries, recorded before they are built.
 
 | When | Change | Affects | Why |
 |---|---|---|---|
+
+## Appendix: chunk brief (only with a Chunks block)
+
+Send this to the worker that owns a chunk of more than one step, or a chunk on a remote runner, filled in from part 4 and the chunk's tasks. Leave the sub-agent brief as it is for a one-step chunk on an in-session sub-agent. The brief stands on its own: the worker may have no spx plugin and no other context.
+
+```
+You own one chunk of a larger plan: an ordered run of steps. You are not the plan's lead. Other
+agents are building other chunks at the same time, <each on its own machine | each in its own
+working copy>.
+
+CHUNK: <checkpoint and chunk id, and its name>
+BRANCH: <your branch>, which starts at BASE: <the full commit id>
+PLAN: <the plan file's path in your clone. Read its parts 1 to 3 and your chunk's row in part 4.
+  Its part 5 is the lead's, not yours. Never edit that file. | not in the repository: each task
+  is written out in full below>
+STEPS, IN ORDER:
+  1. <task ids and names> → check: <command>
+  2. <task ids and names> → check: <command>
+  <when the plan is not in the repository: each task's CHANGE, OWNS, PROVIDES / USES, COPY,
+  PITFALLS and PROOF, word for word from part 3>
+MAY RUN SIDE BY SIDE: <the tasks of your chunk the plan marks parallel; or "none marked">
+YOU OWN ONLY THESE FILES OR REGIONS: <everything the chunk's tasks own>. Do not create, edit or
+  delete anything else. If you need a change elsewhere, stop and say so in your report.
+READ FIRST: <path:lines and doc sections from part 2 that this chunk needs>
+PROJECT RULES: <the quoted rules that apply>
+
+HOW TO RUN A STEP: You may write the code yourself. You are encouraged to parallelise your own
+  tasks: wherever tasks in your chunk do not need each other's output<, and you can dispatch
+  workers of your own>, give each to its own sub-agent, in its own working copy inside your clone
+  and on its own branch, with this inner rule word for word: "Work only in your own working copy
+  at <path> and commit only to your branch <branch>. Change only the files and regions you own."
+  The plan marks which tasks can run side by side; you may find more, within what you own. A
+  sub-agent's report is only a claim: read its diff, confirm it touches only what its task owns,
+  and rerun its proof yourself before you merge its branch into yours. Then run the step's check.
+  When it passes, commit<, push> and report the step. Do the steps in order, and never start a
+  step while an earlier step's check fails.
+ISOLATION RULE: <the rule for this chunk's runner, from part 5, word for word>
+IF A CHECK FAILS and the cause is not plain from its output: find the root cause before you change
+  anything for it, following <spx root from part 2>/skills/lead-plan/superpowers/skills/systematic-debugging/SKILL.md.
+  If that file is missing: read the whole error, reproduce it, form one hypothesis, test it with
+  one change, and fix nothing until you can state the cause. Your ownership and the isolation rule
+  win over the guide. Where the guide says to ask your human partner, treat it as a question.
+A QUESTION only the lead or the owner can answer: <a runner with message in: send QUESTION and
+  wait for the answer | otherwise: commit and push what is done, report STATUS: blocked with the
+  question, and stop>.
+CONTEXT: If your harness records your token usage, check it before each step. Your context is the
+  latest turn's input + cache-creation + cache-read tokens; add them up with a command. Usable =
+  80% of your model's window. Past half of usable, stop at the end of the step you are in, commit<
+  and push>, and report STATUS: partial with the steps done and the steps left.
+MESSAGES <only for a runner whose reports are messages: say how, for example `send_message` to
+  `@parent`>: every message starts with its word. STEP after each step (the step's number, HEAD
+  and its check → result). QUESTION as above. At the end DONE, PARTIAL or BLOCKED, followed by the
+  report below. A final chat reply does not reach the lead.
+Open no pull request, merge into no other branch and delete no branch. Do not run formatters, code
+generators or installers over files you don't own. Never undo anything by resetting, stashing or
+checking out files.
+
+REPORT BACK IN EXACTLY THIS FORMAT:
+STATUS: done | partial | blocked
+STEPS DONE: <numbers>   STEPS LEFT: <numbers, or "none">
+BASE: <commit id>   HEAD: <the full commit id of your branch<, pushed>>
+FILES CHANGED: <list; must be a subset of what you own>
+CHECKS: <each step's command> → <last lines of its output, verbatim>
+WORKERS OF YOUR OWN: <how many, and for which tasks; or "none">
+DEVIATIONS: <anything you did differently from this brief, and why; or "none">
+NOT VERIFIED: <what you could not check; or "none">
+QUESTIONS: <or "none">
+```
+
+## Appendix: execution graphs not picked
+
+<one or two lines for each graph the designer returned and the owner turned down: its name, its lean, its shape, and why it lost. Or "the designer returned one graph".>
+
+## Appendix: execution graph brief (only when the Status line says "Graph: owed")
+
+<Paste the whole of the skill's execution-graph-brief.md here, with the plan path and the runners on offer filled in. Rule 2 says when to send it. Delete this appendix once the Status line says "Graph: picked".>
 
 ## Appendix: sub-agent brief
 

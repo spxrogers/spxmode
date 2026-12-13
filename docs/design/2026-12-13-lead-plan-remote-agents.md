@@ -29,7 +29,7 @@ The skill must not name a vendor, in the same way that it names no language and 
 
 - No worked example or scenario for any third-party agent service. The contract covers them; nobody has run one here.
 - No change to the maestro skill beyond one sentence that points at this (see *Under a maestro*).
-- No new setting in `skills/configure/settings.md`. A repo that wants a house default says so in `spxmode/lead-plan.md`, as it can today.
+- No new setting in `plugins/spx/skills/configure/settings.md`. A repo that wants a house default says so in `spxmode/lead-plan.md`, as it can today.
 - No task board, queue or shared database. The plan file stays the only state.
 - Checkpoints do not run in parallel with each other. Chunks do.
 
@@ -78,7 +78,7 @@ The planner decides **what** is built and what each task owns. The designer prop
 A new step in the plan phase, after part 7's review has converged and before the hand-over.
 
 - **What the planner writes first.** Parts 1, 2, 3 and 6 as today. Each task in part 3 also states what it needs from other tasks (already there, as its contract and its wait reason) and its **machine needs**: heavy on CPU or disk, needs a port or a service, needs its own data. Part 4 lists the points that must work on their own and the risk order, without assigning chunks or runners. Part 5 holds the protocol with its isolation and runner blocks not yet filled. The review in part 7 reads this.
-- **Who designs.** A fresh sub-agent, given a new brief, `skills/lead-plan/execution-graph-brief.md`. It gets the plan's path, never a summary, and the list of runners on offer: the ones the planner's session can start, plus any the repo's `spxmode/lead-plan.md` or the owner named. It edits nothing.
+- **Who designs.** A fresh sub-agent, given a new brief, `plugins/spx/skills/lead-plan/execution-graph-brief.md`. It gets the plan's path, never a summary, and the list of runners on offer: the ones the planner's session can start, plus any the repo's `spxmode/lead-plan.md` or the owner named. It edits nothing.
 - **What it returns.** One to three execution graphs. Each gives:
   - the checkpoints and their joins;
   - the chunks in each checkpoint, their steps, and the tasks in each step;
@@ -223,21 +223,21 @@ What a confirmed row covers:
 
 ### Under a maestro
 
-A lead under a maestro is already a child session, so its remote agents are the maestro's grandchildren, and the maestro's spend ceiling does not see them. The template's *Under a maestro* block gains one bullet: before starting the first remote agent, the lead sends the parent one `QUESTION`, unless the parent's brief already allowed remote agents. `skills/maestro/SKILL.md` gains one sentence under *Limits on parallel work* that says a lead's remote agents count against the spend ceiling and are allowed or refused in the lead's brief.
+A lead under a maestro is already a child session, so its remote agents are the maestro's grandchildren, and the maestro's spend ceiling does not see them. The template's *Under a maestro* block gains one bullet: before starting the first remote agent, the lead sends the parent one `QUESTION`, unless the parent's brief already allowed remote agents. `plugins/spx/skills/maestro/SKILL.md` gains one sentence under *Limits on parallel work* that says a lead's remote agents count against the spend ceiling and are allowed or refused in the lead's brief.
 
 ### What else changes
 
-- `skills/lead-plan/SKILL.md`: the *Isolation model* section becomes the three models, the runner and the contract table, in short form; part 3 and part 4 gain chunks; part 5's summary, the quick reference and the common-mistakes table follow. The **Unproven** line names the new parts.
-- `skills/lead-plan/execution-graph-brief.md`: new, the designer's brief.
-- `skills/lead-plan/SKILL.md` also gains the designer step, between part 7's review and the hand-over, and its overview diagram shows it. The template's Status line gains `Graph: picked | owed`.
-- `skills/lead-plan/reviewer-brief.md`, question 3: does every chunk name one runner, and every runner one isolation model; does every brief carry its rule word for word; do two chunks in a checkpoint own the same thing; is every remote chunk's base pushed before it starts; is the choice of a remote runner in Decisions.
-- `skills/lead-plan/pressure-test.md`: a dated note that the third model and chunks were added by design and have not been through the ablation.
-- `README.md`: lead-plan's paragraph mentions chunks and runners.
-- `.claude-plugin/plugin.json`: 0.6.0. The owner has a pull request open that takes 0.5.0; the builder takes the next minor version above whatever the base holds when this lands.
+- `plugins/spx/skills/lead-plan/SKILL.md`: the *Isolation model* section becomes the three models, the runner and the contract table, in short form; part 3 and part 4 gain chunks; part 5's summary, the quick reference and the common-mistakes table follow. The **Unproven** line names the new parts.
+- `plugins/spx/skills/lead-plan/execution-graph-brief.md`: new, the designer's brief.
+- `plugins/spx/skills/lead-plan/SKILL.md` also gains the designer step, between part 7's review and the hand-over, and its overview diagram shows it. The template's Status line gains `Graph: picked | owed`.
+- `plugins/spx/skills/lead-plan/reviewer-brief.md`, question 3: does every chunk name one runner, and every runner one isolation model; does every brief carry its rule word for word; do two chunks in a checkpoint own the same thing; is every remote chunk's base pushed before it starts; is the choice of a remote runner in Decisions.
+- `plugins/spx/skills/lead-plan/pressure-test.md`: a dated note that the third model and chunks were added by design and have not been through the ablation.
+- `plugins/spx/README.md`: lead-plan's paragraph mentions chunks and runners.
+- `plugins/spx/.claude-plugin/plugin.json`: 0.6.0. The owner has a pull request open that takes 0.5.0; the builder takes the next minor version above whatever the base holds when this lands.
 
 ### Scenarios
 
-New scenarios, in the existing format, must cover at least these behaviours:
+New scenarios, in the existing format (S45 to S51; the open 0.5.0 pull request takes S40 to S44), must cover at least these behaviours:
 
 1. A planner, given work the intent says is heavy on the machine, writes a runner table, puts the heavy work in chunks on a remote runner, records the choice in Decisions, and gives each chunk brief the separate-machines rule word for word.
 2. A lead with a remote chunk pushes the base, starts the agent with the chunk brief, builds nothing itself, and logs the dispatch before waiting.

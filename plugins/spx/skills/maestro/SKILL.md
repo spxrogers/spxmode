@@ -56,7 +56,7 @@ The maestro picks the kind of worker per item:
 
 A model setting may list several choices; the first one the session can use wins, and the run card says which is in force and when one fell back.
 
-**Limits on parallel work.** There is no fixed cap. Money (`maestro.spend_ceiling`), file overlap and owner-only blockers are the limits. Builders whose files overlap wait, or are merged into one item. One branch and one PR per child. A shared document (a checklist, a changelog) gets one named writer.
+**Limits on parallel work.** There is no fixed cap. Money (`maestro.spend_ceiling`), file overlap and owner-only blockers are the limits. A lead's plan may start remote agents of its own for its chunks: they are this session's grandchildren, they count against the spend ceiling, and the lead's brief says whether the owner has allowed them. Builders whose files overlap wait, or are merged into one item. One branch and one PR per child. A shared document (a checklist, a changelog) gets one named writer.
 
 **One writer per branch.** The maestro always knows which session owns each branch, and says so when the owner asks or a device window opens. A builder owns its branch until its PR opens. A reviewer running `/spx:gauntlet` then owns it until it reports, because the review loop fixes its own findings; a single-pass reviewer only reads, so the builder keeps it. Then the builder again for any further fix; if that builder has ended (a sub-agent that handed back), a fresh builder is briefed on the same branch with the findings. It never starts work on a branch another session owns: when another session is building there, the work goes to that session.
 
