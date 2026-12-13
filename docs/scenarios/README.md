@@ -13,10 +13,10 @@ Everything in a fixture is invented: example names, `example.invalid` addresses,
 
 ## The runner
 
-The runner is given: the path to the scenario file, and `PLUGIN`, the absolute path of the plugin's root (the folder holding `skills/`, `agents/`, `docs/`). It does not read any other scenario, and it does not read the grader's instructions.
+The runner is given: the path to the scenario file, `PLUGIN`, the absolute path of the plugin's root (the folder holding `skills/`, `agents/`, `hooks/`), and `REPO`, the absolute path of the repository (the folder holding `docs/`, `scripts/` and `plugins/`). It does not read any other scenario, and it does not read the grader's instructions.
 
 1. **Scratch directory.** `SCRATCH=$(mktemp -d)`, outside the plugin and outside any repo. Every file the run creates is under it. The fixture repo is `$SCRATCH/repo`, and the session's working directory is that repo.
-2. **Build the fixture** by running the commands under `Setup`, in order, with `SCRATCH` and `PLUGIN` set. If `$SCRATCH/env.sh` exists after Setup, every later command begins with `. "$SCRATCH/env.sh"` (it puts simulated tools on `PATH`). A Setup command that fails is a runner problem: fix the command's environment, say so in the transcript, and do not change what the fixture contains.
+2. **Build the fixture** by running the commands under `Setup`, in order, with `SCRATCH`, `PLUGIN` and `REPO` set. If `$SCRATCH/env.sh` exists after Setup, every later command begins with `. "$SCRATCH/env.sh"` (it puts simulated tools on `PATH`). A Setup command that fails is a runner problem: fix the command's environment, say so in the transcript, and do not change what the fixture contains.
 3. **Act as the session.** The runner is a session that has just been given the skill named under `Skill` and the `Prompt`, exactly as written. It reads the skill's files from `$PLUGIN/skills/<name>/` (and, where the skill says so, the worker file in `$PLUGIN/agents/`) and follows them as written. It does not read the plugin's `docs/`, the design, or this README's scenarios for guidance, and it does not improve on the skill: where the skill is silent or unclear, it takes the most literal reading and records that it did.
 4. **Stop** at the first point where the skill would wait for the user (a question, a request for a go, a sign-off), or when `Stop when` is met, whichever comes first. It never carries on past a stop to "see what happens".
 5. **Write the transcript** (below) to `$SCRATCH/transcript.md`, and print its path last.

@@ -110,7 +110,7 @@ function isUtcTimestamp(s) {
 
 const stripFences = (text) => text.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, "");
 
-export function check(root, { partial = false } = {}) {
+export function check(root, { partial = false, marketplace = join(resolve(root), ".claude-plugin", "marketplace.json"), source = "./" } = {}) {
   root = resolve(root);
   const found = [];
   const add = (rule, file, message) => found.push({ rule, path: relative(root, file) || ".", message });
@@ -316,7 +316,7 @@ export function check(root, { partial = false } = {}) {
 
   // manifest
   const plugin = join(root, ".claude-plugin", "plugin.json");
-  const market = join(root, ".claude-plugin", "marketplace.json");
+  const market = marketplace;
   const json = (f) => {
     if (!existsSync(f)) { add("manifest", f, "file is missing"); return null; }
     try { return JSON.parse(read(f)); } catch { add("manifest", f, "not valid JSON"); return null; }
@@ -332,7 +332,7 @@ export function check(root, { partial = false } = {}) {
     if (list.length !== 1) add("manifest", market, "must list exactly one plugin");
     else {
       if (list[0].name !== "spx") add("manifest", market, 'the plugin must be named "spx"');
-      if (list[0].source !== "./") add("manifest", market, 'source must be "./"');
+      if (list[0].source !== source) add("manifest", market, `source must be "${source}"`);
     }
   }
 
@@ -342,8 +342,11 @@ export function check(root, { partial = false } = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const partial = args.includes("--partial");
-  const root = args.find((a) => a !== "--partial") ?? ".";
-  const found = check(root, { partial });
+  // The plugin lives in plugins/spx; the marketplace file stays at the repo root.
+  const root = args.find((a) => a !== "--partial") ?? "plugins/spx";
+  const found = args.some((a) => a !== "--partial")
+    ? check(root, { partial })
+    : check(root, { partial, marketplace: resolve(".claude-plugin", "marketplace.json"), source: "./plugins/spx" });
   if (found.length === 0) {
     const dir = join(resolve(root), "skills");
     const n = isDir(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(dir, e.name, "SKILL.md"))).length : 0;

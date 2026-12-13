@@ -7,7 +7,7 @@ name: superpowers
 on:
   pull_request:
     paths:
-      - "skills/lead-plan/superpowers/**"
+      - "plugins/spx/skills/lead-plan/superpowers/**"
       - "scripts/sync-superpowers.mjs"
       - ".github/workflows/superpowers.yml"
 
