@@ -214,7 +214,7 @@ function main(argv) {
     }
     out = mkdtempSync(join(tmpdir(), "superpowers-copy-"));
     build(up.dir, out, pin);
-    const dest = join(ROOT, DEST);
+    const dest = join(ROOT, "plugins", "spx", DEST);
     const label = `${pin.ref === pin.commit ? "" : `${pin.ref} `}(${pin.commit.slice(0, 7)})`;
     if (check) {
       const problems = compare(out, dest);

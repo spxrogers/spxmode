@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { check, findTlc, isJar } from "../run.ts";
+import { check, findTlc, isJar } from "../../../plugins/spx/skills/statechart/scripts/run.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const login = path.join(here, "corpus", "Login");
@@ -38,7 +38,7 @@ test("with tools.java=repo the driver uses the java on PATH and never calls mise
   const out = path.join(tmp, "out");
   const r = spawnSync(
     process.execPath,
-    [path.join(here, "../statechart.ts"), path.join(login, "Login.tla"), "--out", out],
+    [path.join(here, "../../../plugins/spx/skills/statechart/scripts/statechart.ts"), path.join(login, "Login.tla"), "--out", out],
     {
       encoding: "utf8",
       env: {

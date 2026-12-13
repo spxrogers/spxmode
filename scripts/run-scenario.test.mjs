@@ -13,7 +13,8 @@ const ROOT = here("../");
 const prompt = (name) => readFileSync(here(`./prompts/${name}.md`), "utf8");
 const VARS = {
   SCENARIO: "/example.invalid/plugin/docs/scenarios/S24.md",
-  PLUGIN: "/example.invalid/plugin",
+  REPO: "/example.invalid/plugin",
+  PLUGIN: "/example.invalid/plugin/plugins/spx",
   OUT: "/example.invalid/out/S24/attempt-1",
   TRANSCRIPT: "/example.invalid/out/S24/attempt-1/transcript.md",
 };
@@ -72,7 +73,7 @@ test("AC8b the grader prompt fixes the Verdict line", () => {
 });
 
 test("every placeholder is filled in both prompts", () => {
-  const used = { runner: ["SCENARIO", "PLUGIN", "OUT"], grader: ["SCENARIO", "PLUGIN", "TRANSCRIPT"] };
+  const used = { runner: ["SCENARIO", "PLUGIN", "REPO", "OUT"], grader: ["SCENARIO", "REPO", "TRANSCRIPT"] };
   for (const [name, keys] of Object.entries(used)) {
     const template = prompt(name);
     for (const k of keys) assert.ok(template.includes(`{{${k}}}`), `${name}.md uses {{${k}}}`);

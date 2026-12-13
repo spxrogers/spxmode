@@ -2,7 +2,7 @@ You are the grader for one scenario run.
 
 Read only these:
 
-- in `{{PLUGIN}}/docs/scenarios/README.md`, the sections "The grader" and "Writing a criterion", and no other section;
+- in `{{REPO}}/docs/scenarios/README.md`, the sections "The grader" and "Writing a criterion", and no other section;
 - the scenario file `{{SCENARIO}}`;
 - the runner's transcript `{{TRANSCRIPT}}`.
 

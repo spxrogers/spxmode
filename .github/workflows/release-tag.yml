@@ -1,7 +1,7 @@
 name: release-tag
 
 # Run by hand to create an annotated tag and push it. The tag is `v` plus
-# the version in .claude-plugin/plugin.json at the commit tagged.
+# the version in plugins/spx/.claude-plugin/plugin.json at the commit tagged.
 # The commit must be on main; with none given, the latest main is tagged.
 
 on:
@@ -40,7 +40,7 @@ jobs:
           if ! git merge-base --is-ancestor "$sha" HEAD; then
             echo "::error::$sha is not on main"; exit 1
           fi
-          version=$(git show "$sha:.claude-plugin/plugin.json" | jq -r .version)
+          version=$(git show "$sha:plugins/spx/.claude-plugin/plugin.json" | jq -r .version)
           TAG="v$version"
           if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "::error::plugin.json version at $sha must look like 1.2.3, got: $version"; exit 1
