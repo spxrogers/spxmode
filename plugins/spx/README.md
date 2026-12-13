@@ -67,7 +67,7 @@ A skill reads `spxmode/spxmode.toml` and its own file, never another skill's. A 
 
 ## Status
 
-This is v0.6.0. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 44 scenarios, each PASS on its latest run, and 7 more (S45 to S51, for lead-plan's chunks, remote agents and execution graph) written and not yet run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.6.0. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 46 scenarios, each PASS on its latest run, and 5 more (S47 to S51, for a lead running chunks on remote agents) written and not yet run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 
