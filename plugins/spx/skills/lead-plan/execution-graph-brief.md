@@ -40,17 +40,24 @@ THE RULES A GRAPH MUST KEEP
 7. The riskiest checkpoint stays first.
 
 RETURN ONE TO THREE GRAPHS. When you return more than one, they must lean differently: the owner
-is choosing between a budget path, a speed path, and something between. Two graphs
-with the same lean are one too many. One graph is always the simplest that works, which is usually
-in-session sub-agents only, so that starting no remote agent is always on offer. When only one
+is choosing how much of the work runs side by side. There are three leans:
+- `max parallel`: everything that can safely run side by side does. The shortest time to done,
+  for the most workers, the most branches to merge and recheck, and the most contracts to settle
+  or stub before the split.
+- `least parallel`: the fewest workers at once and the fewest merges. The simplest graph that
+  works, which is usually in-session sub-agents only.
+- `balanced`: gives up some of the parallel work, but not all, to cut what parallel work costs
+  here: merge coordination, checks run again at joins, interfaces stubbed ahead of time.
+Two graphs with the same lean are one too many. One graph is always `least parallel`, so that
+starting no remote agent is always on offer when the plan can be built that way. When only one
 graph is sensible, as for a small plan, return one and say why.
 
 For each graph, in this form:
 
 GRAPH <n>: <a short name>
-LEAN: cheapest | fastest | balanced
-  <one line: what this lean buys and gives up here, against your other graphs: relative cost
-  and relative time to done>
+LEAN: max parallel | least parallel | balanced
+  <one line: what this lean buys and gives up here, against your other graphs: relative time to
+  done, relative cost, and the merges, repeated checks and stubbed interfaces it adds or saves>
 QUALITY: <one line: what this graph changes about how well the work gets checked, for better or
   worse, against your other graphs: a fuller check a chunk can run on its own machine, smaller
   diffs for the lead to read, an earlier join, a bigger merge; or "the same as the others". The

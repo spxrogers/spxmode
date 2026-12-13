@@ -111,7 +111,7 @@ each task and a bar for each join; or its Mermaid flowchart, in a `mermaid` bloc
 timeline was too wide>
 ```
 
-Lean: <cheapest | fastest | balanced>. <one line: what it buys and gives up>
+Lean: <max parallel | least parallel | balanced>. <one line: what it buys and gives up>
 
 **Chunks** (fill in only when the picked graph has a chunk of more than one step, or a chunk on a remote runner; otherwise delete this block. A task in no chunk is a chunk of one step, on an in-session sub-agent.)
 

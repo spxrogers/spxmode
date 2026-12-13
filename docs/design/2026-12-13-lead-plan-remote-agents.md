@@ -84,12 +84,12 @@ A new step in the plan phase, after part 7's review has converged and before the
   - the chunks in each checkpoint, their steps, and the tasks in each step;
   - the runner and isolation model for each chunk;
   - **a picture of the graph**, drawn as a timeline: time runs left to right, each worker is a lane named with its chunk and runner, each task is a node on its lane, nodes in order on a lane run in order, and a bar marks each join. When the timeline would be wider than about 100 columns the designer draws a Mermaid flowchart instead, never a plainer list (owner, 2026-12-13);
-  - **how it leans**, as a label the owner can choose by: `cheapest` (the least money to done), `fastest` (cost is little or no object: the most parallel work), or `balanced`. The label comes with one line on what that lean buys and gives up here, set against the other graphs: relative cost and relative time to done. The label was first `fastest and strongest`; the owner cut it to `fastest` (2026-12-13), because the lead reads every diff and reruns every check in every graph, so speed does not buy a better-checked result;
+  - **how it leans**, as a label the owner can choose by. The label says how much of the work runs side by side: `max parallel` (everything that safely can; the shortest time to done, for the most workers, merges, repeated checks and stubbed interfaces), `least parallel` (the fewest workers at once and the fewest merges; the simplest graph that works), or `balanced` (some parallel work given up, but not all, to cut merge coordination, checks run again at joins and interfaces stubbed ahead of time). The label comes with one line on what that lean buys and gives up here, set against the other graphs: relative time to done, relative cost, and the merges, repeated checks and stubs it adds or saves. The labels were first `cheapest`, `fastest and strongest` and `balanced`; the owner renamed them (2026-12-13): parallelism is the thing a graph actually varies, cost and time follow from it, and the lead reads every diff and reruns every check in every graph, so no lean buys a better-checked result by itself;
   - **what it changes about quality**, on a line of its own: a fuller check a chunk can run on its own machine, smaller diffs to read, an earlier join, a bigger merge, or "the same as the others";
   - what it costs and risks: how many agents it starts, which of them cost money or send the brief outside, the widest point of parallel work, and where the big merges fall;
   - what it needs that the plan does not yet have, such as a wiring task.
 
-  When it returns more than one graph, they lean differently: the owner is choosing between a budget path, a speed-and-quality path and something between, so two graphs with the same lean are one graph too many. The recommendation names its lean.
+  When it returns more than one graph, they lean differently: the owner is choosing how much of the work runs side by side, so two graphs with the same lean are one graph too many. The recommendation names its lean.
 
   One graph is always the simplest that works, which is usually sub-agents only, so the owner can always choose to start no remote agent. It recommends one graph and says why. When only one graph is sensible, as for a small plan, it returns one and says so.
 - **The owner picks.** The planner shows the graphs as returned, with the designer's recommendation and its own view if it differs, and waits. A single graph is still shown and confirmed. The pick is recorded in part 1's **Decisions** as confirmed, in the owner's words. That row is the owner's agreement to any remote runner in the graph (see *Money and outside services*).
@@ -258,7 +258,7 @@ New scenarios, in the existing format (S45 to S51; the open 0.5.0 pull request t
 ## Settled by the owner (2026-12-13)
 
 - **A step of its own designs the execution graph**, after the plan review: a sub-agent proposes one to three, recommends one, and the owner picks before the build starts.
-- **Each graph is drawn** as a timeline of task nodes on worker lanes, with a Mermaid flowchart when it is too wide, and **labelled by how it leans**: cheapest, fastest, or balanced.
+- **Each graph is drawn** as a timeline of task nodes on worker lanes, with a Mermaid flowchart when it is too wide, and **labelled by how it leans**: max parallel, least parallel, or balanced.
 - **Two agents per chunk, at most:** one try, one replacement, then the lead asks.
 - **Never trust blindly.** The lead proves a remote chunk itself at the join, one chunk at a time, and rejects anything that falls short. A heavy check therefore runs twice, once by the agent and once by the lead.
 - The lead runs the break-it checks, at the join.
