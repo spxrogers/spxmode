@@ -91,7 +91,7 @@ A new step in the plan phase, after part 7's review has converged and before the
 
   When it returns more than one graph, they lean differently: the owner is choosing how much of the work runs side by side, so two graphs with the same lean are one graph too many. The recommendation names its lean.
 
-  One graph is always the simplest that works, which is usually sub-agents only, so the owner can always choose to start no remote agent. It recommends one graph and says why. When only one graph is sensible, as for a small plan, it returns one and says so.
+  One graph always starts no remote agent, when the plan can be built that way, so the owner can always choose to spend nothing outside the session; it is usually the `least parallel` one. It recommends one graph and says why. When only one graph is sensible, as for a small plan, it returns one and says so.
 - **The owner picks.** The planner shows the graphs as returned, with the designer's recommendation and its own view if it differs, and waits. A single graph is still shown and confirmed. The pick is recorded in part 1's **Decisions** as confirmed, in the owner's words. That row is the owner's agreement to any remote runner in the graph (see *Money and outside services*).
 - **Writing it in.** The planner writes the picked graph into part 4 and part 5 (the runner table, the isolation rules, the chunk briefs), and adds to part 3 any task the graph needs. The graphs not picked go in an appendix, in a line or two each, so a later reader sees what was turned down.
 - **Safety check.** The picked graph was written after the review, so one new fresh reviewer reads the changed file on reviewer-brief question 3 only (is it safe). Its findings go in part 7 like any others. One round; what is still open goes to the owner.
@@ -275,6 +275,7 @@ New scenarios, in the existing format (S45 to S51; the open 0.5.0 pull request t
 - The planner checks that a runner's tool exists and does not start a live agent to prove it.
 - No new setting.
 - The designer runs for every plan, small ones included. For a small plan it returns one graph, which is still shown to the owner and confirmed before it is written in.
-- One graph is always the simplest that works, so starting no remote agent is always on offer.
+- One graph always starts no remote agent, when the plan can be built that way.
+- A task that needs a checkpoint's merged chunks is the next checkpoint's work. Nothing is built between a join's merges and its check: a lead that finds such a task in the same checkpoint as the chunks stops and asks (third and fourth reviews, 2026-12-13).
 - The picked graph gets a one-round safety check by a new reviewer, since it is written after the main review.
 - The planner no longer designs checkpoints' parallel shape itself; it lists what must work on its own and the risk order, and the designer does the rest.

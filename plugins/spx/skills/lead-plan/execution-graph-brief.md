@@ -67,11 +67,10 @@ QUALITY: <one line: what this graph changes about how well the work gets checked
   better-checked one unless you can say why>
 DRAWING: a timeline, in a plain fenced block. Time runs left to right.
   - Lanes. Each worker is a lane: one line. A chunk's lane is labelled with its chunk and its
-    runner. A worker in no chunk is labelled with its runner alone. A lane labelled `sub-agents`
-    holds tasks that each go to their own in-session sub-agent, one after another. Tasks that run
-    at the same time on different workers never share a lane.
+    runner. A task in no chunk has a lane of its own, labelled with its runner. Tasks on
+    different workers never share a lane.
   - Nodes. Each task is a node on its lane: its id and, where there is room, a word or two,
-    `[T3 load]`. Nodes joined by `──` on one lane run in order.
+    `[T3 load]`. Nodes joined by `──` on one lane run in order, on that one worker.
   - Stacks. Tasks that run side by side inside one chunk are stacked on lines under the chunk's
     lane, and the stack closes in one column: `┬` on the first line, `┤` on any middle line, `┘`
     on the last.
@@ -79,26 +78,28 @@ DRAWING: a timeline, in a plain fenced block. Time runs left to right.
     the lane that comes first, or `┌` on the top lane when nothing does; then `├` on each lane
     between and `└` on the bottom one, with `│` where the bar passes a stacked line. A checkpoint
     with one lane has no fan-out bar.
-  - The join bar, on the right, closes the checkpoint: `┤` on each lane, `│` where it passes a
-    stacked line, and `└` where the next checkpoint's lane starts from it. Pad every lane with
-    `─` so that all of them reach the join bar in the same column: that column is the one thing
-    that has to be exact. Draw a later checkpoint the same way, to the right of the join before
-    it. The drawing ends `──▶ PR`: after the last task's node, or straight after the last join bar
-    on its bottom lane (`┤──▶ PR`) when no task follows it.
-  - A task that must run on a checkpoint's merged chunks, and is not the next checkpoint's work,
-    gets its own lane straight after the join bar, and comes last in that join's MERGE ORDER.
-  - Head the columns (wiring, side by side, each join, the next checkpoint). Inside the block,
-    under the lanes, give one line for each join: what it merges, in order, and the check it runs.
+  - The join bar, on the right, closes the checkpoint: `┤` on each lane and `│` where it passes
+    a stacked line. Every checkpoint ends in a join bar, the last one included. Pad every lane
+    with `─` so that all of them reach the join bar in the same column: that column is the one
+    thing that has to be exact.
+  - A later checkpoint with one lane starts from the join bar before it, with `└` on a new line.
+    A later checkpoint with more than one lane is drawn as a block of its own, under the first,
+    with its own heading line. The drawing ends `┤──▶ PR`, on the last join bar's bottom lane.
+  - Draw no task between a checkpoint's join bar and the next checkpoint. A task that needs a
+    checkpoint's merged chunks is the next checkpoint's work: if the plan has it in the same
+    checkpoint as those chunks, say under NEEDS that the plan needs a checkpoint there.
+  - Head the columns (wiring, side by side, each join). Inside the block, under the lanes, give
+    one line for each join: what it merges, in order, and the check it runs.
   For example:
 
-                             wiring   side by side                    join C1   C2
+                             wiring   side by side                    join C1      join C2
     sub-agent                [T0]──┐
     chunk A · child-session        ├──[T3 load]──────────────────────────┤
     chunk B · child-session        ├──[T4 dedupe]────────────────────────┤
     chunk C · child-session        ├──[T1 parse]──┬──[T5 flag]───────────┤
                                    │  [T2 valid]──┘                      │
     sub-agent                      └──[T6 docs]──────────────────────────┤
-    sub-agent                                                            └──[T7 end-to-end]──▶ PR
+    sub-agent                                                            └──[T7 e2e]──┤──▶ PR
 
     join C1: merge T6, C, A, B → `npm test`
     join C2: merge T7 → `npm run test:e2e`
@@ -134,13 +135,13 @@ DRAWING: a timeline, in a plain fenced block. Time runs left to right.
       T4 --> J1
       T5 --> J1
       T6 --> J1
-      J1 --> T7[T7 end-to-end · sub-agent]
+      J1 --> T7[T7 e2e · sub-agent]
       J2{{join C2: merge T7<br/>npm run test:e2e}}
       T7 --> J2 --> PR([PR])
 
 CHUNKS: one line per chunk: checkpoint, chunk, runner, isolation model, its steps in order
   (tasks → check), and what it owns.
-MERGE ORDER: for each join. A task that runs on the merged chunks comes last, after the merges.
+MERGE ORDER: for each join.
 COSTS AND RISKS: how many agents it starts; which of them cost money or send the brief outside;
   the most workers running at once; where the big merges fall; what is lost if a remote agent
   fails twice.
