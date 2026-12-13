@@ -73,11 +73,14 @@ DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is 
 
   If the timeline would be wider than about 100 columns, do not squeeze it and do not fall back
   to a list: draw the graph as a Mermaid flowchart instead, in a fenced `mermaid` block, left to
-  right, with one subgraph for each chunk, titled with its chunk and runner, one node for each
-  task, an arrow for each "runs before", and one node for each join. For example:
+  right. Give each chunk one subgraph, titled with its chunk and runner, each task one node
+  (a task outside a chunk names its runner in its own label), and each join one node that says
+  what it merges, in order, and the check it runs. Draw an arrow for each "runs before", and
+  draw every arrow from a task node to a task node or a join node, never to or from a subgraph:
+  arrows to subgraphs tangle. For example:
 
     flowchart LR
-      T0[T0 wiring] --> A & B & C & T6
+      T0[T0 wiring · sub-agent]
       subgraph A[chunk A · child-session]
         T3[T3 load]
       end
@@ -85,12 +88,22 @@ DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is 
         T4[T4 dedupe]
       end
       subgraph C[chunk C · child-session]
+        direction LR
         T1[T1 parse] --> T5[T5 flag]
         T2[T2 valid] --> T5
       end
       T6[T6 docs · sub-agent]
-      A & B & C & T6 --> J1{{join C1: npm test}}
-      J1 --> T7[T7 end-to-end · sub-agent]
+      T0 --> T3
+      T0 --> T4
+      T0 --> T1
+      T0 --> T2
+      T0 --> T6
+      J1{{join C1: merge T6, C, A, B<br/>npm test}}
+      T3 --> J1
+      T4 --> J1
+      T5 --> J1
+      T6 --> J1
+      J1 --> T7[T7 end-to-end · sub-agent] --> PR([PR])
 
 CHUNKS: one line per chunk: checkpoint, chunk, runner, isolation model, its steps in order
   (tasks → check), and what it owns.
