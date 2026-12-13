@@ -44,13 +44,15 @@ is choosing how much of the work runs side by side. There are three leans:
 - `max parallel`: everything that can safely run side by side does. The shortest time to done,
   for the most workers, the most branches to merge and recheck, and the most contracts to settle
   or stub before the split.
-- `least parallel`: the fewest workers at once and the fewest merges. The simplest graph that
-  works, which is usually in-session sub-agents only.
+- `least parallel`: the fewest workers at once, so the least to coordinate at a join. The
+  simplest graph that works.
 - `balanced`: gives up some of the parallel work, but not all, to cut what parallel work costs
   here: merge coordination, checks run again at joins, interfaces stubbed ahead of time.
-Two graphs with the same lean are one too many. One graph is always `least parallel`, so that
-starting no remote agent is always on offer when the plan can be built that way. When only one
-graph is sensible, as for a small plan, return one and say why.
+Two graphs with the same lean are one too many. One graph always starts no remote
+agent, when the plan can be built that way, so that spending nothing outside this session is
+always on offer; it is usually the `least parallel` one. The lean is about how much runs side by
+side, not about which runner does it. When only one graph is sensible, as for a small plan,
+return one, label it by what it is, and say why.
 
 For each graph, in this form:
 
@@ -63,33 +65,51 @@ QUALITY: <one line: what this graph changes about how well the work gets checked
   diffs for the lead to read, an earlier join, a bigger merge; or "the same as the others". The
   lead reads every diff and reruns every check in every graph, so a faster graph is not a
   better-checked one unless you can say why>
-DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is a lane: one line,
-  labelled with its chunk and its runner. Each task is a node, `[T3 load]`, on its lane. Nodes
-  joined by `──` on one lane run in order. Tasks that run together inside one chunk are stacked
-  on two lines and bracketed with `┬` and `┘`. A vertical bar on the left fans the lanes out
-  from what must come first; a vertical bar on the right is the join. Pad every lane with `─` so
-  that all of them reach the join bar in the same column: that column is the one thing that has
-  to be exact. Head the columns (wiring, side by side, join, the next checkpoint), and under the
-  block say what each join merges, in order, and the check it runs. For example:
+DRAWING: a timeline, in a plain fenced block. Time runs left to right.
+  - Lanes. Each worker is a lane: one line. A chunk's lane is labelled with its chunk and its
+    runner. A worker in no chunk is labelled with its runner alone. A lane labelled `sub-agents`
+    holds tasks that each go to their own in-session sub-agent, one after another. Tasks that run
+    at the same time on different workers never share a lane.
+  - Nodes. Each task is a node on its lane: its id and, where there is room, a word or two,
+    `[T3 load]`. Nodes joined by `──` on one lane run in order.
+  - Stacks. Tasks that run side by side inside one chunk are stacked on lines under the chunk's
+    lane, and the stack closes in one column: `┬` on the first line, `┤` on any middle line, `┘`
+    on the last.
+  - The fan-out bar, on the left, splits the lanes from what must come first: `┐` at the end of
+    the lane that comes first, or `┌` on the top lane when nothing does; then `├` on each lane
+    between and `└` on the bottom one, with `│` where the bar passes a stacked line. A checkpoint
+    with one lane has no fan-out bar.
+  - The join bar, on the right, closes the checkpoint: `┤` on each lane, `│` where it passes a
+    stacked line, and `└` where the next checkpoint's lane starts from it. Pad every lane with
+    `─` so that all of them reach the join bar in the same column: that column is the one thing
+    that has to be exact. Draw a later checkpoint the same way, to the right of the join before
+    it. The drawing ends `──▶ PR`: after the last task's node, or straight after the last join bar
+    on its bottom lane (`┤──▶ PR`) when no task follows it.
+  - A task that must run on a checkpoint's merged chunks, and is not the next checkpoint's work,
+    gets its own lane straight after the join bar, and comes last in that join's MERGE ORDER.
+  - Head the columns (wiring, side by side, each join, the next checkpoint). Inside the block,
+    under the lanes, give one line for each join: what it merges, in order, and the check it runs.
+  For example:
 
-                      wiring   side by side                    join C1   C2
-    sub-agent         [T0]──┐
-    chunk A · child         ├──[T3 load]──────────────────────────┤
-    chunk B · child         ├──[T4 dedupe]────────────────────────┤
-    chunk C · child         ├──[T1 parse]──┬──[T5 flag]───────────┤
-                            │  [T2 valid]──┘                      │
-    sub-agent               └──[T6 docs]──────────────────────────┤
-    sub-agent                                                     └──[T7 end-to-end]──▶ PR
+                             wiring   side by side                    join C1   C2
+    sub-agent                [T0]──┐
+    chunk A · child-session        ├──[T3 load]──────────────────────────┤
+    chunk B · child-session        ├──[T4 dedupe]────────────────────────┤
+    chunk C · child-session        ├──[T1 parse]──┬──[T5 flag]───────────┤
+                                   │  [T2 valid]──┘                      │
+    sub-agent                      └──[T6 docs]──────────────────────────┤
+    sub-agent                                                            └──[T7 end-to-end]──▶ PR
 
     join C1: merge T6, C, A, B → `npm test`
+    join C2: merge T7 → `npm run test:e2e`
 
-  If the timeline would be wider than about 100 columns, do not squeeze it and do not fall back
-  to a list: draw the graph as a Mermaid flowchart instead, in a fenced `mermaid` block, left to
-  right. Give each chunk one subgraph, titled with its chunk and runner, each task one node
-  (a task outside a chunk names its runner in its own label), and each join one node that says
-  what it merges, in order, and the check it runs. Draw an arrow for each "runs before", and
-  draw every arrow from a task node to a task node or a join node, never to or from a subgraph:
-  arrows to subgraphs tangle. For example:
+  If the timeline would be wider than about 100 columns, lane labels included, do not squeeze it
+  and do not fall back to a list: draw the graph as a Mermaid flowchart instead, in a fenced
+  block marked `mermaid`, left to right. Give each chunk one subgraph, titled with its chunk and
+  runner, each task one node (a task outside a chunk names its runner in its own label), and each
+  join one node that says what it merges, in order, and the check it runs. Draw an arrow for each
+  "runs before". Every arrow runs between nodes (a task, a join, or the final PR), never to or
+  from a subgraph: arrows to subgraphs tangle. For example:
 
     flowchart LR
       T0[T0 wiring · sub-agent]
@@ -100,7 +120,6 @@ DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is 
         T4[T4 dedupe]
       end
       subgraph C[chunk C · child-session]
-        direction LR
         T1[T1 parse] --> T5[T5 flag]
         T2[T2 valid] --> T5
       end
@@ -115,11 +134,13 @@ DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is 
       T4 --> J1
       T5 --> J1
       T6 --> J1
-      J1 --> T7[T7 end-to-end · sub-agent] --> PR([PR])
+      J1 --> T7[T7 end-to-end · sub-agent]
+      J2{{join C2: merge T7<br/>npm run test:e2e}}
+      T7 --> J2 --> PR([PR])
 
 CHUNKS: one line per chunk: checkpoint, chunk, runner, isolation model, its steps in order
   (tasks → check), and what it owns.
-MERGE ORDER: for each join.
+MERGE ORDER: for each join. A task that runs on the merged chunks comes last, after the merges.
 COSTS AND RISKS: how many agents it starts; which of them cost money or send the brief outside;
   the most workers running at once; where the big merges fall; what is lost if a remote agent
   fails twice.
