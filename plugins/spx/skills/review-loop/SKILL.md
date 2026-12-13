@@ -1,17 +1,16 @@
 ---
-description: 'Multi-round adversarial code review loop — four specialized agents (correctness,
-  adversarial, API design, test rigor) run in parallel against a PR, repeated until
-  a round converges (no BLOCKER or ISSUE in any lens; a NIT never keeps the loop running) or a
-  budget of rounds (`review-loop.rounds`, default 3) runs out. A budget that runs out triggers a
-  post-mortem, then either an LLM-judge-approved extension of two rounds or a
-  report to the owner. Use
-  when the user wants a thorough review of a substantive PR — new interfaces,
-  contract changes, load-bearing refactors — and has signalled they want both correctness
-  AND polish. Heavy: 3 rounds × 4 agents = 12 sub-invocations, up to 21 with the
-  judge and the extension, so not for tiny
-  bug fixes, WIP sketches, doc-only or other non-code PRs (skills, prompts, rules, process
-  docs, specs, plans, design docs). Start it when the user asks for the review loop by name,
-  in plain words or as the command; for a generic "review this", ask first.'
+description: >-
+  Multi-round adversarial code review loop — four specialized agents (correctness, adversarial,
+  API design, test rigor) run in parallel against a PR, repeated until a round converges (no
+  BLOCKER or ISSUE in any lens; a NIT never keeps the loop running) or a budget of rounds
+  (`review-loop.rounds`, default 3) runs out. A budget that runs out triggers a post-mortem, then
+  either an LLM-judge-approved extension of two rounds or a report to the owner. Use when the user
+  wants a thorough review of a substantive PR — new interfaces, contract changes, load-bearing
+  refactors — and has signalled they want both correctness AND polish. Heavy: 3 rounds × 4 agents
+  = 12 sub-invocations, up to 21 with the judge and the extension, so not for tiny bug fixes, WIP
+  sketches, doc-only or other non-code PRs (skills, prompts, rules, process docs, specs, plans,
+  design docs). Start it when the user asks for the review loop by name, in plain words or as the
+  command; for a generic "review this", ask first.
 name: review-loop
 ---
 

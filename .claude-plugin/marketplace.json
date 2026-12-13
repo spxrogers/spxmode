@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "spx",
-      "source": "./",
+      "source": "./plugins/spx",
       "description": "spxrogers' agent workflow: orchestration, plan execution, review, verification."
     }
   ]

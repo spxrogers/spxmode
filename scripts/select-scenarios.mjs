@@ -69,7 +69,12 @@ function firstParagraph(lines) {
 // The skill folder a path names: `skills/x/` for `skills/x/` itself or any file under it.
 const skillFolder = (p) => p.match(/^skills\/([^/]+)\//)?.[0] ?? null;
 
+// The plugin's own folder: plugins/spx in the repo, or the root itself in a fixture.
+const pluginDir = (root) => (isDir(join(root, "plugins", "spx")) ? join(root, "plugins", "spx") : root);
+const PLUGIN_PREFIX = "plugins/spx/";
+
 function crossRefs(root, folder) {
+  root = pluginDir(root);
   const found = new Set();
   for (const f of walk(join(root, folder))) {
     // lead-plan's copy of superpowers names upstream's own paths (`skills/brainstorming/`), which are not spx skills.
@@ -126,6 +131,8 @@ export function parseNameStatus(text) {
 }
 
 export function selectScenarios(root, changed) {
+  // Scenarios name plugin files relative to the plugin ($PLUGIN/skills/...), a git diff names them from the repo root.
+  changed = changed.map((c) => (c.startsWith(PLUGIN_PREFIX) ? c.slice(PLUGIN_PREFIX.length) : c));
   const scenarios = listScenarios(root);
   if (changed.some((c) => SHARED.some((s) => matches(s, c)))) {
     return { all: true, ids: scenarios.map((s) => s.id).sort() };

@@ -101,7 +101,8 @@ async function attempt({ n, id, root, out, claude, timeouts }) {
   const transcript = join(dir, "transcript.md");
   const vars = {
     SCENARIO: join(root, "docs", "scenarios", `${id}.md`),
-    PLUGIN: root,
+    REPO: root,
+    PLUGIN: existsSync(join(root, "plugins", "spx")) ? join(root, "plugins", "spx") : root,
     OUT: dir,
     TRANSCRIPT: transcript,
   };
