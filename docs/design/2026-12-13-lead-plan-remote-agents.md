@@ -152,7 +152,7 @@ The chunk brief says:
 - You own one chunk of a larger plan, and you are not its lead. Never edit the plan file.
 - The steps in order, each with its tasks and its check. When the plan file is committed in the repository, the brief names its path and the tasks' ids, and the agent reads parts 1 to 3 there; when it is not, the brief carries the task text.
 - The isolation rule, word for word.
-- How to run a step. Build it. If the step has tasks marked parallel and you can dispatch workers, give each to its own sub-agent under the inner rule the brief states (separate working copies inside your clone), then read each diff and rerun each proof before you accept it. Run the step's check, commit, push, and report the step.
+- How to run a step. You may write code yourself. You are encouraged to parallelise your own tasks: wherever tasks in your chunk do not need each other's output and you can dispatch workers, give each to its own sub-agent under the inner rule the brief states (separate working copies inside your clone), then read each diff and rerun each proof before you accept it. The plan marks which of the chunk's tasks can run in parallel; you may find more, within what the chunk owns. Run the step's check, commit, push, and report the step.
 - The failing-check paragraph and the context paragraph, as in the sub-agent brief. Past half of usable context: push, report `partial` with the steps done and the steps left, and stop.
 - The report format, extended with `STEPS DONE`, `HEAD` (the pushed head) and `BASE`.
 - For a runner with message out: send `STEP` after each step, `QUESTION` when blocked on a decision, and `DONE`, `PARTIAL` or `BLOCKED` at the end, each starting with its word, as the maestro's messages do.
@@ -170,7 +170,7 @@ Changes to part 5 of the template, by rule:
 - **Rule 5** (verifying): verifying a remote chunk has two halves, at two times. **Reading** can happen whenever a step is pushed: the lead fetches the branch and confirms the diff from its base touches only what the chunk owns and matches the report. **Proving** waits for the join: the lead reruns the chunk's checks itself, one chunk at a time, once no other worker is running on its machine. A check was put on a remote machine because it is heavy or needs its own data, so the lead never reruns it beside running workers. Until then a step's reported check result is a claim, and the chunk is not merged on it. The planner may name a lighter lead-side check for a step, to catch a bad step early; it adds to the proof at the join and never replaces it. A mismatch goes back by message in, and otherwise to a fresh agent on the same branch; either counts as one retry, and the retry limits and the debugging sequence are unchanged. The diagnosis sub-agent reads a remote chunk's work from the fetched branch in a throwaway working copy; the agent's transcript, where it can be read, fills "what was tried". Remote chunks carry on while a diagnosis runs.
 - **Waiting** (new, inside rule 5): the lead waits as the runner row says. A chunk silent past its limit with no new push is stalled: the lead reads its conversation or status, messages it if it can, and failing that stops it and starts a fresh agent on the same branch for the steps that remain. That is handled as a `partial`, not as a retry.
 - **A remote agent's question**: the lead answers what the plan settles. Anything else is a rule 8 stop-and-ask, and the human's answer goes down in the human's words.
-- **Rule 6** (closing): once every chunk is verified and no worker is running, merge the chunk branches into the work branch in the order the plan gives, rerunning the check after each. A conflict means two chunks owned the same thing and goes back to the owning chunk, never resolved by hand. Then the checkpoint's check, the break-it checks, the commit, the plan commit and the push, as today. Then *End* for each runner. Chunk branches are not deleted; the final report lists them, and deleting them is the owner's call.
+- **Rule 6** (closing): once every chunk is verified and no worker is running, merge the chunk branches into the work branch in the order the plan gives, rerunning the check after each. A conflict means two chunks owned the same thing and goes back to the owning chunk, never resolved by hand. Then the checkpoint's check, the break-it checks, the commit, the plan commit and the push, as today. Then *End* for each runner. Then clean up as you go: once the checkpoint's commit is pushed, the lead deletes each chunk branch it merged, locally and on the remote, after confirming the branch's head is an ancestor of the pushed work branch. It deletes only chunk branches this plan created, and never a branch that is not fully merged. A chunk whose work was rejected keeps its branch until its replacement is merged, then goes the same way.
 - **Rule 8** (stop and ask): gains one line. Before the first remote agent is started, when the Decisions row that chose a remote runner is marked *assumed*. This is the existing assumed-decision stop, named so that it is not missed.
 - **Rule 9** (context): unchanged. The lead still hands over only at a join. Rule 3's log rows are what let a fresh lead take over a checkpoint that an earlier lead left open because its session ended.
 
@@ -194,7 +194,7 @@ A lead under a maestro is already a child session, so its remote agents are the 
 - `skills/lead-plan/reviewer-brief.md`, question 3: does every chunk name one runner, and every runner one isolation model; does every brief carry its rule word for word; do two chunks in a checkpoint own the same thing; is every remote chunk's base pushed before it starts; is the choice of a remote runner in Decisions.
 - `skills/lead-plan/pressure-test.md`: a dated note that the third model and chunks were added by design and have not been through the ablation.
 - `README.md`: lead-plan's paragraph mentions chunks and runners.
-- `.claude-plugin/plugin.json`: 0.5.0.
+- `.claude-plugin/plugin.json`: 0.6.0. The owner has a pull request open that takes 0.5.0; the builder takes the next minor version above whatever the base holds when this lands.
 
 ### Scenarios
 
@@ -214,15 +214,20 @@ New scenarios, in the existing format, must cover at least these behaviours:
 - How many scenarios the six behaviours take, and their fixtures.
 - Default values for the silence limit.
 
+## Settled by the owner (2026-12-13)
+
+- **Never trust blindly.** The lead proves a remote chunk itself at the join, one chunk at a time, and rejects anything that falls short. A heavy check therefore runs twice, once by the agent and once by the lead.
+- The lead runs the break-it checks, at the join.
+- A chunk's agent may write code and is encouraged to parallelise its own tasks.
+- A multi-step chunk gets its own working copy, never a shared tree.
+- A plan that uses only sub-agents is unchanged.
+- Merged chunk branches are deleted as the lead goes.
+- The names "separate machines" and "remote agent".
+- The release is 0.6.0.
+
 ## Calls made by the author, for the owner to check
 
 - The new model is named "separate machines", and the general word is "remote agent", after the owner's phrase.
-- A chunk's agent builds its own steps and only dispatches when a step has parallel tasks. It is not held to "writes no code", which stays the main lead's rule.
-- The lead, not the chunk's agent, runs the break-it checks, at the join.
-- Chunk branches are left in place for the owner to delete.
 - The planner checks that a runner's tool exists and does not start a live agent to prove it.
-- **The lead proves a remote chunk at the join, on its own machine, one chunk at a time.** So a heavy check runs twice: once by the agent and once by the lead. The alternative, trusting the agent's own run, breaks "a report is only a claim". This is the call most worth the owner's eye.
 - A confirmed remote runner covers at most three agents per chunk before the lead asks again.
-- A multi-step chunk never runs in a shared working tree.
 - No new setting.
-- The release is 0.5.0.
