@@ -19,7 +19,7 @@ Settings: <one line: the values that came from the invocation, if any, then "rep
 | fast check | pass, fail, not set, or skipped | <the command and its exit status, or why it did not run> | <log path, or "this conversation"> |
 | comment-adjudicator (scope: diff) | pass, pass (unverified: <language>), fail, or skipped | <diff stat; proof result: astsame clean, the files that differed, or "unverified" and the language> | <the commit that holds its edits, or "no edits"> |
 | review-loop | converged, not converged, or skipped | <rounds run against the budget; open findings> | <link to its PR comment, or the saved report's path> |
-| visual-check | matched, partial, not matched, regressed, not applicable, could not run, or skipped | <rounds run against the budget; open mismatches; the regression checker's verdict; for not applicable or could not run, the reason> | <where its report and screenshots were saved> |
+| visual-check | matched, partial, not matched, regressed, not applicable, could not run, or skipped | <rounds run against the budget; open mismatches; the regression checker's verdict when it ran; for not applicable or could not run, the reason> | <the folder that holds its saved report and screenshots, or "nothing saved" when it ended before making one> |
 | maintain-verification | pass, fail, code bug, nothing matched, or skipped | <assets checked; for each failure, drifted or code bug> | <commit SHA of its edits> |
 | maintain-formal-verification | as above | as above | as above |
 | verify | pass, partial, fail, nothing matched, or skipped | <each asset run and its result; each covering asset that could not run, and why> | <where each asset's evidence was saved> |
@@ -39,7 +39,7 @@ Settings: <one line: the values that came from the invocation, if any, then "rep
 
 ### Not run
 
-- <each stage skipped, narrowed or unable to run, and each covering verification asset that could not run, and why>
+- <each stage skipped, narrowed or unable to run, each covering verification asset that could not run, and each design reference a partial visual-check could not open, and why>
 - (or "Every stage ran.")
 
 GAUNTLET <GO|HOLD|NO-GO|GO-PARTIAL|HOLD-PARTIAL> <full head SHA>

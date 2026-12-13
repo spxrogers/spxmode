@@ -36,6 +36,12 @@ test("a review-loop change selects its scenarios and the gauntlet's", () => {
   });
 });
 
+test("a visual-check change selects its scenarios and the gauntlet's, with or without the plugin prefix", () => {
+  const ids = ["S17", "S18", "S19", "S20", "S21", "S22", "S40", "S41", "S42", "S43", "S44"];
+  assert.deepEqual(selectScenarios(repo, ["skills/visual-check/SKILL.md"]), { all: false, ids });
+  assert.deepEqual(selectScenarios(repo, ["plugins/spx/skills/visual-check/briefs/judge.md"]), { all: false, ids });
+});
+
 test("a .github or README change selects nothing", () => {
   assert.deepEqual(selectScenarios(repo, [".github/workflows/ci.yml", "README.md"]), { all: false, ids: [] });
 });

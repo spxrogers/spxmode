@@ -1,11 +1,13 @@
 # The regression checker's brief
 
-The main session copies the text below into the regression checker's brief, once, when the stage
-has made an edit and `shots/after/` is captured. It fills every `<slot>` and keeps the rest
+The main session copies the text below into the regression checker's brief, for each dispatch
+(one, or two at most), when the stage has made an edit and `shots/after/` is captured. It fills every `<slot>` and keeps the rest
 verbatim. The slots are: the target, the repo's path, the branch, the SHA the stage started
-from, the final SHA, the context file's path, the folder of saved files, and the path of the
-review loop's rubric, `skills/review-loop/severity-rubric.md`. On a second dispatch the final
-SHA and the diff are the new ones, and the brief says which findings the last fix answered.
+from, the final SHA, the context file's path, the folder of saved files, the path of the
+review loop's rubric, `skills/review-loop/severity-rubric.md`, and the path of this skill's own
+`severity-rubric.md`. On a second dispatch the final SHA and the diff are the new ones, the
+"after" folder is `shots/after-2/` wherever the text says `shots/after/`, and the brief says
+which findings the last fix answered.
 
 ## The inputs
 
@@ -23,20 +25,23 @@ SHA and the diff are the new ones, and the brief says which findings the last fi
 > - <folder>/shots/before/, captured at the start SHA, and <folder>/shots/after/, captured at
 >   the final SHA: the same screens and journey steps, in the same viewports;
 > - <the path of `skills/review-loop/severity-rubric.md`>, which is how you rate a defect in
->   the code.
+>   the code;
+> - <the path of the visual check's `severity-rubric.md`>, which is how you rate a screen or
+>   journey that regressed.
 > <On a second dispatch:> You reported `REGRESSION: FOUND` on an earlier diff. The main session
 > answered <the findings and what it did>. Check that fix as well as the rest.
 
 ## The two assertions
 
-> 1. **The code.** The diff introduces no new `BLOCKER` or `ISSUE`, rated by the rubric you
->    read, and changes no behaviour beyond what the visual findings called for. Trace each hunk
+> 1. **The code.** The diff introduces no new `BLOCKER` or `ISSUE`, rated by the review loop's
+>    rubric, and changes no behaviour beyond what the visual findings called for. Trace each hunk
 >    to the finding it answers; a hunk that answers none, or does more than its finding asked,
 >    is a finding of yours.
 > 2. **The screens.** No screen or journey in scope regressed between `shots/before/` and
 >    `shots/after/`, other than the changes the findings asked for. Compare every pair. A
 >    screen that changed where no finding asked for a change, a state that is gone, or a
->    journey step that no longer completes is a finding of yours.
+>    journey step that no longer completes is a finding of yours, rated by the visual check's
+>    rubric.
 >
 > Each finding has its severity, the file and line or the pair of screenshots, what changed,
 > and the visual finding it should have stayed within. A `NIT` is listed but is not a

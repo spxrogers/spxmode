@@ -6,7 +6,8 @@ at the same screen reach the same label, and so that the main session can check 
 
 It is used by every checker of `/spx:visual-check`. It rates a finding. What happens to one
 (fixed now, held at the round gate, left for the exit) is decided by the main session, not here.
-The regression checker rates code, not screens, so it uses `skills/review-loop/severity-rubric.md`.
+The regression checker uses two rubrics: `skills/review-loop/severity-rubric.md` for a defect in
+the fixes' code, and this file for a screen or journey that regressed.
 
 ## The three labels
 
@@ -17,7 +18,7 @@ every pixel equal?". The reference is the spec, and the bar is good and great, n
 |---|---|---|
 | `BLOCKER` | A journey cannot be completed, or a specified screen or state is missing | a step's button does nothing or is absent; a screen the reference shows was never built; the error state the reference specifies does not exist |
 | `ISSUE` | A visible departure from the reference that a user or designer would notice: layout, hierarchy, spacing scale, colour, copy, a wrong state | a column that wraps under another at a width the reference shows side by side; a primary action styled as secondary; a different heading text; a disabled state shown where the reference shows a loading one |
-| `NIT` | A difference within rendering tolerance, or one the reference does not pin | a glyph rendered a little heavier; a gap two pixels off; real names where the reference has placeholder ones |
+| `NIT` | A difference within rendering tolerance, or an incidental detail the reference does not pin | a glyph rendered a little heavier; a gap two pixels off; real names where the reference has placeholder ones |
 
 **Tolerance is a default, not a setting.** Font rendering, sub-pixel and few-pixel differences,
 and real content standing in for placeholder content never rate above `NIT`. A reference is a
@@ -38,14 +39,19 @@ against the reference and the render and cannot audit a description:
 3. **The measured difference**: both values, the reference's and the build's. A size, a spacing,
    a colour, the two strings of copy, or the step of the journey that fails and what happens.
 
-A finding that cannot name all three is a `NIT`, or it is not a finding. A `NIT` names the
+A finding that cannot name all three is a `NIT`, or it is not a finding. The one exception is a
+finding marked unverified (below), which says what was tried in place of the screenshot. A `NIT` names the
 screen and the difference in one line.
 
 Three things are not findings, whatever they look like:
 
 - **A mismatch the references cannot settle.** Two references disagree, or the reference is
-  silent on a state. Report it as a question, with both sides. It awaits the owner's answer and
-  is not rated, because either fix could be the wrong one.
+  silent on a state a designer would want to decide: what an error says, what an empty list
+  shows, a step of the journey the reference skips. Report it as a question, with both sides.
+  It awaits the owner's answer and is not rated, because either fix could be the wrong one. An
+  incidental detail the reference leaves open (a hover shade, a focus ring that follows the
+  app's existing pattern) is not such a question: it is a `NIT` at most, and often not worth
+  reporting.
 - **Changed UI that no reference shows.** Name it as "no reference covers it". It is not checked.
 - **An opinion on the design.** The stage reports where the build departs from the reference,
   not whether the reference is good.
@@ -67,7 +73,8 @@ naming the same mismatch makes it more likely to be true, not more severe.
 | Body text looks slightly bolder than in the Figma export | `NIT` | Font rendering |
 | The avatar sits 2px lower than in the reference | `NIT` | A few-pixel difference |
 | The table shows twelve real rows; the reference shows three placeholder rows | `NIT` | Real content standing in for placeholder content. Often not worth reporting at all |
-| The reference never shows the hover state; the build darkens the row on hover | `NIT` | The reference does not pin it |
+| The reference never shows the hover state; the build darkens the row on hover | `NIT` | An incidental detail the reference does not pin; not a question for the owner |
+| The reference shows the form filled in and never shows a failed submit; the build shows a red banner | a question, not rated | A state a designer would want to decide; it awaits the owner |
 
 ## Checking a label you were given
 

@@ -572,7 +572,7 @@ reference cannot settle is not a finding to fix: it awaits the owner's answer.
 | `matched` | A round had no BLOCKER or ISSUE after the audit, and the regression check was clean or not needed. | The stage passed. |
 | `partial` | As `matched`, on the references that opened; at least one could not be opened. | Passed, with the unopened reference under *Not run*: the verdict is partial. |
 | `not matched` | The rounds, and the extension if granted, ended with a BLOCKER or ISSUE open; or the judge refused. | A failed stage: NO-GO. |
-| `regressed` | The regression checker's second `FOUND` survived the audit. | A failed stage: NO-GO. |
+| `regressed` | The regression checker's second `FOUND` survived the audit; or the stage's own fixes broke the app's launch and one repair did not restore it. | A failed stage: NO-GO. |
 | `not applicable` | The change is not UI work, or the work names no design reference. | Not a skipped stage: the verdict stays plain. |
 | `could not run` | No reference could be opened, the app could not be launched, or the session cannot take screenshots or dispatch sub-agents. | Listed under *Not run*: the verdict is partial. |
 | `skipped` (gauntlet row only) | The owner said "gauntlet without visual-check". | As any skipped stage. |

@@ -45,7 +45,7 @@ it, the app's address, the untracked output its launch writes, and the folder of
 > screenshot, the reference and the place in it, and the measured difference: what the reference
 > gives and what renders. Report one finding per mistake, not per instance, and list the screens
 > that show it. When the references cannot settle a mismatch (two of them disagree, or they are
-> silent on a state), report it marked *the references do not settle this*: the owner answers
+> silent on a state a designer would want to decide; the rubric says which), report it marked *the references do not settle this*: the owner answers
 > it, so it is not a fix to make. Changed UI that no reference shows gets one line, not a
 > finding. The main session decides whether and when a finding is fixed, so recommend no
 > deferrals. Don't manufacture findings. Stay under 600 words: a ceiling, not a target.

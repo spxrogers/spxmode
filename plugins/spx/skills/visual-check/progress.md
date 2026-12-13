@@ -34,7 +34,8 @@ budget, plus one after a `JUDGE: GO`), and the SHA is the short form of the one 
 rendered. The extension is one round, granted once, so it reads `Round 4 of 4` on the default.
 **The tally under it** counts the audited BLOCKERs, ISSUEs and NITs of the round's rows, a
 rejected row not included, and says how the round ends: `matched`, `not matched yet`,
-`round gate — fixes held`, or `awaiting you`.
+`round gate — fixes held`, `awaiting you`, or, for an extension round that does not match,
+`not matched`.
 
 **Rows are grouped by checker**, each group opened by a row holding only the checker's journey
 or screen group in bold. A checker whose report ended `CLEAN — ship it` is one row,

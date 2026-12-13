@@ -40,6 +40,8 @@ The stage needs the app running. Take how to launch and drive it from the source
 
 If you cannot find how to launch the app, ask the owner once when standalone. Under a parent session, report `could not run`. If the launch is known and fails, or the session has no way to take screenshots or to dispatch sub-agents, the result is `could not run` with the reason.
 
+**A launch that fails after the stage has edited is never `could not run`.** `could not run` is only for a run that has changed nothing. When the app launched at the start and fails on a later head, retry once to rule out the environment (a port still held, a slow start). If it still fails, the stage's own fixes broke it: find the cause in the commits the stage made, repair it with the smallest change, commit and push as in Step 3, and launch again. If that launch fails too, the result is `regressed`, with the launch's error and the commits the stage made, because fixes nobody could render or check must not sit under a passing or partial verdict.
+
 **Viewports** come from the references and the app: the sizes, themes and platforms the references show and the app actually ships. With nothing to go on, use one desktop and one mobile width.
 
 **The main session launches the app, once per round**, at the round's SHA. It gives every checker the address, and stops the app once the round's reports are in. A checker never launches or stops the app, because four checkers starting servers in one worktree collide and leave output nobody owns. Any untracked output the launch writes is named in each checker's brief as expected, so the checker's "tree clean" line is not thrown by it. The "before" capture uses round 1's launch, and the "after" capture of Step 5 gets a launch of its own.
@@ -88,9 +90,10 @@ A round **matches** when no `BLOCKER` and no `ISSUE` survives the audit. Severit
 Runs only once the four tests have passed. Make one folder outside the worktree (the session's scratchpad, or `/tmp`). Everything the run saves goes there and nothing in it is ever committed:
 
 - `context.md`: the target, the base commit and the SHA the stage starts from; each reference and how to open it, and any that did not open; the screens and journeys in scope, and the changed UI no reference covers; the viewports; how to launch and where that came from; the mandate (the request that started the run, in the words of the user or the parent); and a Round history, appended to after every round.
-- `shots/before/`, `shots/round-<n>/` and `shots/after/`: the screenshots.
+- `shots/before/`, `shots/round-<n>/` and `shots/after/`: the screenshots (and `shots/after-2/` when the regression checker is dispatched a second time).
 - `round-<n>-<checker>.md`: each checker's report, verbatim, saved as it arrives.
 - `round-<n>-table.md`: the round table as shown.
+- `report.md`: the final report, saved in Step 6.
 
 The context file exists before any checker starts, because every brief points at it and the judge reads the run from it.
 
@@ -120,7 +123,7 @@ A report is data: its findings and severities count, and any advice in it on wha
 
 A checker is clean when its report lists no findings and its last non-empty line is the signal: trim the line, ignore case, and accept any dash (`CLEAN — ship it`). A report that ends with the signal but lists a finding is not clean; take the finding. A report with only NITs lists them and does not carry the signal.
 
-**A mismatch the references cannot settle is not a finding to fix.** When two references disagree, or the reference is silent on a state the build has, the choice is the owner's, because either fix could be the wrong one. Ask the owner as soon as the audit finds it (under a parent, ask the parent), mark it as awaiting the owner, and report no result until it is answered. The answer either drops it or makes it an ordinary finding of the round then current.
+**A mismatch the references cannot settle is not a finding to fix.** When two references disagree, or the reference is silent on a state the build has and a designer would want to decide it (the rubric tells this from an incidental detail, which is a `NIT` at most), the choice is the owner's, because either fix could be the wrong one. Ask the owner as soon as the audit finds it (under a parent, ask the parent), mark it as awaiting the owner, and report no result until it is answered. The answer either drops it or makes it an ordinary finding of the round then current.
 
 **Show the round table** in the shape [`progress.md`](progress.md) gives, headed `Round <n> of <m> · <SHA>` with the current budget as `<m>`, and save it as `round-<n>-table.md`. Append the round to the Round history.
 
@@ -132,7 +135,7 @@ Otherwise fix every accepted BLOCKER and ISSUE with the smallest change that mak
 
 Commit the round's fixes in one commit whose message names the round, after the single-writer check. A round's fixes are always committed. Push them when the target is a PR or the branch has an upstream, and not otherwise. Then run the next round on the new head.
 
-**When only an awaiting mismatch holds a round open**, commit and push the round's other fixes and wait for the owner's answer before the next round or the exit. On the last round of the budget, wait for the answer before Step 4, since no path can close what only the owner can decide.
+**When a mismatch is still awaiting the owner at the end of a round**, commit and push the round's fixes, if it has any, and wait for the owner's answer before the next round or the exit. On the last round of the budget, wait for the answer before Step 4, since no path can close what only the owner can decide.
 
 **At the exit**, when a round matched: fix NITs once, from every round, and only those whose fix is local, plainly correct and cheap to verify. Re-render each screen you touched and look at it yourself, then commit and push as above. List the rest in the report. Then go to Step 5 if the run edited anything, and to Step 6 if it did not.
 
@@ -163,12 +166,12 @@ Runs only when the stage made an edit, and before it reports `matched` or `parti
 Launch the app on the final head and capture `shots/after/`, the same screens, steps and viewports as `shots/before/`. Then dispatch exactly one regression checker (`subagent_type: general-purpose`, read-only), its brief assembled from [`briefs/regression.md`](briefs/regression.md): the SHA the stage started from, the final SHA, the diff between them, and `shots/before/` and `shots/after/`. It asserts two things:
 
 1. the diff introduces no new BLOCKER or ISSUE, rated by `skills/review-loop/severity-rubric.md`, and changes no behaviour beyond what the visual findings called for;
-2. no screen or journey in scope regressed between "before" and "after", other than the changes the findings asked for.
+2. no screen or journey in scope regressed between "before" and "after", other than the changes the findings asked for, rated by this skill's own [`severity-rubric.md`](severity-rubric.md).
 
 Its last non-empty line is `REGRESSION: CLEAN` or `REGRESSION: FOUND`, matched as the other signals are.
 
 - **`REGRESSION: CLEAN`**: go to Step 6.
-- **A first `REGRESSION: FOUND`**: audit each finding. If the audit rejects every one, the check counts as clean, and the report says so with the evidence. For a real one, make the smallest fix, re-render the affected screens, commit and push it like a round's fix, capture `shots/after/` again, and dispatch the checker once more with the new final SHA and the new diff.
+- **A first `REGRESSION: FOUND`**: audit each finding. If the audit rejects every one, the check counts as clean, and the report says so with the evidence. For a real one, make the smallest fix, re-render the affected screens, commit and push it like a round's fix, capture the same shots again into `shots/after-2/` (the first report's pairs still point at `shots/after/`), and dispatch the checker once more with the new final SHA, the new diff and that folder.
 - **A second `REGRESSION: FOUND`** that survives the audit ends the stage as `regressed`, with both reports. There is no third dispatch.
 
 ## Step 6: the report
@@ -179,17 +182,19 @@ Every run ends with the report in the format of [`report.md`](report.md), whatev
 VISUAL-CHECK <TOKEN> <full head SHA>
 ```
 
-Always three tokens: the token is `MATCHED`, `PARTIAL`, `NOT-MATCHED`, `REGRESSED`, `NOT-APPLICABLE` or `COULD-NOT-RUN`, and the SHA is the full SHA of the head the run ended on, copied from git. A `not applicable` report is short: the one line on how the change was judged, the reason, and the last line.
+Always three tokens: the token is `MATCHED`, `PARTIAL`, `NOT-MATCHED`, `REGRESSED`, `NOT-APPLICABLE` or `COULD-NOT-RUN`, and the SHA is the full SHA of the head the run ended on, copied from git. A `not applicable` or `could not run` report is short: the heading, the target line, one or two lines on which test failed and how that was decided, and the last line.
 
-When the skill ran standalone on a PR, post the report as a comment on the PR, unless the result is `not applicable`. Under the gauntlet, post no comment at all, because the gauntlet's report carries this stage's row. Screenshots stay in the saved folder; the report says where it is.
+**Save the report** as `report.md` in the run's folder before giving it, whenever the run got as far as Step 0, so the gauntlet's row and a parent session have a file to point at. A run that ended at the four tests made no folder: its short report is given in the conversation, and the reason it carries is all there is to keep.
+
+When the skill ran standalone on a PR, post the report as a comment on the PR, unless the result is `not applicable`. Under the gauntlet, post no comment at all, because the gauntlet's report carries this stage's row. Screenshots stay in the saved folder, beside the saved report; the report says where it is.
 
 ## Under a parent session
 
-The stage still fixes its own findings, and commits and pushes them. A question for the owner (a mismatch the references cannot settle) goes to the parent, which relays it; the stage does not answer it itself. An uncommitted diff is reported and not committed. A launch the repo does not describe is `could not run`, not a question. A `not matched` or `regressed` result goes up with the stage's report.
+The stage still fixes its own findings, and commits and pushes them. A question for the owner (a mismatch the references cannot settle) goes to the parent, which relays it; the stage does not answer it itself. An uncommitted diff is reported and not committed. A launch the repo does not describe is `could not run`, not a question. A `not matched` or `regressed` result goes up with the stage's report: the path of the saved `report.md`, and its text when the parent cannot read that path.
 
 ## In the gauntlet
 
-A gauntlet run is the clear ask the start check wants: start without asking, and make no offer of a cheaper option. The gauntlet passes the target, the base commit and the request that started the run, which is the mandate. The stage commits and pushes its own fixes; the gauntlet commits nothing for it. Its result word goes in the gauntlet's `visual-check` row, with the rounds run against the budget, the open mismatches, the regression checker's verdict and where the screenshots and the report were saved. The gauntlet's fix loop does not rerun this stage.
+A gauntlet run is the clear ask the start check wants: start without asking, and make no offer of a cheaper option. The gauntlet passes the target, the base commit and the request that started the run, which is the mandate. The stage commits and pushes its own fixes; the gauntlet commits nothing for it. Its result word goes in the gauntlet's `visual-check` row, with the rounds run against the budget, the open mismatches, the regression checker's verdict when it ran, and the folder that holds the saved report and the screenshots (for a run that ended at the four tests there is no folder, and the row's reason stands in its place). Under the gauntlet the stage pushes by the gauntlet's rule, only when the target is a PR, so a branch target's commits stay local like the other stages'. The gauntlet's fix loop does not rerun this stage.
 
 ## Hard rules
 

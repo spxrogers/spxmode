@@ -32,8 +32,8 @@ finding, the audit's verdict on it with the evidence, and the fix made>
 **Open mismatches.** <each BLOCKER, ISSUE or NIT left open, with its screen, the reference, the
 measured difference and why it is open>, or "none".
 
-**Screenshots.** <the folder that holds `shots/before/`, `shots/round-<n>/` and `shots/after/`,
-the checker reports and the round tables>
+**Screenshots.** <the folder that holds this report as `report.md`, `shots/before/`,
+`shots/round-<n>/` and `shots/after/`, the checker reports and the round tables>
 
 VISUAL-CHECK MATCHED <full head SHA>
 ````
@@ -41,8 +41,9 @@ VISUAL-CHECK MATCHED <full head SHA>
 - **The first line is exactly `## visual-check report`**, with nothing before it. Whatever the
   session's own rules add to a comment (an attribution footer) goes above the last line.
 - **The parts come in this order**, each one present. **The judge** is left out when the run
-  never reached the round gate, and **The regression check** when the stage made no edit: a
-  missing part then means "did not run", and a reader does not have to wonder.
+  never reached the round gate, and **The regression check** when the stage made no edit or
+  ended `not matched` (the check runs only before a pass): a missing part then means "did not
+  run", and a reader does not have to wonder. `shots/after/` exists only when that check ran.
 - **Rounds** are copied from the saved `round-<n>-table.md` files, and severities carry their
   colours ([`progress.md`](progress.md)).
 - **A result with no rounds** (`not applicable`, `could not run`) keeps the heading, the
@@ -63,7 +64,7 @@ The word is used in the report's prose and in the gauntlet's row; the token in t
 | `matched` | `MATCHED` | A round had no BLOCKER or ISSUE after the audit, and the regression check was clean or not needed. | stage passed |
 | `partial` | `PARTIAL` | As `matched`, on the references that opened; at least one reference could not be opened. | passed, and the unopened reference goes under *Not run*: the verdict is partial |
 | `not matched` | `NOT-MATCHED` | The rounds, and the extension if granted, ended with a BLOCKER or ISSUE open; or the judge refused. | failed stage: NO-GO |
-| `regressed` | `REGRESSED` | The regression checker's second `FOUND` survived the audit. | failed stage: NO-GO |
+| `regressed` | `REGRESSED` | The regression checker's second `FOUND` survived the audit; or the stage's own fixes broke the app's launch and one repair did not restore it. | failed stage: NO-GO |
 | `not applicable` | `NOT-APPLICABLE` | The change is not UI work, or the work names no design reference. | not a skipped stage: the verdict stays plain |
 | `could not run` | `COULD-NOT-RUN` | No reference could be opened, the app could not be launched, or the session cannot take screenshots or dispatch sub-agents. | goes under *Not run*: the verdict is partial |
 | `skipped` | (gauntlet row only) | The owner said "gauntlet without visual-check". | as any skipped stage |
@@ -76,5 +77,7 @@ reader who sees `FOUND` beside `matched` needs to know why both are true.
 
 **`VISUAL-CHECK <TOKEN> <full head SHA>`**, always three tokens, as the last non-empty line of
 the report and of the PR comment. The token is one of the six in the table. The SHA is the full
-head the report describes, copied from git and never typed from memory, because the gauntlet
-matches it against the commit its verdict names.
+head the report describes, copied from git and never typed from memory, so a reader or a script knows
+which build the result describes. The gauntlet takes the result word for its row and does not
+compare this SHA with its own verdict's: that one names the head the gauntlet ended on, which is
+a later commit whenever a later stage commits.
