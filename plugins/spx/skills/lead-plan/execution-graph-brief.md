@@ -51,23 +51,46 @@ GRAPH <n>: <a short name>
 LEAN: cheapest | fastest and strongest | balanced
   <one line: what this lean buys and gives up here, against your other graphs: relative cost,
   relative time to done, and what it does for quality>
-DRAWING: an ASCII graph, in a fenced block. Every task is a node, drawn inside its chunk's box.
-  Each chunk's box names its runner. Steps inside a chunk run top to bottom; tasks side by side in
-  one step sit side by side. Chunks that run at the same time sit side by side. Each join is a
-  labelled line across. For example:
+DRAWING: a timeline, in a fenced block. Time runs left to right. Each worker is a lane: one line,
+  labelled with its chunk and its runner. Each task is a node, `[T3 load]`, on its lane. Nodes
+  joined by `──` on one lane run in order. Tasks that run together inside one chunk are stacked
+  on two lines and bracketed with `┬` and `┘`. A vertical bar on the left fans the lanes out
+  from what must come first; a vertical bar on the right is the join. Pad every lane with `─` so
+  that all of them reach the join bar in the same column: that column is the one thing that has
+  to be exact. Head the columns (wiring, side by side, join, the next checkpoint), and under the
+  block say what each join merges, in order, and the check it runs. For example:
 
-    C1 ─ wiring ── [T0]  sub-agent
-          │
-          ├─────────────────────┬──────────────────────┐
-    ┌ chunk A: child-session ┐  ┌ chunk B: sub-agent ┐  ┌ chunk C: sub-agent ┐
-    │ 1  [T1]                │  │ 1  [T5]            │  │ 1  [T7]            │
-    │ 2  [T2] ∥ [T3]         │  │ 2  [T6]            │  └────────────────────┘
-    │ 3  [T4]                │  └────────────────────┘
-    └────────────────────────┘
-          ├─────────────────────┴──────────────────────┘
-    ══ join C1: merge A, B, C → `npm test` ══
-          │
-    C2 ─ [T8]  sub-agent
+                      wiring   side by side                    join C1   C2
+    sub-agent         [T0]──┐
+    chunk A · child         ├──[T3 load]──────────────────────────┤
+    chunk B · child         ├──[T4 dedupe]────────────────────────┤
+    chunk C · child         ├──[T1 parse]──┬──[T5 flag]───────────┤
+                            │  [T2 valid]──┘                      │
+    sub-agent               └──[T6 docs]──────────────────────────┤
+    sub-agent                                                     └──[T7 end-to-end]──▶ PR
+
+    join C1: merge T6, C, A, B → `npm test`
+
+  If the timeline would be wider than about 100 columns, do not squeeze it and do not fall back
+  to a list: draw the graph as a Mermaid flowchart instead, in a fenced `mermaid` block, left to
+  right, with one subgraph for each chunk, titled with its chunk and runner, one node for each
+  task, an arrow for each "runs before", and one node for each join. For example:
+
+    flowchart LR
+      T0[T0 wiring] --> A & B & C & T6
+      subgraph A[chunk A · child-session]
+        T3[T3 load]
+      end
+      subgraph B[chunk B · child-session]
+        T4[T4 dedupe]
+      end
+      subgraph C[chunk C · child-session]
+        T1[T1 parse] --> T5[T5 flag]
+        T2[T2 valid] --> T5
+      end
+      T6[T6 docs · sub-agent]
+      A & B & C & T6 --> J1{{join C1: npm test}}
+      J1 --> T7[T7 end-to-end · sub-agent]
 
 CHUNKS: one line per chunk: checkpoint, chunk, runner, isolation model, its steps in order
   (tasks → check), and what it owns.

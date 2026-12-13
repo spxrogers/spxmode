@@ -106,8 +106,9 @@ Riskiest first: <which checkpoint would invalidate the plan if it failed, and wh
 **Execution graph** (written from the graph the owner picked; until then: "pending: the Tasks column above lists each checkpoint's tasks with no split").
 
 ```
-<the picked graph, as the designer drew it: every task a node inside its chunk, each chunk's
-runner, the steps in order, the chunks that run side by side, and each join>
+<the picked graph, as the designer drew it: a timeline with a lane for each worker, a node for
+each task and a bar for each join; or its Mermaid flowchart, in a `mermaid` block, when the
+timeline was too wide>
 ```
 
 Lean: <cheapest | fastest and strongest | balanced>. <one line: what it buys and gives up>
