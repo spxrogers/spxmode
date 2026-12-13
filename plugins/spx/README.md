@@ -1,6 +1,6 @@
 # spxmode
 
-spxmode is a Claude Code plugin of sixteen agent skills: orchestrating a build across several sessions, planning a change a fresh session can run, reviewing and gating a pull request, writing and rerunning verification, and explaining or correcting a codebase. The skills share one set of settings, so a repo keeps only its own house rules. It is the author's own workflow, published so anyone can use it; its defaults are his.
+spxmode is a Claude Code plugin of seventeen agent skills: orchestrating a build across several sessions, planning a change a fresh session can run, reviewing and gating a pull request, writing and rerunning verification, and explaining or correcting a codebase. The skills share one set of settings, so a repo keeps only its own house rules. It is the author's own workflow, published so anyone can use it; its defaults are his.
 
 ## Install
 
@@ -26,7 +26,7 @@ To make a repo carry the setup, declare the marketplace and enable the plugin in
 
 ## The skills
 
-Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Four are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. `lead-plan`'s check guards only its plan phase: its brainstorm phase starts on its own, whenever you ask for new creative work. Of the other nine, Claude starts `how`, `why`, `blast-radius` and `verify` whenever the moment fits, and the five that write verification assets or install tools (`create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification`, `statechart`) only when you ask for what they do.
+Three skills are started only by you, with the command, because no other agent ever runs them (they are marked `disable-model-invocation`): `maestro`, `configure` and `correct`. Five are costly but are also run by other agents as a step, so Claude may start them, from the command or from plain words ("run review loop"), and each carries a start check: `gauntlet`, `lead-plan`, `review-loop`, `visual-check` and `comment-adjudicator` start on a clear ask, and when the ask is unclear Claude asks you (or the parent session) once before starting, naming the cheaper option. `lead-plan`'s check guards only its plan phase: its brainstorm phase starts on its own, whenever you ask for new creative work. Of the other nine, Claude starts `how`, `why`, `blast-radius` and `verify` whenever the moment fits, and the five that write verification assets or install tools (`create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification`, `statechart`) only when you ask for what they do.
 
 | Group | Skill | Use it when |
 |---|---|---|
@@ -34,6 +34,7 @@ Three skills are started only by you, with the command, because no other agent e
 | | `lead-plan` | You ask for something new to be built: it brainstorms the design with you, then asks whether to keep going or stop. Keeping going writes a plan a fresh session can run as lead over sub-agents, or builds small work in place. It starts at the plan when the intent is already agreed. It carries its own pinned copy of superpowers' brainstorming and debugging skills, so the superpowers plugin need not be installed. |
 | Review and merge confidence | `review-loop` | You want a pull request reviewed by four lenses in parallel (correctness, adversarial, API design, test rigor), round after round, until a round converges or the budget runs out. |
 | | `gauntlet` | You want a change taken through every check the repo has, stage by stage, ending in GO, HOLD or NO-GO on a named commit, optionally merging on GO. |
+| | `visual-check` | A change has a design reference (a Claude Design, a Figma, a reference page) and you want what renders checked against it, round by round, until it matches. |
 | | `comment-adjudicator` | You want the comment rule applied to a scope: each comment kept, cut or turned into a check, with proof that only comments and string literals changed. |
 | Verification | `verify` | You want to run the repo's verification assets (recipes that drive the real app or check a formal model), or before calling work done. |
 | | `create-verification` | The repo has no scripted way to prove its UI, CLI or service behaviour, and you want a drive asset written and proved once end to end. |
@@ -66,7 +67,7 @@ A skill reads `spxmode/spxmode.toml` and its own file, never another skill's. A 
 
 ## Status
 
-This is v0.4.1. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 39 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
+This is v0.5.0. The scenario runs in `docs/scenarios/` (in the repository root, outside this folder) are the only testing so far: 44 scenarios, each PASS on its latest run (that folder's README has each run, including the ones that failed first). Their results say the skills' text produces the intended behaviour in a small invented repo. They are not real use.
 
 Unproven, to be tested in real use:
 
@@ -75,6 +76,7 @@ Unproven, to be tested in real use:
 - The `artifact` ledger, and whether a local session can read an artifact.
 - How the maestro reads each child's spend to enforce the ceiling.
 - Every ported pstack skill except `statechart`.
+- `visual-check`, new in this form: no real change has been checked against a real design with it.
 
 Each is marked unproven in the skill's own text until a real run confirms it.
 
