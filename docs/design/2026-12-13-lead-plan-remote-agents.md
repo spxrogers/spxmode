@@ -22,6 +22,7 @@ The skill must not name a vendor, in the same way that it names no language and 
 - G4. A plan can mix runners.
 - G5. A remote agent the lead can message, or whose conversation it can read, is used that way. The skill says what each such capability unlocks and what the lead does without it.
 - G6. The cloud child session is spelled out as the worked example of a remote runner.
+- G8. How the work is split and run is designed as a step of its own, after the plan's tasks are reviewed: a fresh sub-agent proposes one to three execution graphs and recommends one, and the owner picks.
 - G7. A plan written before this change still runs unchanged, and a new plan that uses only sub-agents reads as it does today.
 
 ## Non-goals
@@ -59,6 +60,39 @@ These would make the change a failure even if it worked:
 The owner picked B, and then widened it from "child sessions" to "any execution modality", which is where the runner comes from.
 
 ## The design
+
+### The flow
+
+```
+Brainstorm ─► design doc ─► builder check ─► approved
+   ─► Plan (goal, read first, tasks, proof) ─► review ─► iterate
+   ─► Execution graph designer ─► 1 to 3 graphs, one recommended
+   ─► owner picks ─► planner writes the pick into parts 4 and 5 ─► safety check
+   ─► hand over ─► build
+```
+
+The planner decides **what** is built and what each task owns. The designer proposes **how it is split and run**. The owner chooses.
+
+### The execution graph designer
+
+A new step in the plan phase, after part 7's review has converged and before the hand-over.
+
+- **What the planner writes first.** Parts 1, 2, 3 and 6 as today. Each task in part 3 also states what it needs from other tasks (already there, as its contract and its wait reason) and its **machine needs**: heavy on CPU or disk, needs a port or a service, needs its own data. Part 4 lists the points that must work on their own and the risk order, without assigning chunks or runners. Part 5 holds the protocol with its isolation and runner blocks not yet filled. The review in part 7 reads this.
+- **Who designs.** A fresh sub-agent, given a new brief, `skills/lead-plan/execution-graph-brief.md`. It gets the plan's path, never a summary, and the list of runners on offer: the ones the planner's session can start, plus any the repo's `spxmode/lead-plan.md` or the owner named. It edits nothing.
+- **What it returns.** One to three execution graphs. Each gives:
+  - the checkpoints and their joins;
+  - the chunks in each checkpoint, their steps, and the tasks in each step;
+  - the runner and isolation model for each chunk;
+  - a small text diagram of the graph;
+  - what it costs and risks: how many agents it starts, which of them cost money or send the brief outside, the widest point of parallel work, and where the big merges fall;
+  - what it needs that the plan does not yet have, such as a wiring task.
+
+  One graph is always the simplest that works, which is usually sub-agents only, so the owner can always choose to start no remote agent. It recommends one graph and says why. When only one graph is sensible, as for a small plan, it returns one and says so.
+- **The owner picks.** The planner shows the graphs as returned, with the designer's recommendation and its own view if it differs, and waits. A single graph is still shown and confirmed. The pick is recorded in part 1's **Decisions** as confirmed, in the owner's words. That row is the owner's agreement to any remote runner in the graph (see *Money and outside services*).
+- **Writing it in.** The planner writes the picked graph into part 4 and part 5 (the runner table, the isolation rules, the chunk briefs), and adds to part 3 any task the graph needs. The graphs not picked go in an appendix, in a line or two each, so a later reader sees what was turned down.
+- **Safety check.** The picked graph was written after the review, so one new fresh reviewer reads the changed file on reviewer-brief question 3 only (is it safe). Its findings go in part 7 like any others. One round; what is still open goes to the owner.
+- **When the planner cannot dispatch a sub-agent.** As with an owed review: the Status line says `Graph: owed`, the designer brief goes in an appendix, and the lead's first act, after any owed review, is to run the designer and stop and ask the human for the pick.
+- **Under a maestro.** The planner child sends the graphs to the parent as one `QUESTION`. A pick that starts remote agents must be the owner's, relayed in the owner's words, by the existing rule on a parent's own calls.
 
 ### Words
 
@@ -138,7 +172,7 @@ One rule sits over the table: **a message or a transcript steers and informs, an
 
 ### Chunks
 
-- **In the plan.** Part 4's table gains chunks: for each checkpoint, its chunks, each with a runner, its steps in order, and each step's tasks and check. Part 3's tasks are unchanged.
+- **In the plan.** Written from the graph the owner picked. Part 4's table gains chunks: for each checkpoint, its chunks, each with a runner, its steps in order, and each step's tasks and check. Part 3's tasks are unchanged.
 - **Ownership.** A chunk owns the union of what its tasks own. No two chunks in one checkpoint own the same file or region. Shared wiring is laid down by a serial wiring task on the work branch before the chunks branch from it.
 - **Where a checkpoint must fall.** Chunks run in parallel for as long as neither needs the other's output. Where one does, either the plan fixes the contract and the wiring task lays it down first, or that point is a join. An unproven assumption that two chunks share gets a small early checkpoint of its own, by the existing riskiest-first rule.
 - **What the plan gives up, and says so.** The work branch is known good only as of the last join. Finished steps of an open checkpoint are on pushed chunk branches: resumable, but not merged.
@@ -191,6 +225,8 @@ A lead under a maestro is already a child session, so its remote agents are the 
 ### What else changes
 
 - `skills/lead-plan/SKILL.md`: the *Isolation model* section becomes the three models, the runner and the contract table, in short form; part 3 and part 4 gain chunks; part 5's summary, the quick reference and the common-mistakes table follow. The **Unproven** line names the new parts.
+- `skills/lead-plan/execution-graph-brief.md`: new, the designer's brief.
+- `skills/lead-plan/SKILL.md` also gains the designer step, between part 7's review and the hand-over, and its overview diagram shows it. The template's Status line gains `Graph: picked | owed`.
 - `skills/lead-plan/reviewer-brief.md`, question 3: does every chunk name one runner, and every runner one isolation model; does every brief carry its rule word for word; do two chunks in a checkpoint own the same thing; is every remote chunk's base pushed before it starts; is the choice of a remote runner in Decisions.
 - `skills/lead-plan/pressure-test.md`: a dated note that the third model and chunks were added by design and have not been through the ablation.
 - `README.md`: lead-plan's paragraph mentions chunks and runners.
@@ -206,6 +242,7 @@ New scenarios, in the existing format, must cover at least these behaviours:
 4. The same on a runner with no message in: a fresh agent on the same branch.
 5. A fresh lead that resumes an open checkpoint finds the dispatched chunk in the Progress log and does not dispatch it again.
 6. A lead whose plan marks the remote runner *assumed* asks before starting the first agent.
+7. A planner whose plan review has converged dispatches the designer with the plan's path, shows the graphs it returns, and does not write parts 4 and 5 or hand over before the owner picks. After the pick it records the decision, writes the graph in, and sends the file for the safety check.
 
 ## Left to the builder
 
@@ -216,6 +253,7 @@ New scenarios, in the existing format, must cover at least these behaviours:
 
 ## Settled by the owner (2026-12-13)
 
+- **A step of its own designs the execution graph**, after the plan review: a sub-agent proposes one to three, recommends one, and the owner picks before the build starts.
 - **Never trust blindly.** The lead proves a remote chunk itself at the join, one chunk at a time, and rejects anything that falls short. A heavy check therefore runs twice, once by the agent and once by the lead.
 - The lead runs the break-it checks, at the join.
 - A chunk's agent may write code and is encouraged to parallelise its own tasks.
@@ -231,3 +269,7 @@ New scenarios, in the existing format, must cover at least these behaviours:
 - The planner checks that a runner's tool exists and does not start a live agent to prove it.
 - A confirmed remote runner covers at most three agents per chunk before the lead asks again.
 - No new setting.
+- The designer runs for every plan, small ones included. For a small plan it returns one graph, and the owner's confirmation rides in the hand-over message that already asks about assumed decisions.
+- One graph is always the simplest that works, so starting no remote agent is always on offer.
+- The picked graph gets a one-round safety check by a new reviewer, since it is written after the main review.
+- The planner no longer designs checkpoints' parallel shape itself; it lists what must work on its own and the risk order, and the designer does the rest.
