@@ -22,6 +22,12 @@ Any `model_*` value may be one `"<model> <effort>"` string or an array of them, 
 |---|---|---|---|
 | `rounds` | `3` | integer 1-9 | How many review rounds the loop runs at most before it stops and reports. |
 
+## visual-check
+
+| key | default | allowed | meaning |
+|---|---|---|---|
+| `rounds` | `3` | integer 1-9 | How many visual rounds run before the post-mortem and the judge. |
+
 ## maestro
 
 | key | default | allowed | meaning |

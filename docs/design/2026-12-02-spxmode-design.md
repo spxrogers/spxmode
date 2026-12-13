@@ -96,6 +96,7 @@ The owner chose A, with a `/spx:configure` skill and no router.
 | `comment-adjudicator` | Written on a private project this week as `comment-pass`, after pstack's `no-comments` | Piloted on one package | Renamed (each comment gets a verdict: keep, cut, or turn into a check); made stack-neutral (below). |
 | `gauntlet` | New | New | One command that takes a diff or PR through every check and ends in GO, HOLD or NO-GO, or `GO-PARTIAL` or `HOLD-PARTIAL` when a stage was skipped (below). |
 | `configure` | New | New | Sets a repo up and changes its settings later (below). |
+| `visual-check` | New | New | Added in 0.5.0 (owner, 2026-12-12). Renders what a change built, compares it with the design references the work names, and loops until they match; also the gauntlet's fourth stage (below). |
 
 Ported skills drop their references to pstack's other skills (`poteto-mode`, `arena`, `unslop`,
 `architect`) or point at the spx equivalent.
@@ -108,9 +109,9 @@ context holds the result and not the work (owner, 2026-12-03).
 **The rule.** A skill whose product is a report, an asset or a set of edits runs as a worker. A
 skill that orchestrates others or converses with the owner stays in the main session.
 
-| Runs as a worker (eleven) | Stays in the main session (five) |
+| Runs as a worker (eleven) | Stays in the main session (six) |
 |---|---|
-| `verify`, `how`, `why`, `blast-radius`, `statechart` | `maestro`, `lead-plan`, `review-loop`, `gauntlet` (they orchestrate) |
+| `verify`, `how`, `why`, `blast-radius`, `statechart` | `maestro`, `lead-plan`, `review-loop`, `gauntlet`, `visual-check` (they orchestrate) |
 | `create-verification`, `maintain-verification`, `create-formal-verification`, `maintain-formal-verification` | `configure` (it asks the owner questions) |
 | `correct`, `comment-adjudicator` | |
 
@@ -145,8 +146,8 @@ ask the owner a question before it dispatches.
   `correct` are started by the owner, with the command. It is dropped wherever another agent is
   expected to run the skill as a step, because the flag made a session answer "run review loop"
   with "you must type the command", and it cannot tell a brief's or a plain-words ask from the
-  model's own idea. Those costly skills (`gauntlet`, `lead-plan`, `review-loop` and
-  `comment-adjudicator`) carry a fixed *Start check* paragraph instead, held byte for byte by
+  model's own idea. Those costly skills (`gauntlet`, `lead-plan`, `review-loop`,
+  `visual-check` and `comment-adjudicator`) carry a fixed *Start check* paragraph instead, held byte for byte by
   the check script, and a line of their usual asks. They start on a clear ask (the
   owner by name in plain words or as the command, a parent session's brief, another spx skill's
   step), and a by-name ask always starts, whatever the change's size; the size examples in each
@@ -188,7 +189,7 @@ These files add a repo's conventions; they cannot loosen a skill's hard rules. `
 retired: its content moves to `spxmode/review-loop.md`, and review-loop no longer reads the old
 file (a clean break, no fallback).
 
-Settings in v1, by heading: `review-loop` (round budget); `maestro` (run-card defaults: work
+Settings in v1, by heading: `review-loop` (round budget); `visual-check` (its round budget, 2026-12-12); `maestro` (run-card defaults: work
 source and filters, ledger backend, `local_relay` and `trusted_computers`, review depth thresholds,
 spending ceiling, models, and `found_defects`, 2026-12-04); `verification` (`existing_harnesses`, and where its verification assets
 live); `gauntlet` (the fast and full check commands, and what a GO does); `tools` (whether the repo pins its own Java and TLC); `records` (where decisions
@@ -441,30 +442,38 @@ skills.
 3. **`review-loop`** to convergence. A gauntlet run is the review loop's explicit invocation and
    mandate: it starts without asking or offering an alternative, and the gauntlet passes its
    target and the request that started it as the mandate (2026-12-03).
-4. **`maintain-verification`** (both kinds) for the assets that cover the diff.
-5. **`verify`** for those assets, `drive` and `formal`.
-6. **`full_check`**, if the repo sets one: its whole suite, once, on the final commit. Like
+4. **`visual-check`**, after the review and before the stages that walk the app (owner,
+   2026-12-12). It applies only to UI work that names a design reference; anything else is `not
+   applicable`, which is not a failure and not a skipped stage. A gauntlet run is its clear ask,
+   and the gauntlet passes its target, the base commit and the request that started the run. Its
+   section is below.
+5. **`maintain-verification`** (both kinds) for the assets that cover the diff.
+6. **`verify`** for those assets, `drive` and `formal`.
+7. **`full_check`**, if the repo sets one: its whole suite, once, on the final commit. Like
    `fast_check`, an unset check does nothing: the gauntlet never infers a command. The report's
    row for an unset check says "not set", so a GO never implies a suite ran when none did.
 
 **Stops.** A stage that fails ends the run as NO-GO, naming the stage and the evidence. A
 maintain pass that concludes "the asset did not drift, the code has a bug" is a NO-GO. A fix made
 after the review (for a failed verification or a red full check) goes back through `review-loop`
-as a review of that fix, then `verify` and the full check again; after two such loops the run
-stops and reports.
+as a review of that fix, then `verify` and the full check again; it does not rerun `visual-check`
+(owner, 2026-12-12). After two such loops the run stops and reports. A `visual-check` that ends
+`not matched` or `regressed` is a failed stage, and its report goes up with the NO-GO.
 
 **Who fixes** (owner, 2026-12-04). The fix loop is for a gauntlet the owner ran: it exists so a
 small slip does not cost a whole rerun. Under a parent session the gauntlet never fixes: it returns
 NO-GO with the failure, and the parent sends it back to the builder, because the session that
 reviews does not write the product code. The review loop inside the gauntlet still fixes its own
-findings, under a parent too. A code bug found by a maintain pass is NO-GO in both cases: the
+findings, under a parent too, and so does the visual check, whose fixes one agent checks at the
+end (owner, 2026-12-12). A code bug found by a maintain pass is NO-GO in both cases: the
 pass's job is the asset, and it found the code wrong. The report's `fix loops` row appears only
 when a fix loop ran: no row means none ran, so a run under a parent, or one that passed first
 time, carries no row that reads like a stage with nothing in it (owner, 2026-12-12, issue #26).
 
 **Stage edits are pushed** (2026-12-03). A stage that edits files (`comment-adjudicator`, the
 maintain skills, each fix) commits its edits on the target's branch, and pushes them when the
-target is a PR, before the next stage starts. The verdict names the head the stages ran on, pushed
+target is a PR, before the next stage starts. `review-loop` and `visual-check` commit and push
+their own fixes (`visual-check` pushing by the same PR-only rule), so the gauntlet commits nothing for them. The verdict names the head the stages ran on, pushed
 when the target is a PR (2026-12-03).
 
 **Coverage gaps.** A changed area that no verification asset covers is listed in the report with
@@ -473,14 +482,16 @@ non-test source path that no asset's `covers` matches, so test files are not gap
 
 **Holds.** A repo lists holds in `spxmode/gauntlet.md`: a label, the paths that trigger it, and
 what to show the owner. Examples: a UI hold on the app's screen paths, showing the screenshots
-and video the `drive` verifications captured; a schema hold on the database paths, showing the
+and video the `drive` verifications captured, and the visual check's screenshots and report; a schema hold on the database paths, showing the
 migration and what reads the changed columns. A hold never stops the stages from running. It
 changes a clean result from GO to HOLD, with the evidence, until the owner signs off.
 
 **Verdict.** One report: each stage with its result and evidence, the coverage gaps, the holds,
 and the verdict line. A plain GO promises that every verification asset that covers the diff
 actually ran and passed: a covering asset that could not run (a missing secret, no emulator) makes
-the verdict `GO-PARTIAL` (or `HOLD-PARTIAL`, or NO-GO as the other rules give). The one exception is
+the verdict `GO-PARTIAL` (or `HOLD-PARTIAL`, or NO-GO as the other rules give). A `visual-check`
+that ends `partial` or `could not run` does the same, and is listed under *Not run*; one that
+ends `not applicable` leaves the verdict plain (2026-12-12). The one exception is
 the comment-adjudicator's proof done by eye where no comparer ships: that stays GO, with its row
 marked unverified, because the review loop and the full check run after it (owner, 2026-12-04).
 That line is always three tokens, `GAUNTLET
@@ -507,6 +518,70 @@ same rule.
 The owner can skip or narrow a stage at invocation ("gauntlet without review-loop"); the report
 says which stages did not run, and a run with a skipped stage is never reported as a plain GO: its
 verdict is `GO-PARTIAL`, or `HOLD-PARTIAL` when a hold applies, never "GO (partial)" (2026-12-03).
+
+## visual-check
+
+Added in 0.5.0. Nothing in the gauntlet compared what renders against the design: the review loop
+reads code, and `verify` walks the app against the repo's own recipes. `/spx:visual-check
+[target]` renders what a change built, compares it with the design references the work names (a
+Claude Design, a Figma link, a reference page URL or image files), and loops until they match. It
+runs in the main session, on its own or as the gauntlet's fourth stage. The approved design is
+`docs/superpowers/specs/2026-12-12-visual-check-design.md`; where this section is shorter, the
+spec and the skill's own files hold the detail.
+
+**The rulings.**
+
+- **Where in the gauntlet** (owner, 2026-12-12). Stage 4: after `review-loop`, because the review
+  catches the larger code bugs first and its fixes can move the UI; before
+  `maintain-verification`, because the maintain and verify stages walk the finished app and
+  should walk the UI in its final form.
+- **Who reviews the stage's fixes** (owner, 2026-12-12). One read-only agent at the end, never the
+  review loop: "it should be a single agent that asserts the before and after of the UI fixes did
+  not regress or introduce any new issues or blockers". It is dispatched only when the stage
+  made an edit. It gets the commit the stage started from, the final commit, the diff between
+  them and both sets of screenshots, and its last line is `REGRESSION: CLEAN` or `REGRESSION:
+  FOUND`. On a real finding the main session makes the smallest fix and dispatches it once more.
+- **No house-rules file of its own** (owner, 2026-12-12). The skill defines no sections for
+  `spxmode/visual-check.md` and depends on none. Whether a change is UI work is the agent's call;
+  references come from the work, never from repo configuration, since one repo can carry several
+  kinds by workstream; how to launch comes from the repo's existing instructions; viewports come
+  from the app and the references; tolerances are sane defaults, "good and great. not pedantic".
+  It still carries the fixed house-rules paragraph every spx skill does, because that is how it
+  reads its one setting.
+- **Rounds and the extension** (owner, 2026-12-12). Three rounds, the `visual-check.rounds`
+  setting (default 3, an integer from 1 to 9). When the budget runs out with a BLOCKER or ISSUE
+  open, the main session writes a post-mortem and one background judge answers `JUDGE: GO` or
+  `JUDGE: NO-GO`. A GO grants exactly one more round, not the review loop's two.
+
+**When it applies.** Two tests, in order, before anything is launched: the change is UI work, and
+the work names a design reference. If either fails the result is `not applicable`, at no cost.
+Then a reference must open, and the session must be able to launch the app, take screenshots and
+dispatch sub-agents; failing those is `could not run`.
+
+**A round.** At most four read-only checkers, one per journey or screen group, launched together.
+Each compares the build at the round's commit with the references and reports mismatches as
+BLOCKER, ISSUE or NIT, by a rubric of the skill's own. The checker's test is "would the designer
+send this back?", not "is every pixel equal?". The main session audits each finding, fixes the
+accepted BLOCKERs and ISSUEs, and commits. A NIT never keeps the loop running. A mismatch the
+reference cannot settle is not a finding to fix: it awaits the owner's answer.
+
+**Results.** The standalone report's last line is `VISUAL-CHECK <TOKEN> <full head SHA>`.
+
+| Result | Meaning | In the gauntlet |
+|---|---|---|
+| `matched` | A round had no BLOCKER or ISSUE after the audit, and the regression check was clean or not needed. | The stage passed. |
+| `partial` | As `matched`, on the references that opened; at least one could not be opened. | Passed, with the unopened reference under *Not run*: the verdict is partial. |
+| `not matched` | The rounds, and the extension if granted, ended with a BLOCKER or ISSUE open; or the judge refused. | A failed stage: NO-GO. |
+| `regressed` | The regression checker's second `FOUND` survived the audit; or, once the stage had edited, it could not finish checking its own fixes (a launch one repair did not restore, or screenshots or sub-agents lost). | A failed stage: NO-GO. |
+| `not applicable` | The change is not UI work, or the work names no design reference. | Not a skipped stage: the verdict stays plain. |
+| `could not run` | No reference could be opened, the app could not be launched, or the session cannot take screenshots or dispatch sub-agents. | Listed under *Not run*: the verdict is partial. |
+| `skipped` (gauntlet row only) | The owner said "gauntlet without visual-check". | As any skipped stage. |
+
+**Under a parent session.** As the review loop does, it fixes its own findings, and a question for
+the owner goes to the parent. A `not matched` or `regressed` result goes up with its report.
+
+**Not in it.** Judging a design's quality, pixel-diff tooling, accessibility audits beyond what a
+reference specifies, and creating, running or editing verification assets.
 
 ## lead-plan
 
@@ -583,7 +658,7 @@ run on another version still runs and says so (2026-12-03).
 **What replaces a skill's self-announcement.** A generated skill told agents when to use it. Here
 the index and each asset's `covers` and `use_when` do that for `verify`, and three skills call
 `verify` at the right step: `lead-plan` before calling work done ("use it through its real entry
-point"), `gauntlet` as its fifth stage, and `review-loop` when a claim needs a live
+point"), `gauntlet` as its sixth stage, and `review-loop` when a claim needs a live
 check.
 
 ## comment-adjudicator
@@ -668,6 +743,7 @@ repo hosts or checks that code.
 - The `artifact` ledger, and whether a local session can read an artifact.
 - How the maestro reads each child's spend to enforce the ceiling.
 - Every ported pstack skill except `statechart`.
+- `visual-check`, new in 0.5.0 (2026-12-12).
 
 Each is marked unproven in the skill's own text until a real run confirms it.
 

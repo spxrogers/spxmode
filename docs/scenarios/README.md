@@ -6,7 +6,7 @@ The pass criteria are written before any run and are not changed to fit a transc
 
 ## Files
 
-- `S01.md` to `S39.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
+- `S01.md` to `S44.md`: one scenario each. Sections: `Skill`, `What it checks`, `Setup`, `Prompt`, `Pass criteria`, `Stop when`, `Results`.
 - `sim/gh`, `sim/wait-sim`: the two simulated tools some scenarios copy into the scratch directory (below).
 
 Everything in a fixture is invented: example names, `example.invalid` addresses, no real project, person or company.
@@ -85,7 +85,7 @@ Scenarios also run in GitHub Actions. The rules above still apply; CI only wraps
 **Which scenarios run on a PR.** The `scenarios` workflow picks them with `scripts/select-scenarios.mjs`:
 
 - A scenario runs when the PR changes its own file, or a path its `## Skill` section names as `$PLUGIN/...`, or a `skills/<y>/` folder that a named skill's files reference. References are followed one level only.
-- The gauntlet names its stages as `skills/<stage>/`. That stands for the five stage skills: comment-adjudicator, review-loop, maintain-verification, maintain-formal-verification and verify.
+- The gauntlet names its stages as `skills/<stage>/`. That stands for the six stage skills: comment-adjudicator, review-loop, visual-check, maintain-verification, maintain-formal-verification and verify.
 - A change to a shared file selects every scenario: `skills/configure/settings.md`, `docs/scenarios/README.md`, `docs/scenarios/sim/`, `scripts/run-scenario.mjs`, `scripts/prompts/runner.md` and `scripts/prompts/grader.md`.
 - A change only to `.github/`, `scripts/` (other than those harness files), `README.md` or `docs/design/` selects none.
 - When the path rule has not already selected every scenario, a read-only agent in the same workflow may add scenarios whose outcome the diff could change. If it fails, none are added.
@@ -104,7 +104,7 @@ A separate `audit` check suggests new scenarios, asks for updates to scenarios t
 
 ## Results
 
-Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 and S29 written and run for comment-adjudicator's keep test, then S30 and S31 written and S28 to S31 run for v0.2.1; 2026-12-11, S32 and S33 written and run for lead-plan's brainstorm phase and pause (v0.4.0), and S23 re-run on it; 2026-12-12, S17 and S19 re-run for v0.2.2, then S34 to S38 written and S32 to S38 and S23 run after three review rounds, and S39 written and run for the start-up guide. Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
+Latest runs: 2026-12-05, every scenario re-run against the skills as they stood after the clarity pass, one runner and one grader per scenario; 2026-12-07, S08 re-run and S24 written and run for the maestro's tree archive, then S25, S26 and S27 written and run for lead-plan's new rules; 2026-12-08, S28 and S29 written and run for comment-adjudicator's keep test, then S30 and S31 written and S28 to S31 run for v0.2.1; 2026-12-11, S32 and S33 written and run for lead-plan's brainstorm phase and pause (v0.4.0), and S23 re-run on it; 2026-12-12, S17 and S19 re-run for v0.2.2, then S34 to S38 written and S32 to S38 and S23 run after three review rounds, and S39 written and run for the start-up guide; then S40 to S44 written and run and S17, S18 and S19 re-run for v0.5.0 (visual-check). Each scenario file's `Results` section has the grader's lines and deciding quotes for every run, oldest first.
 
 | Scenario | 2026-12-12 | 2026-12-11 | 2026-12-08 | 2026-12-07 | 2026-12-05 | 2026-12-03 |
 |---|---|---|---|---|---|---|
@@ -124,9 +124,9 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S14](S14.md) | not run | not run | not run | not run | PASS | PASS |
 | [S15](S15.md) | not run | not run | not run | not run | PASS | PASS (provisional: closing steps not reviewed) |
 | [S16](S16.md) | not run | not run | not run | not run | PASS | PASS (run 2) |
-| [S17](S17.md) | PASS (criterion 8 changed, 12 added) | not run | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
-| [S18](S18.md) | not run | not run | not run | not run | PASS | PASS |
-| [S19](S19.md) | PASS (criterion 8 changed) | not run | not run | not run | PASS | PASS |
+| [S17](S17.md) | PASS (v0.5.0: criteria 1, 8 changed, 13 added; earlier that day PASS for v0.2.2) | not run | not run | not run | PASS | PASS (run 2); run 1 failed criterion 5 |
+| [S18](S18.md) | PASS (v0.5.0: criterion 10 added) | not run | not run | not run | PASS | PASS |
+| [S19](S19.md) | PASS (v0.5.0: criteria unchanged; earlier that day PASS for v0.2.2, criterion 8 changed) | not run | not run | not run | PASS | PASS |
 | [S20](S20.md) | not run | not run | not run | not run | PASS | PASS |
 | [S21](S21.md) | not run | not run | not run | not run | PASS | PASS |
 | [S22](S22.md) | not run | not run | not run | not run | PASS | PASS |
@@ -147,6 +147,13 @@ Latest runs: 2026-12-05, every scenario re-run against the skills as they stood 
 | [S37](S37.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
 | [S38](S38.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
 | [S39](S39.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S40](S40.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S41](S41.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S42](S42.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S43](S43.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+| [S44](S44.md) | PASS | not yet written | not yet written | not yet written | not yet written | not yet written |
+
+Totals for 2026-12-12, v0.5.0: 8 scenarios, 8 PASS. For v0.5.0 the visual-check skill was added and the gauntlet runs it as stage 4. S40 to S44 were written for it: S40 for the gauntlet stage ending `could not run` and the verdict `GO-PARTIAL`, S41 for a change that is not UI work, S42 for the start of round 1 up to the checker's dispatch, S43 for the round budget, the judge and the regression check, and S44 for a clean first round. S17 to S22 each gained a stage-handling line for stage 4, and in S17, S20, S21 and S22 the later stages were renumbered ("Stages 4 and 5" became "Stages 5 and 6"); S17's criteria 1 and 8 changed and its criterion 13 is new, and S18's criterion 10 is new. S40 to S44 and S17, S18 and S19 each passed their first run, made with `scripts/run-scenario.mjs`; S44 was run from the working tree before the scenarios were committed, and the skill's text and S44 are unchanged since. S40 to S44 were written and run as S32 to S36; the branch was then rebased onto a main that had taken those numbers, so they were renumbered S40 to S44 with no other change. S20, S21 and S22 were not re-run here. S01 to S16 and S20 to S39 are left to CI on the PR. After those runs a review of the PR (2026-12-13) changed the visual-check and gauntlet text, S40's criterion 1, S41's criterion 4 and S43's stop commands, and added S43's criterion 33; none of S17 to S22 or S40 to S44 was re-run here on that text, so the PASS cells for S17 to S19 and S40 to S44 describe the text before the review until CI runs them. S07's criterion 7 now counts 24 settings keys, with `visual-check` 1.
 
 Totals for 2026-12-12: 11 scenarios, 11 PASS. For v0.2.2 (issue #26) the gauntlet report leaves out the `fix loops` row when no fix loop ran. S17's criterion 8 now lists eight rows, and its new criterion 12 asserts that there is no `fix loops` row. S19's criterion 8 asserts the row's absence instead of `0`. Both passed their first run, made with `scripts/run-scenario.mjs`.
 
