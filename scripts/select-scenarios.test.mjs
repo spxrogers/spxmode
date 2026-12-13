@@ -32,8 +32,14 @@ test("each shared path selects every scenario", () => {
 test("a review-loop change selects its scenarios and the gauntlet's", () => {
   assert.deepEqual(selectScenarios(repo, ["skills/review-loop/SKILL.md"]), {
     all: false,
-    ids: ["S01", "S02", "S10", "S17", "S18", "S19", "S20", "S21", "S22"],
+    ids: ["S01", "S02", "S10", "S17", "S18", "S19", "S20", "S21", "S22", "S40", "S41", "S42", "S43", "S44"],
   });
+});
+
+test("a visual-check change selects its scenarios and the gauntlet's, with or without the plugin prefix", () => {
+  const ids = ["S17", "S18", "S19", "S20", "S21", "S22", "S40", "S41", "S42", "S43", "S44"];
+  assert.deepEqual(selectScenarios(repo, ["skills/visual-check/SKILL.md"]), { all: false, ids });
+  assert.deepEqual(selectScenarios(repo, ["plugins/spx/skills/visual-check/briefs/judge.md"]), { all: false, ids });
 });
 
 test("a .github or README change selects nothing", () => {
@@ -63,7 +69,7 @@ test("fixture: listScenarios reads ids, files, paths and the first paragraph", (
     {
       id: "S03",
       file: "docs/scenarios/S03.md",
-      paths: ["skills/comment-adjudicator/", "skills/gauntlet/", "skills/maintain-formal-verification/", "skills/maintain-verification/", "skills/review-loop/", "skills/verify/"],
+      paths: ["skills/comment-adjudicator/", "skills/gauntlet/", "skills/maintain-formal-verification/", "skills/maintain-verification/", "skills/review-loop/", "skills/verify/", "skills/visual-check/"],
       whatItChecks: "The gauntlet runs every stage.",
     },
     { id: "S04", file: "docs/scenarios/S04.md", paths: [], whatItChecks: "Nothing from the plugin is read." },
@@ -78,7 +84,7 @@ test("fixture: the cross-reference scan goes one level only", () => {
 });
 
 test("fixture: skills/<stage>/ expands to every gauntlet stage", () => {
-  for (const stage of ["comment-adjudicator", "review-loop", "maintain-verification", "maintain-formal-verification", "verify"]) {
+  for (const stage of ["comment-adjudicator", "review-loop", "visual-check", "maintain-verification", "maintain-formal-verification", "verify"]) {
     assert.deepEqual(selectScenarios(fixture, [`skills/${stage}/SKILL.md`]).ids, ["S03"], stage);
   }
   assert.ok(!listScenarios(fixture).some((s) => s.paths.some((p) => p.includes("<"))));
