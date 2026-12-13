@@ -50,7 +50,8 @@ it, the app's address, the untracked output its launch writes, and the folder of
 > finding. The main session decides whether and when a finding is fixed, so recommend no
 > deferrals. Don't manufacture findings. Stay under 600 words: a ceiling, not a target.
 >
-> If your report lists no findings at all, make its last line exactly `CLEAN — ship it`. A
+> If your report lists no findings at all and no question for the owner, make its last line
+> exactly `CLEAN — ship it`. A
 > report that lists anything, even only NITs, lists them and does not end with that line.
 
 ## The read-only clause

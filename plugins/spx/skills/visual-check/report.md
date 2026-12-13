@@ -33,7 +33,8 @@ finding, the audit's verdict on it with the evidence, and the fix made>
 measured difference and why it is open>, or "none".
 
 **Screenshots.** <the folder that holds this report as `report.md`, `shots/before/`,
-`shots/round-<n>/` and `shots/after/`, the checker reports and the round tables>
+`shots/round-<n>/` and `shots/after/` (and `shots/after-2/` after a second regression
+dispatch), the checker reports and the round tables>
 
 VISUAL-CHECK MATCHED <full head SHA>
 ````
@@ -43,7 +44,9 @@ VISUAL-CHECK MATCHED <full head SHA>
 - **The parts come in this order**, each one present. **The judge** is left out when the run
   never reached the round gate, and **The regression check** when the stage made no edit or
   ended `not matched` (the check runs only before a pass): a missing part then means "did not
-  run", and a reader does not have to wonder. `shots/after/` exists only when that check ran.
+  run", and a reader does not have to wonder. `shots/after/` exists only when that check ran. When
+  a run ends `regressed` with no verdict from the checker, this part gives the error and the
+  commits the stage made in its place.
 - **Rounds** are copied from the saved `round-<n>-table.md` files, and severities carry their
   colours ([`progress.md`](progress.md)).
 - **A result with no rounds** (`not applicable`, `could not run`) keeps the heading, the
@@ -64,7 +67,7 @@ The word is used in the report's prose and in the gauntlet's row; the token in t
 | `matched` | `MATCHED` | A round had no BLOCKER or ISSUE after the audit, and the regression check was clean or not needed. | stage passed |
 | `partial` | `PARTIAL` | As `matched`, on the references that opened; at least one reference could not be opened. | passed, and the unopened reference goes under *Not run*: the verdict is partial |
 | `not matched` | `NOT-MATCHED` | The rounds, and the extension if granted, ended with a BLOCKER or ISSUE open; or the judge refused. | failed stage: NO-GO |
-| `regressed` | `REGRESSED` | The regression checker's second `FOUND` survived the audit; or the stage's own fixes broke the app's launch and one repair did not restore it. | failed stage: NO-GO |
+| `regressed` | `REGRESSED` | The regression checker's second `FOUND` survived the audit; or, once the stage had edited, it could not finish checking its own fixes (a launch one repair did not restore, or screenshots or sub-agents lost). | failed stage: NO-GO |
 | `not applicable` | `NOT-APPLICABLE` | The change is not UI work, or the work names no design reference. | not a skipped stage: the verdict stays plain |
 | `could not run` | `COULD-NOT-RUN` | No reference could be opened, the app could not be launched, or the session cannot take screenshots or dispatch sub-agents. | goes under *Not run*: the verdict is partial |
 | `skipped` | (gauntlet row only) | The owner said "gauntlet without visual-check". | as any skipped stage |

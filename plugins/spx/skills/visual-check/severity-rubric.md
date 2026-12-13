@@ -86,7 +86,8 @@ For the main session, which audits every finding before the round table is shown
   down, and the table shows the checker's label beside yours.
 - **Reject with evidence.** A finding the render or the reference contradicts is rejected, and
   the reason names what you saw. A finding with no screenshot, reference or measured difference
-  is sent no higher than `NIT` until you have found them yourself.
+  is sent no higher than `NIT` until you have found them yourself; one marked unverified keeps
+  its label while you try to reach the state.
 - **A label you have not checked is the checker's, and you say so.** "Raised as an ISSUE, not
   yet checked" is honest. Repeating the label as your own makes an unchecked rating look settled.
 - **When the owner rates a finding differently from you,** give your rating and what you

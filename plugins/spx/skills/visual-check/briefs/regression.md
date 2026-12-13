@@ -5,7 +5,8 @@ The main session copies the text below into the regression checker's brief, for 
 verbatim. The slots are: the target, the repo's path, the branch, the SHA the stage started
 from, the final SHA, the context file's path, the folder of saved files, the path of the
 review loop's rubric, `skills/review-loop/severity-rubric.md`, and the path of this skill's own
-`severity-rubric.md`. On a second dispatch the final SHA and the diff are the new ones, the
+`severity-rubric.md`. When the stage repaired a
+launch its fixes broke, the brief names that commit. On a second dispatch the final SHA and the diff are the new ones, the
 "after" folder is `shots/after-2/` wherever the text says `shots/after/`, and the brief says
 which findings the last fix answered.
 
@@ -16,6 +17,8 @@ which findings the last fix answered.
 > commit between them is a fix it made for a visual finding. You check those fixes, and only
 > those. You are not re-running the visual check: whether the build matches the design is
 > already decided.
+> <If the stage repaired a broken launch:> Commit <SHA> answers no visual finding: it repairs
+> the app's launch, which an earlier fix broke. Check it as a fix like the rest.
 >
 > **Read:**
 >
