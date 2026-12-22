@@ -262,7 +262,7 @@ A private artifact. Its link is in `spxmode/spxmode.toml`, so every maestro uses
 
 ### What it shows
 
-- **Top row:** Everything, then one entry per label with open work. Choosing one filters the list. The same item appears under each of its labels.
+- **Top row:** Everything, then one entry per label with open work. Choosing one filters the list. The same item appears under each of its labels. **Any number of labels can be chosen, and the list shows only items that have all of them** (the owner's rule). Tapping a chosen label removes it, and Everything clears them all. Chosen labels move to the front, so that they stay in view. If nothing has all of them, the page says so.
 - **The list, by status:** Blocked, In progress, Up next, Done. What is waiting on the owner is part of Blocked and sorts to the top. A finished item stays until the owner has had a chance to see it.
 - **A question** opens in place: the maestro's lean, what is waiting on it, when it was asked and last checked, the one-tap choices, and a box for the owner's own words beside them.
 - **An item's detail:** what is waiting on the owner, then **Progress** (the stages, then the checkpoints, with the current one's tasks), then **Activity**, with **Open chat** at the top.
@@ -280,7 +280,7 @@ A private artifact. Its link is in `spxmode/spxmode.toml`, so every maestro uses
 
 **Questions are kept fresh while they wait.** A long gap between question and answer is normal. When something a question depends on changes, the maestro updates or withdraws it.
 
-**A note** on an item goes to that item's maestro. One on a label goes to every maestro running work with that label. One left under Everything is for whichever maestro collects it.
+**A note** on an item goes to that item's maestro. One on a label goes to every maestro running work with that label. With several labels chosen, it goes to the maestros running items that have all of them. One left under Everything is for whichever maestro collects it.
 
 ### Rules for the page
 

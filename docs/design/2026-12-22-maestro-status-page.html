@@ -91,7 +91,9 @@ n2:{q:'Merge the thread rename?',why:'The review passed. It changes web addresse
 c1:{q:'Should invite links expire after 7 days?',why:'I\u2019d say yes. A leaked link stops working, and people can ask for a new one.',also:'Onboarding text is waiting on this too.',o:['Yes, 7 days','Never'],now:'Finishing the invite links.',mv:['c1','c3']},
 s1:{q:'Approve a push to the workspace repo?',why:'It\u2019s stuck on a permission prompt. Only you can approve that, inside its session.',also:'The other skills start after this.',o:['Open in Claude'],mv:['s1']}};
 let S={ans:{},rd:{},own:{},re:{},log:[],f:'all',open:'',ex:{},d:{}},moved=[],tt=0;
-const pn=p=>P[p],labs=(x,not)=>x.ls.filter(l=>l!==not).map(pn).join(', '),wide=()=>innerWidth>=960;
+const pn=p=>P[p],fs=f=>f==='all'?[]:f.split('+'),okf=f=>fs(f).every(pn),fn=f=>fs(f).map(pn).join(' + '),inf=(x,f)=>fs(f).every(l=>x.ls.includes(l)),
+// any number of labels; the list shows only items that have all of them
+pick=k=>{if(k==='all')return k;const c=fs(S.f),n=c.includes(k)?c.filter(l=>l!==k):[...c,k];return n.join('+')||'all'},labs=(x,f='all')=>x.ls.filter(l=>!fs(f).includes(l)).map(pn).join(', '),wide=()=>innerWidth>=960;
 const item=i=>{const x=I[i],o={id:i,ls:[x[0],...(ALSO[i]||[])],t:x[1],on:x[2],g:x[3],l:x[4],ago:x[5],m:x[6]},a=S.ans[i],off=/^Hold$/;
 if(Q[i]&&a){o.ago=0;if(off.test(a)){o.g='block';o.l='On hold until you say so.'}else{o.g=i==='e45'?'hide':'work';o.l=Q[i].o.includes(a)?Q[i].now:'Working from what you wrote.'}}
 if((i==='e4'||i==='e5')&&S.ans.e45){o.g='work'}if(i==='c3'&&S.ans.c1){o.g='work';o.l='Adding how long invites last.';o.ago=0}return o};
@@ -105,15 +107,15 @@ const at=x=>{const k=K[x.id]||['One-off',OS,0];if(x.g==='done')return'Done';if(x
 let ctx='',oc=0;
 const CH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const notes=i=>{const n=S.log.filter(e=>e.i===i&&e.rd);return n.length?`<h2>Your notes, ready to send</h2>${n.map(e=>`<div class="mine"><span>${esc(e.w)}</span><button data-rm="${S.log.indexOf(e)}">Remove</button></div>`).join('')}`:''};
-const home=()=>{const f=S.f,L=all().filter(x=>f==='all'||x.ls.includes(f)),by=g=>L.filter(x=>x.g===g).sort((a,b)=>(a.ago||0)-(b.ago||0)||0),n=g=>by(g).length;
+const home=()=>{const f=S.f,L=all().filter(x=>inf(x,f)),by=g=>L.filter(x=>x.g===g).sort((a,b)=>(a.ago||0)-(b.ago||0)||0),n=g=>by(g).length;
 const need=['e45','c1','n2','s1'].filter(i=>by('need').some(x=>x.id===i));
-const ch=$('chips'),sl=ch.scrollLeft;ch.innerHTML=[['all','Everything'],...Object.entries(P)].map(([k,t])=>`<button data-f="${k}" aria-pressed="${f===k}">${esc(t)}</button>`).join('');ch.scrollLeft=sl;
+const ch=$('chips'),sl=ch.scrollLeft;ch.innerHTML=[['all','Everything'],...(fs(f)[1]?[...fs(f),...Object.keys(P).filter(k=>!fs(f).includes(k))]:Object.keys(P)).map(k=>[k,P[k]])].map(([k,t])=>`<button data-f="${k}" aria-pressed="${k==='all'?f===k:fs(f).includes(k)}">${esc(t)}</button>`).join('');ch.scrollLeft=sl;
 const you=need.filter(i=>!S.rd[i]).length;$('tally').innerHTML=[['block','Blocked'],['work','In progress'],['done','Done']].map(([g,t])=>`<button data-j="${g}"><b>${n(g)+(g==='block'?need.length:0)}</b>${t}${g==='block'&&you?`, <em>${you} on you</em>`:''}</button>`).join('');$('rdy').classList.toggle('on',!!nr());$('rdy').querySelector('b').textContent=nr()+' ready to send';
 const row=x=>`<button class="r${moved.includes(x.id)?' mv':''}" data-go="${x.id}"><div class="n"><b>${esc(x.t)}</b><span>${esc(labs(x,f))||(x.on?'on '+x.on:'')}</span><time>${ago(x.ago)}</time></div><div class="l">${esc(x.l)}</div></button>`;
 const sec=g=>{const fold=(g==='next'||g==='done')&&!wide(),op=!fold||S.ex[g],c=n(g)+(g==='block'?need.length:0);if(!c&&g!=='block'&&!(wide()&&g!=='next'))return'';
 return`<section id="g-${g}"><h2>${fold?`<button data-x="${g}" aria-expanded="${!!op}">${G[g]} <i>${c}</i>${CH}</button>`:`${G[g]} <i>${c}</i>`}</h2>${!op?'':(g==='block'?need.map(i=>card(i,wide()||S.open===i)).join(''):'')+by(g).map(row).join('')||`<p class="none">${g==='block'?'Nothing. Work is moving without you.':'Nothing here.'}</p>`}</section>`};
-const nk=f==='all'?'any':f;$('list').innerHTML=(f==='all'?'':`<button class="mz" data-go="${f}">Goal and chats${CH}</button>`)+notes(nk)+`<div id="gs">${sec('block')+sec('work')}<div>${sec('next')+sec('done')}</div></div><p class="none" style="margin-top:22px;font-size:14px">Mockup with made-up work.</p>`;
-$('hm').placeholder=f==='all'?'Leave a note':'Leave a note for '+pn(f);$('hm').setAttribute('aria-label',$('hm').placeholder);moved=[]};
+const nk=f==='all'?'any':f;$('list').innerHTML=fs(f).map((l,_,a)=>`<button class="mz" data-go="${l}">${a[1]?esc(pn(l))+': goal':'Goal'} and chats${CH}</button>`).join('')+notes(nk)+(L.some(x=>x.g!=='hide')?`<div id="gs">${sec('block')+sec('work')}<div>${sec('next')+sec('done')}</div></div>`:`<p class="none" style="margin-top:20px">Nothing has ${fs(f).length>2?'all of these labels':'both of these labels'}. Tap one to remove it.</p>`)+`<p class="none" style="margin-top:22px;font-size:14px">Mockup with made-up work.</p>`;
+$('hm').placeholder=f==='all'?'Leave a note':'Leave a note for '+fn(f);$('hm').setAttribute('aria-label',$('hm').placeholder);moved=[]};
 const name=i=>P[i]?pn(i):item(i).t;
 const chat=()=>{const i=ctx;$('chat').classList.toggle('on',!!i);if(!i)return;const tp=!!pn(i),x=tp?null:item(i),G2=x&&(x.g==='hide'?'work':x.g);
 $('ct').innerHTML=`<button data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><b>${esc(name(i))}</b><span>${tp?'Label':`${esc(labs(x))}${x.on?', on '+x.on:''}`}</span></div>${tp?'':'<button class="oc" data-oc>Open chat</button>'}`;
@@ -130,14 +132,14 @@ const go=i=>{if(i===ctx)return;if(i){try{history.pushState({n:(history.state?.n|
 const route=()=>{const i=location.hash.slice(1),ok=I[i]||pn(i),was=ctx;ctx=ok?i:'';oc=0;$('msgs').scrollTop=0;if(was)S.d[was]=$('cm').value;$('cm').value=S.d[ctx]||'';draw()};
 const toast=(m,u)=>{clearTimeout(tt);$('toast').children[0].textContent=m;$('toast').classList.add('on');tt=setTimeout(()=>$('toast').classList.remove('on'),4500)};
 const ORD=['e45','c1','n2','s1'];
-const save=(i,w)=>{S.rd[i]=w;delete S.own[i];S.open=ORD.find(j=>j!=='s1'&&!S.rd[j]&&item(j).g==='need'&&(S.f==='all'||item(j).ls.includes(S.f)))||'';draw()};
+const save=(i,w)=>{S.rd[i]=w;delete S.own[i];S.open=ORD.find(j=>j!=='s1'&&!S.rd[j]&&item(j).g==='need'&&inf(item(j),S.f))||'';draw()};
 const answer=(i,k)=>{const w=gq(i).o[k];if(w==='Open in Claude')return ctx?(oc=1,chat(),$('msgs').scrollTop=0):toast('The real app would open that session in Claude.');save(i,w)};
 const say=(i,w)=>{S.log.push({i,w,me:1,rd:1});draw();$('msgs').scrollTop=0};
 const pickup=()=>{const c=nr();let again=0,mv=0;moved=[];for(const[i,w]of Object.entries(S.rd)){if(/\?$/.test(w)){S.log.push({i,w,me:1},{i,w:'The real app would answer you here, and keep the question open.'});again++}else if(i==='n2'&&w!=='Hold'&&!S.re.n2){S.re.n2=1;again++}else{S.ans[i]=w;const m=w==='Hold'?[i]:Q[i].mv;moved.push(...m);mv+=w==='Hold'?0:m.length}}S.rd={};
 S.log.filter(e=>e.rd).forEach(e=>{delete e.rd;S.log.push({i:e.i,w:'Got your note. (The real reply would show here.)'})});
 S.open=S.re.n2&&!S.ans.n2?'n2':'';draw();$('list').scrollTop=0;toast(`Picked up ${c}.${mv?` ${mv} now moving.`:''}${again?` ${again} back to you.`:''}`)};
 document.onclick=e=>{const b=e.target.closest('button'),d=b?.dataset;if(!d)return;
-if(b.id==='pk')pickup();else if(d.rm){S.log.splice(+d.rm,1);draw()}else if(d.ch){if(!gq(d.ch).o.includes(S.rd[d.ch]))S.own[d.ch]=S.rd[d.ch];delete S.rd[d.ch];S.open=d.ch;draw()}else if('oc' in d)(oc=1,chat(),$('msgs').scrollTop=0);else if(d.f){S.f=d.f;S.open='';home();$('list').scrollTop=0;$('chips').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})}
+if(b.id==='pk')pickup();else if(d.rm){S.log.splice(+d.rm,1);draw()}else if(d.ch){if(!gq(d.ch).o.includes(S.rd[d.ch]))S.own[d.ch]=S.rd[d.ch];delete S.rd[d.ch];S.open=d.ch;draw()}else if('oc' in d)(oc=1,chat(),$('msgs').scrollTop=0);else if(d.f){S.f=pick(d.f);S.open='';home();$('list').scrollTop=0;if(fs(S.f)[1])$('chips').scrollLeft=0;else $('chips').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})}
 else if(d.a)answer(d.a,+d.k);else if(d.go)go(d.go);else if(d.q){if(!ctx&&!wide()&&!S.rd[d.q]){S.open=S.open===d.q?'':d.q;home()}}
 else if(d.x){S.ex[d.x]=!S.ex[d.x];home()}else if(d.j){S.ex[d.j]=1;home();const g=$('g-'+d.j);if(g)$('list').scrollTo({top:g.offsetTop,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 else if('back' in d)go('')};
@@ -148,6 +150,6 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.own');if(!f)re
 document.addEventListener('keydown',e=>{const f=e.target.closest?.('.own');if(f&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();f.requestSubmit()}});
 for(const x of['hm','cm'])$(x).onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();e.target.form.requestSubmit()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ctx)go('')});addEventListener('hashchange',route);let ww=wide();addEventListener('resize',()=>{if(ww!==(ww=wide()))home()});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,h:$('hm').value,c:$('cm').value}));const start=d=>{if(d?.S){for(const k in S){const a=S[k],v=d.S[k];if(v!=null&&typeof v===typeof a&&Array.isArray(v)===Array.isArray(a))S[k]=v}for(const m of[S.ans,S.rd])for(const i in m)if(!Q[i]||m[i]==='Later')delete m[i];S.log=S.log.filter(e=>e&&e.w&&(I[e.i]||pn(e.i)||e.i==='any'||e.i==='main'));S.log.forEach(e=>{if(e.i==='main')e.i='any'});if(S.f!=='all'&&!pn(S.f))S.f='all'}$('hm').value=d?.h||'';route();if(d?.c)$('cm').value=d.c};hot?.ready?hot.ready(start):start(hot?.data);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,h:$('hm').value,c:$('cm').value}));const start=d=>{if(d?.S){for(const k in S){const a=S[k],v=d.S[k];if(v!=null&&typeof v===typeof a&&Array.isArray(v)===Array.isArray(a))S[k]=v}for(const m of[S.ans,S.rd])for(const i in m)if(!Q[i]||m[i]==='Later')delete m[i];S.log=S.log.filter(e=>e&&e.w&&(I[e.i]||(e.i!=='all'&&okf(e.i))||e.i==='any'||e.i==='main'));S.log.forEach(e=>{if(e.i==='main')e.i='any'});if(!okf(S.f))S.f='all'}$('hm').value=d?.h||'';route();if(d?.c)$('cm').value=d.c};hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
