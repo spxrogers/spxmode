@@ -121,7 +121,7 @@ A custom cloud environment has this repo as its default, and its setup script in
 4. **Keeps things moving.** Answers what the workspace, the plan or an earlier decision already settles, and says so. Sends the rest to the owner. Starts whatever does not depend on the answer.
 5. **Checks.** A child's report is a claim. The maestro checks the short facts itself (the pull request's head, its checks) and gives anything longer to a reviewer or verifier.
 6. **Records, then reports.** Writes the record, then the page, then says it in chat.
-7. **Finishes.** Marks the item done and archives children that have finished and have nothing unpushed. A label with no open items leaves the page's top row.
+7. **Finishes.** Marks the item done and archives children that have finished and have nothing unpushed. A label with no open items leaves the label chooser.
 
 It is woken by messages from children and the owner. While children run, it also checks on them every `checkin_minutes`, to catch one that went quiet.
 
@@ -262,10 +262,11 @@ A private artifact. Its link is in `spxmode/spxmode.toml`, so every maestro uses
 
 ### What it shows
 
-- **Top row:** Everything, then one entry per label with open work. Choosing one filters the list. The same item appears under each of its labels. **Any number of labels can be chosen, and the list shows only items that have all of them** (the owner's rule). Tapping a chosen label removes it, and Everything clears them all. Chosen labels move to the front, so that they stay in view. If nothing has all of them, the page says so.
+- **The title is the filter.** It says what is on screen: "Everything", or the chosen labels ("Family sharing + Mobile"). Tapping it opens the label chooser, and **Clear** beside it goes back to Everything. There is no row of label buttons: labels are combined, not switched between, and a row hides most of them on a phone.
+- **The label chooser** lists every label with open work. **Any number can be chosen, and the page shows only items that have all of them** (the owner's rule). Each row shows how many items would be left with that label added, and how many of those wait on the owner, so a combination with nothing in it is visible before it is chosen. An arrow on each row opens the label's detail. It is a sheet from the bottom on a phone and a small panel under the title on a computer. With more than about ten labels it gains a search box.
 - **The list, by status:** Blocked, In progress, Up next, Done. What is waiting on the owner is part of Blocked and sorts to the top. A finished item stays until the owner has had a chance to see it.
 - **A question** opens in place: the maestro's lean, what is waiting on it, when it was asked and last checked, the one-tap choices, and a box for the owner's own words beside them.
-- **An item's detail:** what is waiting on the owner, then **Progress** (the stages, then the checkpoints, with the current one's tasks), then **Activity**, with **Open chat** at the top.
+- **An item's detail:** what is waiting on the owner, then **Progress** (the stages, then the checkpoints, with the current one's tasks), then **Activity**, with **Open chat** at the top. Its labels are shown too, and tapping one filters the page to that label.
 - **A label's detail:** its goal, the maestro chats that run its work, every item with how far along it is, and the latest activity.
 - **The box at the bottom** is only for notes, about the item or label on screen.
 
@@ -348,7 +349,6 @@ Step 2 is useful without step 3, so the owner can run real work on it early.
 - The check's language (the repo's other scripts are Node).
 - How long a finished item stays on the page.
 - The wording of briefs and messages.
-- What the top row does when there are many labels.
 
 ## Calls made by the author, for the owner to check
 
