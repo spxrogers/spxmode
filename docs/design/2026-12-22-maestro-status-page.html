@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Maestro status mockup</title>
+<meta name="claude:search" content="A clickable mockup of a single status screen for supervising AI coding sessions across projects and repos. Work is grouped by what is blocked, with questions for the user first, then what is in progress, up next and done. Answers and notes are saved on the page as ready and picked up together later. It has counts, a project filter and a page for each session. White or black with orange for what needs a reply. Sample data. Also called an agent status board or work dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0f);--ink:light-dark(#141415,#f3f3f4);--dim:light-dark(#626266,#a2a2a8);--line:light-dark(#e6e6e8,#2a2a2d);--soft:light-dark(#f3f3f5,#1d1d20);--ask:light-dark(#ffece4,#3a1a0e);--hot:light-dark(#c93f0d,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Geist,system-ui,sans-serif;overflow:hidden}
+button{font:600 16px/1.2 Geist,system-ui,sans-serif;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2.5px solid var(--hot);outline-offset:2px}
+#home{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:500;font-size:15px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tally{display:grid;grid-template-columns:1.5fr 1fr 1fr;padding:0 8px;border-bottom:1px solid var(--line)}
+.tally button{padding:6px 8px 12px;font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}.tally b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.03em;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.tally em,.hot{font-style:normal;color:var(--hot)}
+#list>.seg{margin-top:14px}#list{overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px;position:relative}
+.mz{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 16px;font-size:15px;font-weight:500;border-bottom:1px solid var(--line)}.mz:hover{background:var(--soft)}.mz svg{color:var(--dim)}h2{scroll-margin-top:0}.seg{display:flex;gap:4px;list-style:none;margin:6px 16px 0;padding:0}.seg li{flex:1 1 auto;text-align:center;font-size:13px;line-height:32px;border-radius:7px;background:var(--soft);color:var(--dim);white-space:nowrap;padding:0 3px;min-width:min-content}.seg .dn{background:light-dark(#d9efe0,#17372a);color:light-dark(#1d6239,#86d9a6);font-weight:500}.seg .cu{background:var(--ink);color:var(--bg);font-weight:600}.seg.need .cu{background:#ff6a35;color:#1c0a03}.seg.block .cu{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--dim)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tl,.tl ol{list-style:none;margin:0;padding:0}.tl{margin:14px 16px 0}.tl li{display:flex;gap:12px;padding:5px 0;position:relative;color:var(--dim)}.tl>li:not(:last-child)::before{content:"";position:absolute;left:9px;top:28px;bottom:-5px;width:2px;background:var(--line)}.tl li>div{flex:1}.tl .on{color:var(--ink);font-weight:600}.tl .on li>div:not(.on){font-weight:400}.tl ol{margin-top:4px}.tl ol li{padding:3px 0;font-size:15px}
+.mk{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;background:var(--bg);z-index:1}.mk.dn{background:light-dark(#d9efe0,#17372a);color:light-dark(#1d6239,#86d9a6);box-shadow:none}.mk.cu{box-shadow:inset 0 0 0 6px var(--ink)}.mk.cu.need{box-shadow:inset 0 0 0 6px #ff6a35}.mk.cu.block{box-shadow:inset 0 0 0 2px var(--ink)}
+.wk{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 16px;font-weight:500}.wk:hover{background:var(--soft)}.wk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk em{font-style:normal;font-weight:400;font-size:15px;color:var(--dim)}.wk em.hot{color:var(--hot)}
+#sub{display:none;margin-bottom:10px;gap:4px;overflow-x:auto;padding:0 16px;scrollbar-width:none}#sub.on{display:flex}#sub button{flex:none;min-height:44px;padding:0 12px;font-size:15px;font-weight:500;color:var(--dim);border-bottom:2px solid transparent}#sub button:first-child{margin-left:-12px}#sub [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.steps{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 16px 0;padding:0;list-style:none;font-size:15px;color:var(--dim)}.steps li{display:flex;gap:7px;align-items:center}.steps .on{color:var(--ink);font-weight:600}
+h2{margin:0;font-size:18px;line-height:1.2;letter-spacing:-.01em;padding:20px 16px 6px}h2 button{display:flex;gap:8px;align-items:center;font-size:18px;min-height:44px;width:100%;margin:-10px 0}h2 i{font-style:normal;font-weight:500;color:var(--dim)}h2 svg{margin-left:auto;transition:transform .15s}h2 [aria-expanded=true] svg{transform:rotate(90deg)}
+.r{display:block;width:100%;padding:11px 16px;font-weight:400;position:relative}.r::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--line)}.r:last-child::after{display:none}.r:hover{background:var(--soft)}
+.r .n{display:flex;gap:8px;align-items:baseline}.r .n b{font-weight:600;white-space:nowrap}.r .n span{flex:1;font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r .n time{font-size:14px;color:var(--dim)}
+.r .l{margin-top:2px;font-size:15px;line-height:1.35}
+.a{background:var(--ask);border-radius:16px;margin:0 16px 8px;overflow:hidden}.a>button{display:block;width:100%;padding:12px 14px}.a small{display:block;font-size:14px;font-weight:500;color:var(--dim)}.a>button b{display:block;font-size:17px;line-height:1.25;font-weight:600;margin-top:1px}
+.why{padding:0 14px 14px}.why p{margin:0;font-size:15px}.why p+p{margin-top:6px;color:var(--dim)}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts button{min-height:46px;padding:0 16px;border-radius:23px;background:var(--bg)}.acts .yes{background:var(--ink);color:var(--bg)}
+.none{margin:2px 16px 0;color:var(--dim);font-size:15px}
+.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);position:relative}
+textarea{flex:1;font:16px/1.4 Geist,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:23px;padding:12px 18px;min-height:46px;max-height:130px;resize:none;field-sizing:content;display:block}textarea::placeholder{color:var(--dim);opacity:1}
+.send{min-height:46px;padding:0 18px;border-radius:23px;background:var(--ink);color:var(--bg)}
+.a .t{display:flex;gap:8px}.a .t span{flex:1}.pick{display:flex;align-items:center;gap:10px;padding:0 6px 6px 14px;font-size:15px}.pick span{flex:1;overflow-wrap:anywhere}.pick button{min-height:44px;padding:0 10px;font-size:15px;text-decoration:underline;text-underline-offset:3px}.a.ok{background:var(--soft)}
+.own{flex:1 1 210px;display:flex;align-items:flex-end;background:var(--bg);border-radius:23px}.own textarea{background:none;padding:12px 6px 12px 16px}.own:focus-within{outline:2.5px solid var(--hot);outline-offset:1px}.own textarea:focus{outline:0}.acts .own button{background:var(--ink);color:var(--bg);min-height:38px;margin:4px;padding:0 14px;font-size:15px}.own textarea:placeholder-shown+button{display:none}.det{min-height:44px;margin:6px 0 -10px;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#rdy{display:none;align-items:center;gap:12px;padding:10px 16px;background:var(--ink);color:var(--bg)}#rdy.on{display:flex}#rdy div{flex:1;font-size:15px;line-height:1.3}#rdy b{display:block;font-size:17px}#rdy button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--bg);color:var(--ink);font-size:15px}
+.ev{display:grid;grid-template-columns:52px minmax(0,1fr);width:100%;padding:9px 16px;font-weight:400;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.ev time{font-size:14px;line-height:1.6;color:var(--dim)}.ev b{font-weight:600}button.ev{min-height:44px}button.ev:hover{background:var(--soft)}.mine{background:var(--soft);border-radius:16px;margin:0 16px 8px;padding:4px 6px 4px 14px;display:flex;align-items:center;gap:8px}.mine span{flex:1;overflow-wrap:anywhere;white-space:pre-line}.mine button{min-height:44px;padding:0 10px;font-size:15px;text-decoration:underline;text-underline-offset:3px}.say{margin:8px 16px 0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}.top div{flex:1}.top .oc{width:auto;display:block;padding:0 14px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:15px;white-space:nowrap}
+#toast{position:absolute;left:12px;right:12px;bottom:calc(100% + 10px);margin:auto;max-width:480px;display:none;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:16px;padding:4px 8px 4px 16px;padding:10px 16px!important;min-height:52px;font-size:15px;line-height:1.3}#toast.on{display:flex}#toast button{min-height:44px;padding:0 10px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#chat{position:fixed;inset:0;background:var(--bg);display:none;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);z-index:2}#chat.on{display:grid}
+.top{display:flex;align-items:center;gap:6px;padding:10px 16px 10px 8px;border-bottom:1px solid var(--line)}.top button{width:44px;height:44px;display:grid;place-items:center}.top b{display:block;font-size:18px;line-height:1.2}.top span{font-size:14px;color:var(--dim)}
+#msgs{overflow-y:auto;overscroll-behavior:contain;padding:8px 0 20px;}
+.m{margin:5px 16px;max-width:86%;padding:10px 14px;border-radius:18px;background:var(--soft);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-line}.m.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+#msgs .a{margin-top:10px}#msgs .a>button{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.mv{animation:f 1.6s ease-out}@keyframes f{0%,45%{background:var(--ask)}}#chat.on{animation:s .18s ease-out}@keyframes s{from{transform:translateX(30px);opacity:.3}}}
+@media(min-width:960px){#gs{display:grid;grid-template-columns:1.15fr 1.1fr 1fr;gap:0 12px;padding:0 8px;align-items:start}.tally{display:none}#home{grid-template-rows:auto minmax(0,1fr) auto auto}.acts button{padding:0 13px}nav{border-bottom:1px solid var(--line);padding-bottom:4px}#sub{margin-bottom:-4px}h2 svg{display:none}h2 button{cursor:default}#chat{left:auto;width:460px;border-left:1px solid var(--line);box-shadow:0 0 50px #0003}}
+</style></head><body>
+<main id="home"><nav aria-label="Maestros"><div class="chips" id="chips"></div><div id="sub"></div></nav><div class="tally" id="tally"></div><div id="list"></div>
+<div id="rdy" role="status"><div><b></b>Tell any maestro you’re done.</div><button id="pk">Pretend I did</button></div>
+<form class="bar" id="hf"><div id="toast" role="status"><span></span></div><textarea id="hm" rows="1"></textarea><button class="send">Save</button></form></main>
+<section id="chat" aria-label="Details"><div class="top" id="ct"></div><div id="msgs" aria-live="polite"></div><form class="bar" id="cf"><textarea id="cm" rows="1"></textarea><button class="send">Save</button></form></section>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const P={fam:'Family sharing',notesapp:'Notes app',club:'Clubhouse',spx:'Plugin rebuild',mob:'Mobile apps'},PAR={mob:'fam'};
+const G={block:'Blocked',work:'In progress',next:'Up next',done:'Done since you left'};
+// id: project, title, runs on, group, status line, age, earlier message
+const I={e45:['mob','iOS + Android','Claude and Devin','need','',190,'Family screens are done in both apps. Starting on invites.'],
+n2:['notesapp','Thread rename','Claude','need','',1500,'Review passed with nothing open. Old links redirect to the new ones.'],
+c1:['club','Invite emails','Devin','need','',1560,'Emails send and look right on a phone.'],
+s1:['spx','Maestro rewrite','Claude','need','',61,'The first one-page version is written.'],
+e6:['fam','Try it together','Claude','block','Waiting for all five repos to finish building.',6,'The plan: send an invite on the web and accept it on both phones.'],
+c3:['club','Onboarding text','Cursor','block','Waiting for your answer on invite links.',1560,'Four short screens are drafted.'],
+e1:['fam','Database','Claude','work','Moving old data. About half done.',3,'Three new tables added.'],
+e2:['fam','API','Claude','work','Swapping sample answers for real data.',5,'Sample answers are ready, so nobody is held up.'],
+e3:['fam','Web','Cursor','work','Invite form works. Adding error messages.',8,'Family page is done.'],
+e4:['mob','iOS','Claude','hide','Building the invite screen.',0,'Family screen is done.'],
+e5:['mob','Android','Devin','hide','Building the invite screen.',0,'Family screen is done.'],
+e8:['mob','Invite notifications','Cursor','work','Writing the \u201cyou\u2019re invited\u201d message.',12,'Both apps can receive a test one.'],
+n1:['notesapp','Comment cleanup','Claude','work','On the fourth of six packages.',4,'Three of six packages are clean.'],
+n3:['notesapp','Sign-in test','Cursor','work','Found why it was flaky. Writing the fix.',7,'It fails about one run in eight.'],
+c2:['club','Photo upload','Claude','work','Upload works. Adding the progress bar.',9,'Upload works end to end.'],
+s2:['spx','Light review','Cursor','work','Trying the first draft on a docs change.',58,'First draft is one page.'],
+e7:['fam','Release','','next','Database, API, web, then the app stores.'],n5:['notesapp','Build the nav bar','','next','The plan is ready. Four tasks.'],s4:['spx','Slim the other skills','','next','Starts after the maestro rewrite.'],
+n4:['notesapp','Nav bar plan','Claude','done','Four tasks. You approved it.',40],c4:['club','Billing check','a sub-agent','done','No double charges found in the code.',95],s3:['spx','Comment rule','Claude','done','Passed all three trials.',70]};
+// where each piece of work is: [kind, stages, current stage, [checkpoint, done, tasks?]]
+const LS=['Design','Plan','Approved','Build','Review','Merged'],OS=['Build','Review','Merged'],inv=[['Family screen',1],['Invite screen',0,[['Choose how people invite',1],['Build the screen',0],['Test it on a phone',-1]]],['Opening an invite',-1]];
+const K={e1:['Lead plan',LS,3,[['New tables added',1],['Old data moved',0,[['Give everyone a family of one',1],['Move existing invites',0],['Compare the counts',-1]]],['Old table switched off',-1]]],
+e2:['Lead plan',LS,3,[['Sample answers for the other repos',1],['Real data behind all six calls',0,[['Families and members',1],['Invites',0],['Limits',-1]]],['Sample answers removed',-1]]],
+e3:['Lead plan',LS,3,[['Family page',1],['Invite page',0,[['Form',1],['Error messages',0]]],['Checked on small screens',-1]]],
+e45:['Lead plan',LS,3,[['Family screen',1],['Invite screen',0,[['Choose how people invite',0],['Build the screen',-1],['Test it on a phone',-1]]],['Opening an invite',-1]]],e4:['Lead plan',LS,3,inv],e5:['Lead plan',LS,3,inv],
+e6:['One-off',['Set up','Try it','Report'],1],e7:['One-off',['Database','API','Web','App stores'],-1],e8:['One-off',OS,0],
+n1:['Lead plan',LS,3,[['Packages 1 to 3',1],['Package 4',0],['Packages 5 and 6',-1]]],n2:['Lead plan',LS,5,[['Pages and links',1],['Old links redirect',1]]],n3:['One-off',['Reproduce','Find cause','Fix','Review','Merged'],2],n4:['Lead plan',['Design','Plan','Approved'],3],n5:['Lead plan',LS,3],
+c1:['Lead plan',LS,3,[['Email design',1],['Sending',1],['Invite links',0],['Resend button',-1]]],c2:['Lead plan',LS,3,[['Pick and upload a photo',1],['Progress bar',0],['Slow connections',-1]]],c3:['One-off',['Write','Review','Merged'],0],c4:['Exploring',['Question','Looking','Findings'],3],
+s1:['Lead plan',LS,3,[['One-page maestro',1],['Workspace repo',0],['Trial run',-1]]],s2:['Exploring',['Question','Trying it','Findings'],1],s3:['One-off',['Write','Trials','Merged'],3],s4:['Lead plan',LS,-1],
+fam:['',['Agree the plan','Build','Try together','Release'],1]};
+const Q={e45:{q:'Should the apps ask to see people\u2019s contacts?',why:'I\u2019d say no. People can share an invite link instead.',also:'One answer covers both apps. Try it together is waiting on it.',o:['No, use a link','Yes, ask'],mv:['e4','e5']},
+n2:{q:'Merge the thread rename?',why:'The review passed. It changes web addresses, so it needs your OK.',o:['Merge','Hold'],now:'Merging the latest version.',re:{q:'Merge the thread rename, with today\u2019s change?',why:'You said Merge, but the code changed after I asked. I reviewed the new part and it passes too.',fresh:1},mv:['n2']},
+c1:{q:'Should invite links expire after 7 days?',why:'I\u2019d say yes. A leaked link stops working, and people can ask for a new one.',also:'Onboarding text is waiting on this too.',o:['Yes, 7 days','Never'],now:'Finishing the invite links.',mv:['c1','c3']},
+s1:{q:'Approve a push to the workspace repo?',why:'It\u2019s stuck on a permission prompt. Only you can approve that, inside its session.',also:'The other skills start after this.',o:['Open in Claude'],mv:['s1']}};
+let S={ans:{},rd:{},own:{},re:{},log:[],f:'all',open:'',ex:{},d:{}},moved=[],tt=0;
+const top=p=>PAR[p]?top(PAR[p]):p,within=(p,f)=>p===f||!!PAR[p]&&within(PAR[p],f),path=p=>(PAR[p]?path(PAR[p])+' \u203a ':'')+pn(p),pn=p=>P[p],wide=()=>innerWidth>=960;
+const item=i=>{const x=I[i],o={id:i,p:x[0],t:x[1],on:x[2],g:x[3],l:x[4],ago:x[5],m:x[6]},a=S.ans[i],off=/^Hold$/;
+if(Q[i]&&a){o.ago=0;if(off.test(a)){o.g='block';o.l='On hold until you say so.'}else{o.g=i==='e45'?'hide':'work';o.l=Q[i].o.includes(a)?Q[i].now:'Working from what you wrote.'}}
+if((i==='e4'||i==='e5')&&S.ans.e45){o.g='work'}if(i==='c3'&&S.ans.c1){o.g='work';o.l='Adding how long invites last.';o.ago=0}return o};
+const all=()=>Object.keys(I).map(item),ago=n=>n==null?'':n<1?'now':n<60?n+'m':n<1440?Math.floor(n/60)+'h':Math.floor(n/1440)+'d';
+const gq=i=>S.re[i]?{...Q[i],...Q[i].re}:Q[i],nr=()=>Object.keys(S.rd).length+S.log.filter(e=>e.rd).length;
+const card=(i,op)=>{const q=gq(i),x=item(i),w=S.rd[i];return`<div class="a${w?' ok':''}"><button data-q="${i}" aria-expanded="${!!op&&!w}"><small class="t"><span>${esc(path(x.p))}, ${esc(x.t)}</span>${q.fresh?'Asked again':ago(x.ago)}</small><b>${q.q}</b></button>${w?`<div class="pick"><span>Ready: <b>${esc(w)}</b></span><button data-ch="${i}">Change</button></div>`:op?`<div class="why"><p>${q.why}</p>${q.also?`<p>${q.also}</p>`:''}${q.fresh?'':`<p>Asked ${x.ago>1440?'yesterday':Math.floor(x.ago/60)+'h ago'}. Checked 5m ago, still the right question.</p>`}<div class="acts">${q.o.map((o,k)=>`<button data-a="${i}" data-k="${k}"${k?'':' class="yes"'}>${o}</button>`).join('')}${q.o[0]==='Open in Claude'?'':`<form class="own" data-own="${i}"><textarea rows="1" placeholder="Or in your own words" aria-label="Answer in your own words: ${q.q}">${esc(S.own[i]||'')}</textarea><button>Save</button></form>`}</div>${ctx===i?'':`<button class="det" data-go="${i}">See activity</button>`}</div>`:''}</div>`};
+const bar=(i,g)=>{const k=K[i]||['One-off',OS,0];return`<ol class="seg ${g}">${k[1].map((n,j)=>{const c=j<k[2]||g==='done'?'dn':j===k[2]&&g!=='next'?'cu':'';return`<li class="${c}"${c==='cu'?' aria-current="step"':''}>${n}<span class="vh">${c==='dn'?', done':c?', now':', not yet'}</span></li>`}).join('')}</ol>`};
+const mark=(d,g)=>`<i class="mk ${d>0?'dn':d===0?'cu '+g:''}" aria-label="${d>0?'Done':d===0?'Now':'Not yet'}">${d>0?'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.500l2.800 2.800L10 3.500"/></svg>':''}</i>`;
+const prog=(i,g)=>{const k=K[i]||['One-off',OS,0],c=k[3],n=c?.findIndex(x=>!x[1]);return`<h2>Progress <i>${k[0]}</i></h2>${bar(i,g)}${c?`<ol class="tl">${c.map(x=>`<li>${mark(x[1],g)}<div class="${x[1]===0?'on':''}">${x[0]}${x[2]?`<ol>${x[2].map(t=>`<li>${mark(t[1],g)}<div class="${t[1]===0?'on':''}">${t[0]}</div></li>`).join('')}</ol>`:''}</div></li>`).join('')}</ol>`:''}`};
+const at=x=>{const k=K[x.id]||['One-off',OS,0];if(x.g==='done')return'Done';if(x.g==='next')return'Not started';if(x.g==='block')return'Blocked';const c=k[3],n=c?c.findIndex(y=>!y[1])+1:0;return k[1][k[2]]+(n&&k[1][k[2]]==='Build'?`, ${n} of ${c.length}`:'')};
+let ctx='',oc=0;
+const CH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const notes=i=>{const n=S.log.filter(e=>e.i===i&&e.rd);return n.length?`<h2>Your notes, ready to send</h2>${n.map(e=>`<div class="mine"><span>${esc(e.w)}</span><button data-rm="${S.log.indexOf(e)}">Remove</button></div>`).join('')}`:''};
+const home=()=>{const f=S.f,L=all().filter(x=>f==='all'||within(x.p,f)),by=g=>L.filter(x=>x.g===g).sort((a,b)=>(a.ago||0)-(b.ago||0)||0),n=g=>by(g).length;
+const need=['e45','c1','n2','s1'].filter(i=>by('need').some(x=>x.id===i));
+const ch=$('chips'),sl=ch.scrollLeft;ch.innerHTML=[['all','Everything'],...Object.entries(P).filter(([k])=>!PAR[k])].map(([k,t])=>`<button data-f="${k}" aria-pressed="${f==='all'?k==='all':top(f)===k}">${esc(t)}</button>`).join('');const tp=f==='all'?'':top(f),kd=Object.keys(PAR).filter(k=>PAR[k]===tp);$('sub').classList.toggle('on',!!kd.length);$('sub').innerHTML=kd.length?`<button data-f="${tp}" aria-pressed="${f===tp}">All of ${esc(pn(tp))}</button>`+kd.map(k=>`<button data-f="${k}" aria-pressed="${f===k}">${esc(pn(k))}</button>`).join(''):'';ch.scrollLeft=sl;
+const you=need.filter(i=>!S.rd[i]).length;$('tally').innerHTML=[['block','Blocked'],['work','In progress'],['done','Done']].map(([g,t])=>`<button data-j="${g}"><b>${n(g)+(g==='block'?need.length:0)}</b>${t}${g==='block'&&you?`, <em>${you} on you</em>`:''}</button>`).join('');$('rdy').classList.toggle('on',!!nr());$('rdy').querySelector('b').textContent=nr()+' ready to send';
+const row=x=>`<button class="r${moved.includes(x.id)?' mv':''}" data-go="${x.id}"><div class="n"><b>${esc(x.t)}</b><span>${f===x.p?x.on?'on '+x.on:'':esc(path(x.p))}</span><time>${ago(x.ago)}</time></div><div class="l">${esc(x.l)}</div></button>`;
+const sec=g=>{const fold=(g==='next'||g==='done')&&!wide(),op=!fold||S.ex[g],c=n(g)+(g==='block'?need.length:0);if(!c&&g!=='block'&&!(wide()&&g!=='next'))return'';
+return`<section id="g-${g}"><h2>${fold?`<button data-x="${g}" aria-expanded="${!!op}">${G[g]} <i>${c}</i>${CH}</button>`:`${G[g]} <i>${c}</i>`}</h2>${!op?'':(g==='block'?need.map(i=>card(i,wide()||S.open===i)).join(''):'')+by(g).map(row).join('')||`<p class="none">${g==='block'?'Nothing. Work is moving without you.':'Nothing here.'}</p>`}</section>`};
+const nk=f==='all'?'any':f;$('list').innerHTML=(f==='all'?'':`<button class="mz" data-go="${f}">${esc(pn(f))} maestro${CH}</button>`)+(f==='fam'?bar('fam','work'):'')+notes(nk)+`<div id="gs">${sec('block')+sec('work')}<div>${sec('next')+sec('done')}</div></div><p class="none" style="margin-top:22px;font-size:14px">Mockup with made-up work.</p>`;
+$('hm').placeholder=f==='all'?'Leave a note':'Leave a note for '+pn(f);$('hm').setAttribute('aria-label',$('hm').placeholder);moved=[]};
+const name=i=>P[i]?pn(i):item(i).t;
+const chat=()=>{const i=ctx;$('chat').classList.toggle('on',!!i);if(!i)return;const tp=!!pn(i),x=tp?null:item(i),G2=x&&(x.g==='hide'?'work':x.g);
+$('ct').innerHTML=`<button data-back aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><b>${esc(name(i))}</b><span>${tp?PAR[i]?'Maestro, under '+esc(path(PAR[i])):'Maestro':`${esc(path(x.p))}${x.on?', on '+x.on:''}`}</span></div><button class="oc" data-oc>Open chat</button>`;
+const L=S.log.filter(e=>e.i===i),done=L.filter(e=>!e.rd).reverse();
+let h=(oc?'<div class="say" role="status">The real page would take you to this session in Claude, Cursor or Devin.</div>':'')+(x?.g==='need'?`<h2>Waiting on you</h2>${card(i,1)}`:'');
+h+=notes(i);if(x)h+=prog(i,G2);else{if(K[i])h+=`<h2>Progress</h2>${bar(i,'work')}`;const ks=Object.keys(PAR).filter(k=>PAR[k]===i),own=all().filter(y=>y.p===i&&y.g!=='hide');h+=`<h2>Work</h2>${ks.map(k=>{const y=all().filter(y=>within(y.p,k)&&y.g!=='hide'),n=y.filter(z=>z.g==='need').length;return`<button class="wk" data-go="${k}"><span>${esc(pn(k))}</span><em class="${n?'hot':''}">Maestro, ${n?n+' on you':y.length+' running'}</em>${CH}</button>`}).join('')}${own.map(y=>`<button class="wk" data-go="${y.id}"><span>${esc(y.t)}</span><em class="${y.g==='need'?'hot':''}">${y.g==='need'?'On you':at(y)}</em>${CH}</button>`).join('')}`}
+const ev=(t,w,go,n)=>`<${go?`button data-go="${go}"`:'div'} class="ev"><time>${t}</time><span>${n?`<b>${esc(n)}</b> `:''}${esc(w)}</span></${go?'button':'div'}>`;let A=done.map(e=>ev('now',(e.me?'You wrote: ':'')+e.w));
+if(x){const w=S.ans[i]||((i==='e4'||i==='e5')&&S.ans.e45);if(x.l&&x.g!=='next')A.push(ev(ago(x.ago),x.l));if(w)A.push(ev('now','You answered: '+w));const base=I[i]?.[5]||6;if(x.m)A.push(ev(ago(base+45),x.m),ev(ago(base+130),'Started'+(x.on?' on '+x.on:'')+'.'));if(x.g==='next')A.push(ev('',x.l+' Not started yet.'))}
+else A.push(...all().filter(y=>within(y.p,i)&&y.g!=='hide'&&y.g!=='next').sort((a,b)=>(a.ago||0)-(b.ago||0)).map(y=>ev(ago(y.ago),y.g==='need'?'Asked you: '+gq(y.id).q:y.l,y.id,y.t)));
+if(A.length)h+=`<h2>Activity</h2>${A.join('')}`;
+$('msgs').innerHTML=h;$('cm').placeholder='Leave a note for '+name(i);$('cm').setAttribute('aria-label',$('cm').placeholder)};
+const draw=()=>{home();chat()};
+const go=i=>{if(i===ctx)return;if(i){try{history.pushState({n:(history.state?.n||0)+1},'','#'+i);route()}catch(_){location.hash=i}}else if(history.state?.n)history.back();else location.hash=''};
+const route=()=>{const i=location.hash.slice(1),ok=I[i]||pn(i),was=ctx;ctx=ok?i:'';oc=0;$('msgs').scrollTop=0;if(was)S.d[was]=$('cm').value;$('cm').value=S.d[ctx]||'';draw()};
+const toast=(m,u)=>{clearTimeout(tt);$('toast').children[0].textContent=m;$('toast').classList.add('on');tt=setTimeout(()=>$('toast').classList.remove('on'),4500)};
+const ORD=['e45','c1','n2','s1'];
+const save=(i,w)=>{S.rd[i]=w;delete S.own[i];S.open=ORD.find(j=>j!=='s1'&&!S.rd[j]&&item(j).g==='need'&&(S.f==='all'||item(j).p===S.f))||'';draw()};
+const answer=(i,k)=>{const w=gq(i).o[k];if(w==='Open in Claude')return ctx?(oc=1,chat(),$('msgs').scrollTop=0):toast('The real app would open that session in Claude.');save(i,w)};
+const say=(i,w)=>{S.log.push({i,w,me:1,rd:1});draw();$('msgs').scrollTop=0};
+const pickup=()=>{const c=nr();let again=0,mv=0;moved=[];for(const[i,w]of Object.entries(S.rd)){if(/\?$/.test(w)){S.log.push({i,w,me:1},{i,w:'The real app would answer you here, and keep the question open.'});again++}else if(i==='n2'&&w!=='Hold'&&!S.re.n2){S.re.n2=1;again++}else{S.ans[i]=w;const m=w==='Hold'?[i]:Q[i].mv;moved.push(...m);mv+=w==='Hold'?0:m.length}}S.rd={};
+S.log.filter(e=>e.rd).forEach(e=>{delete e.rd;S.log.push({i:e.i,w:'Got your note. (The real reply would show here.)'})});
+S.open=S.re.n2&&!S.ans.n2?'n2':'';draw();$('list').scrollTop=0;toast(`Picked up ${c}.${mv?` ${mv} now moving.`:''}${again?` ${again} back to you.`:''}`)};
+document.onclick=e=>{const b=e.target.closest('button'),d=b?.dataset;if(!d)return;
+if(b.id==='pk')pickup();else if(d.rm){S.log.splice(+d.rm,1);draw()}else if(d.ch){if(!gq(d.ch).o.includes(S.rd[d.ch]))S.own[d.ch]=S.rd[d.ch];delete S.rd[d.ch];S.open=d.ch;draw()}else if('oc' in d)(oc=1,chat(),$('msgs').scrollTop=0);else if(d.f){S.f=d.f;S.open='';home();$('list').scrollTop=0;$('chips').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})}
+else if(d.a)answer(d.a,+d.k);else if(d.go)go(d.go);else if(d.q){if(!ctx&&!wide()&&!S.rd[d.q]){S.open=S.open===d.q?'':d.q;home()}}
+else if(d.x){S.ex[d.x]=!S.ex[d.x];home()}else if(d.j){S.ex[d.j]=1;home();const g=$('g-'+d.j);if(g)$('list').scrollTo({top:g.offsetTop,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+else if('back' in d)go('')};
+$('hf').onsubmit=e=>{e.preventDefault();const w=$('hm').value.trim(),i=S.f==='all'?'any':S.f;if(!w)return;$('hm').value='';say(i,w)};
+$('cf').onsubmit=e=>{e.preventDefault();const w=$('cm').value.trim(),i=ctx;if(!w)return;$('cm').value='';say(i,w)};
+document.addEventListener('input',e=>{const f=e.target.closest('.own');if(f)S.own[f.dataset.own]=e.target.value});
+document.addEventListener('submit',e=>{const f=e.target.closest('.own');if(!f)return;e.preventDefault();const w=f.firstChild.value.trim();if(w)save(f.dataset.own,w)});
+document.addEventListener('keydown',e=>{const f=e.target.closest?.('.own');if(f&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();f.requestSubmit()}});
+for(const x of['hm','cm'])$(x).onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();e.target.form.requestSubmit()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ctx)go('')});addEventListener('hashchange',route);let ww=wide();addEventListener('resize',()=>{if(ww!==(ww=wide()))home()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,h:$('hm').value,c:$('cm').value}));const start=d=>{if(d?.S){for(const k in S){const a=S[k],v=d.S[k];if(v!=null&&typeof v===typeof a&&Array.isArray(v)===Array.isArray(a))S[k]=v}for(const m of[S.ans,S.rd])for(const i in m)if(!Q[i]||m[i]==='Later')delete m[i];S.log=S.log.filter(e=>e&&e.w&&(I[e.i]||pn(e.i)||e.i==='any'||e.i==='main'));S.log.forEach(e=>{if(e.i==='main')e.i='any'});if(S.f!=='all'&&!pn(S.f))S.f='all'}$('hm').value=d?.h||'';route();if(d?.c)$('cm').value=d.c};hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
