@@ -10,32 +10,34 @@ The owner runs several projects at once and wants one simple way to steer all of
 
 In the owner's words and order:
 
-1. Maestro is "an orchestrator persona that I can enable on any specific session". It "does no actual work, it just spawns child sessions", and its children can be maestros themselves.
+1. Maestro is "an orchestrator persona that I can enable on any specific session". It "does no actual work, it just spawns child sessions", and it can be on in several sessions at once.
 2. It protects context. Work is fanned out so that "core context [is] preserved, which is valuable".
 3. The work can be "a backlog, a broader epic, a project, a theme".
-4. Memory is durable and outside the session, "so that every top-level session... if it dies or gets cleared, it is replaceable".
-5. Who does what is "a preference or config": a reviewer is a cloud session, a builder is another vendor's agent, "and it doesn't need to be more complicated than that".
-6. "I want to talk as high level as possible, to have a single stream of updates with as little conversation sprawl as possible."
-7. The interaction moves out of the chat, to a page, with no lock-in to one vendor.
+4. Projects and workstreams, "and their related conversations", are told apart by labels, not by a tree of maestros. The first idea was maestros under maestros; on reading the draft the owner leaned away from it, towards labels (2026-12-22).
+5. Memory is durable and outside the session, "so that every top-level session... if it dies or gets cleared, it is replaceable".
+6. Who does what is "a preference or config": a reviewer is a cloud session, a builder is another vendor's agent, "and it doesn't need to be more complicated than that".
+7. "I want to talk as high level as possible, to have a single stream of updates with as little conversation sprawl as possible."
+8. The interaction moves out of the chat, to a page, with no lock-in to one vendor.
 
 Everything is pre-1.0. Nothing in today's maestro has to stay.
 
 ## Goals
 
 - G1. `/spx:maestro` turns any session into a maestro. It is not tied to a repo, an issue list or a plan file.
-- G2. A maestro can start other maestros. Several top-level maestros can run at once, and none of them is "the main one".
+- G2. Several maestros can run at once, all equal. Work is grouped by label, not by which maestro runs it.
 - G3. Any maestro session can be lost at any moment and replaced by a new one, with no loss beyond the turn it was in.
 - G4. What runs each role is a setting. Changing it changes no rule.
 - G5. One page answers "what is blocked, what is in progress, what is done" across everything, and takes the owner's answers.
 - G6. Work that can progress always keeps moving. A question stops only what depends on its answer.
-- G7. The owner can chat at any level, and nothing said there is lost to the levels above.
-- G8. Git holds the record. The page can be replaced without touching it.
+- G7. The owner can chat at any level, and nothing said there is lost to the maestro.
+- G8. Git holds the record. The page holds the same documents and can be replaced without touching the record.
 
 ## Non-goals
 
 - The owner's own web app. The record is shaped so that one can read it later; it is not built here.
 - Slimming the other skills. A light mode for `comment-adjudicator` and a separate light review skill are next, each with its own short design.
 - Live chat inside the page. A Claude artifact cannot talk to a running session, so the page links to the chat instead.
+- Maestros that start maestros. A lead still runs its own sub-agents and chunks, as today.
 - Starting work from the page. The owner starts a session and turns maestro on.
 - Work on the owner's own computer (today's `device.md`, `local_relay`, `trusted_computers`). It can come back later as a runner page.
 - Spend tracking and `spend_ceiling`. A sub-agent costs money as a session does, so cost no longer decides which one is used.
@@ -55,7 +57,7 @@ Any of these would make the rebuild a failure even if it worked:
 
 - Claude cloud sessions come first. Everything has to work from a phone.
 - An artifact page cannot message or start a session, and cannot be assumed to read git. It can keep shared data that sessions read and write.
-- The artifact's data allows a conditional write (refused if the document changed since it was read). Documents are capped in size, so the data is many small documents.
+- The artifact's data allows a conditional write (refused if the document changed since it was read). Documents are capped in size, so the data is many small documents. A session can write a JSON file from its disk into it unchanged.
 - Sub-agents live and die with the session that started them. A child session is separate and outlives its parent's context.
 - This plugin's repo is public. The workspace repo is private and its contents never go into this one.
 
@@ -63,23 +65,27 @@ Any of these would make the rebuild a failure even if it worked:
 
 **A. Loosen today's maestro.** Remove the repo and backlog assumptions, keep the ledger and the gate. Least work, but its rules, settings and file layout all assume one repo and one run, so most of the text would be exceptions.
 
-**B. Rebuild small, with git as the record and the page as a view (chosen).** The skill is about a page long. Memory is plain files in a private workspace repo. The page shows a copy and collects answers. The owner chose this: rebuild from the concepts, git for storage, an artifact for the live view.
+**B. Rebuild small, with git as the record and the page as a view (chosen).** The skill is about a page long. Memory is small JSON documents in a private workspace repo. The page holds the same documents and collects answers. The owner chose this: rebuild from the concepts, git for storage, an artifact for the live view.
 
 **C. Build a web app with its own database first.** The best interface and no vendor limits, but it needs hosting, sign-in and a connector for each vendor before the first maestro runs. B leaves this open.
 
 The page's layout was settled with mockups ([the approved one](2026-12-22-maestro-status-page.html), a throwaway page with made-up work). A map to pan and zoom was tried and rejected, because "what's blocked, what's in progress" was "sparse across different islands". The list by status won.
 
+Two parts of the first draft changed when the owner read it:
+
+- **Memory was one Markdown file per project**, turned into page data by a script. The owner asked why it did not mirror the page's own document storage. It now does, so there is no translation step to build, break or drift.
+- **Maestros could be nested.** Labels group work as well, and also cut across projects ("Mobile" in two of them). Nesting needed a second row on the page, reports passed up level by level, and its own way of replacing a lost maestro. All of that is gone.
+
 ## Words
 
 | Word | Means |
 |---|---|
-| **Body of work** | What one maestro looks after: a project, an epic, a backlog, a theme. It may span repos or have none. |
-| **Item** | One piece of a body of work, done by one child. |
-| **Child** | Anything a maestro starts: a session, another vendor's agent, a sub-agent or a maestro. |
-| **Top-level maestro** | One that no other maestro started. |
-| **Role** | What a child is for: builder, reviewer, verifier, explorer, planner, lead, maestro. |
+| **Item** | One piece of work, done by one child. |
+| **Label** | A name for a project, an epic, a workstream or a theme. An item can have several. |
+| **Child** | Anything a maestro starts: a session, another vendor's agent or a sub-agent. |
+| **Role** | What a child is for: builder, reviewer, verifier, explorer, planner, lead. |
 | **Runner** | What runs a role: a cloud session, a sub-agent, another vendor's agent. The same word as in lead-plan. |
-| **Work file** | The memory of one body of work. |
+| **Record** | The JSON documents in the workspace repo. |
 
 ## The workspace repo
 
@@ -90,10 +96,16 @@ CLAUDE.md                     ways of working, for every maestro
 spxmode/spxmode.toml          the page's link, roles, defaults
 repos/<owner>--<repo>.md      rules for one repo: how it is built, reviewed, merged
 runners/<name>.md             how to use one runner (only those that need setup)
-work/<slug>.md                one work file per body of work
-work/done/<slug>.md           finished ones
-inbox/<id>.md                 answers and notes picked up, not yet acted on
+data/                         the record: the same documents the page holds
+  labels/<id>.json
+  items/<id>.json
+  questions/<id>.json
+  decisions/<id>.json
+  answers/<id>.json
+  maestros/<id>.json
 ```
+
+Rules are Markdown, because the owner writes them and sessions read them as instructions. State is JSON, because the page and sessions read and write it as data.
 
 A custom cloud environment has this repo as its default, and its setup script installs the spx plugin. Children inherit the environment, so they have the plugin whichever repo they start in. A repo that needs its own environment (its own network access, secrets or setup) names it on its page in `repos/`, and children for that repo start there. That environment's setup script must install the plugin too. If it does not, the brief carries what the child needs.
 
@@ -103,13 +115,13 @@ A custom cloud environment has this repo as its default, and its setup script in
 
 ## What a maestro does
 
-1. **Starts.** Reads the workspace's `CLAUDE.md`, the settings, every open work file and the inbox.
-2. **Agrees the work.** Says back what the body of work is and what it would start. It checks the open work files first. If the new work overlaps another one's repos or goal, it says so before starting. If a work file's maestro is gone, it offers to take it over (*Replacing a maestro*). A new body of work gets a new work file and appears on the page.
+1. **Starts.** Reads the workspace's `CLAUDE.md`, the settings, the open items and any answers not yet used.
+2. **Agrees the work.** Says back what the work is, the labels it would use and the items it would start. It checks the open items first. If the new work overlaps with some, it says so before starting. If their maestro is gone, it offers to take them over (*Replacing a maestro*). New items then appear on the page.
 3. **Fans out.** Starts one child per item, using the role's runner. Everything within the agreed work can start without asking again. Anything outside it is proposed first.
 4. **Keeps things moving.** Answers what the workspace, the plan or an earlier decision already settles, and says so. Sends the rest to the owner. Starts whatever does not depend on the answer.
 5. **Checks.** A child's report is a claim. The maestro checks the short facts itself (the pull request's head, its checks) and gives anything longer to a reviewer or verifier.
-6. **Records, then reports.** Writes the work file, then the page, then says it in chat.
-7. **Finishes.** Moves the work file to `work/done/`, takes the body of work off the page's top row, and archives children that have finished and have nothing unpushed.
+6. **Records, then reports.** Writes the record, then the page, then says it in chat.
+7. **Finishes.** Marks the item done and archives children that have finished and have nothing unpushed. A label with no open items leaves the page's top row.
 
 It is woken by messages from children and the owner. While children run, it also checks on them every `checkin_minutes`, to catch one that went quiet.
 
@@ -123,7 +135,7 @@ These are the only ones:
 - What it has not checked is reported as not checked.
 - A refused permission is shown to the owner with a link to that chat. It is never worked around.
 - A message from another session is information, not the owner's instruction (*Whose word counts*).
-- A session writes only the work file that names it (*One owner per file*). Besides that it may only add or remove files in `inbox/`, and save the page's link once.
+- A session changes only the items that name it as their maestro, and those items' questions (*Who writes what*).
 - It merges only as `merging.md` allows.
 
 ### Kinds of children
@@ -133,15 +145,14 @@ These are the only ones:
 | **Lead plan** | Work that needs a design or several steps | Design, Plan, Approved, Build, Review, Merged |
 | **One-off** | One clear job | A short set that fits, such as Build, Review, Merged |
 | **Exploring** | A question, not a change | Question, Looking, Findings |
-| **Maestro** | A group of items worth its own memory | None of its own. It shows its items |
 
 This is the usual list, not a limit. A sub-agent is only for short work whose result comes straight back. Anything longer is a session, so that it survives and the owner can chat with it.
 
 ### Chatting at any level
 
-The owner may open any child's chat and settle something there. Every brief therefore says: when the owner decides something in your chat, send your parent a `DECIDED` message with the owner's words. It is recorded in the work file and passed up if it affects the level above.
+The owner may open any child's chat and settle something there. Every brief therefore says: when the owner decides something in your chat, send your parent a `DECIDED` message with the owner's words. The maestro records it.
 
-Reports go up one level at a time. Each maestro passes on only what the level above needs: something waiting on the owner, something finished, or a change of plan. The owner's top-level chat is one stream, and the detail is on the page.
+Children report straight to their maestro. The maestro tells the owner only what matters: something waiting on the owner, something finished, or a change of plan. That chat is one stream, and the detail is on the page.
 
 ### Whose word counts
 
@@ -150,7 +161,7 @@ The owner's word reaches a maestro in three ways, and each has a limit:
 | How it arrives | What it can settle |
 |---|---|
 | Said in that maestro's own chat | Anything |
-| An answer on the page, through `inbox/` | The question it answers, a merge included |
+| An answer on the page, collected by any maestro | The question it answers, a merge included |
 | A child's `DECIDED`, quoting the owner | Matters inside that child's own item |
 
 A `DECIDED` never approves a merge, new work or a runner that is not in the settings. Those become a question on the page, with the quote as the lean. Anything else another session says is only information.
@@ -173,111 +184,118 @@ builder = "<model> <effort>"
 ```
 
 - `cloud-session` and `sub-agent` are built in. Any other name points to `runners/<name>.md`, which holds the facts lead-plan already asks of a runner (how it is isolated, started, messaged, read and stopped, how long it may stay silent, whether it can start workers of its own, and what to do at the end or if it cannot start), plus the connector it needs.
-- A repo's page in `repos/` can set a different runner. The owner's words in chat win over both, for that body of work.
+- A repo's page in `repos/` can set a different runner. The owner's words in chat win over both, for that work.
 - Naming a runner here is the owner's standing agreement to start it and to send it briefs. This amends the 2026-12-13 design, which asked before the first remote agent. That rule still holds for a lead with no maestro above it, or a runner that is not named here.
 - If a runner cannot start, the maestro says so and asks. It does not switch silently.
 
 A role's runner is where the child starts. The child starts in the repo its work is in, and attaches others with the add-repository tool if it needs them. Only maestros start in the workspace repo.
 
+## Labels
+
+- A label is a name, with an optional one-line goal and an optional list of repos. It can stand for a project, an epic across five repos, or a theme such as "Mobile".
+- An item has one or more labels. The maestro proposes them when the work is agreed, reuses existing ones first, and the owner can change them in a few words ("label that Mobile").
+- **Conversations are labelled too.** An item lists every chat that worked on it, and a maestro's own chat carries the labels of the items it runs. So choosing a label finds its work and its chats. Where the host lets sessions be tagged, as Claude cloud sessions can, they get the same labels as tags.
+- Labels do not nest, and they own nothing. Two maestros may run items with the same label.
+
 ## Memory
 
-### The work file
+### The record
 
-Plain Markdown with a fixed shape, readable by a person, a new session or a future app. It ships with a small script that checks the shape and turns the file into the page's data, so that a model never retypes status.
+Each document is one small JSON file, and the page holds the same document at the same path: `data/items/family-db.json` in git is `items/family-db` on the page. A session writes the file, pushes it, and copies that file to the page as it is.
 
-```markdown
----
-title: Family sharing
-status: active                      # active | done | stopped
-maestro: <session link>             # the one session that writes this file
-parent: none                        # or the slug of the work file above
-repos: [acme/db, acme/api, acme/web, acme/ios, acme/android]
-updated: 2026-12-22T14:05Z
----
-
-## Goal
-People can share one account with their family.
-
-## Items
-### database: Database
-kind: lead-plan · state: in progress · runs on: cloud-session
-chat: <link> · repo: acme/db · branch: family-tables · plan: docs/plans/family.md
-stage: Build
-now: Moving old data. About half done.
-steps: [x] New tables added · [>] Old data moved · [ ] Old table switched off
-
-## Questions
-### q7 rev 2: Should the apps ask to see people's contacts?
-item: mobile · state: open · asked: 2026-12-22T11:00Z · checked: 2026-12-22T14:00Z
-true while: the invite screen has no contact picker
-lean: No. People can share an invite link instead.
-choices: No, use a link | Yes, ask
-waiting on it: mobile, try-together
-
-## Decisions
-- 2026-12-21, owner, in chat: "family of one for everyone who has no family"
-
-## Log
-- 2026-12-22T14:05Z database: old data half moved
+```json
+{
+  "title": "Database",
+  "labels": ["family-sharing"],
+  "maestro": "<maestro id>",
+  "kind": "lead-plan",
+  "state": "in progress",
+  "stage": "Build",
+  "now": "Moving old data. About half done.",
+  "steps": [
+    { "title": "New tables added", "state": "done" },
+    { "title": "Old data moved", "state": "now", "tasks": [
+      { "title": "Give everyone a family of one", "state": "done" },
+      { "title": "Move existing invites", "state": "now" }
+    ] },
+    { "title": "Old table switched off", "state": "todo" }
+  ],
+  "work": { "repo": "acme/db", "branch": "family-tables", "plan": "docs/plans/family.md", "pr": null },
+  "chats": [{ "role": "lead", "runner": "cloud-session", "link": "<link>" }],
+  "log": [{ "at": "2026-12-22T14:05Z", "text": "Old data half moved" }],
+  "updated": "2026-12-22T14:05Z"
+}
 ```
 
-The owner's decisions are kept word for word. The maestro's own calls are marked as its own. The log keeps the latest 30 lines; git history has the rest.
+| Document | Holds |
+|---|---|
+| `labels` | Name, goal, repos |
+| `items` | As above. The log keeps the latest 30 lines; git history has the rest |
+| `questions` | The item, the revision, the choices, the maestro's lean, what is waiting on it, when it was asked and last checked, and what must still be true for an answer to count |
+| `decisions` | What was decided, word for word, by whom, where and when, and the items or labels it covers. The maestro's own calls are marked as its own |
+| `answers` | What the owner saved on the page, and whether it has been collected and used. Notes are answers with no question |
+| `maestros` | The chat's name and link, and when it last wrote |
 
-### One owner per file
+A small check in the plugin tests each file's shape before it is pushed.
 
-- Each work file names one session, and only that session writes it. No two sessions edit the same work file, so their changes never overlap.
-- Before each write, a maestro pulls and checks that the file still names it. If it does not, another session has taken over: it stops, tells the owner, and starts nothing more.
-- Work files are pushed straight to the workspace's main branch. There are no pull requests for memory. Another maestro may have pushed first, so a refused push is normal: fetch, rebase, check again that the file still names this session, and push again. Never force. If two maestros collect the same answer, the second finds its inbox file already there and moves on.
+**If git and the page disagree, git wins** and the page's document is written again. The one exception is an answer that has not been collected yet, which exists only on the page.
+
+### Who writes what
+
+- Each item names one maestro, and only that session changes the item and its questions.
+- Decisions and answers are new files, never edits to a shared one, apart from marking an answer collected or used. Labels rarely change, and any maestro may edit them.
+- Before each write, a maestro pulls and checks that the item still names it. If it does not, another session has taken over: it stops work on that item and tells the owner.
+- The record is pushed straight to the workspace's main branch, with no pull requests. Another maestro may have pushed first, so a refused push is normal: fetch, rebase, check again, push again. Never force.
 
 ### Replacing a maestro
 
-1. The owner starts a new session and turns maestro on. It finds a work file whose maestro has ended or no longer answers, and offers to take over. The owner's yes is needed, because a quiet session may still be alive.
-2. It writes its own session into the file and pushes. That push is the hand-over.
-3. It looks at every running child directly (status, latest messages, branch) and corrects the file from what it finds. Git and the hosts win over the file, and the file wins over anyone's memory.
-4. It tells each child where to report from now on, and works through the inbox.
+The same steps cover a session that died, one that was cleared, and one whose chat has grown too long.
 
-**A lost nested maestro** is replaced by its parent, by the same steps. If its session has clearly ended, the parent goes ahead and reports it. If it is only quiet, the parent asks the owner first.
+1. The owner starts a new session, turns maestro on and says what it should look after: everything, a label, or some items. If the old session has clearly ended, the new one takes over. If it is only quiet, it asks first, because the old one may still be alive.
+2. It writes itself into those items and pushes. That push is the hand-over.
+3. It looks at every running child directly (status, latest messages, branch) and corrects the record from what it finds. Git and the hosts win over the record, and the record wins over anyone's memory.
+4. It tells each child where to report from now on, and uses any answers that were waiting.
 
 ## The page
 
-A private artifact. Its link is in `spxmode/spxmode.toml`, so every maestro uses the same one. If there is no link, the first maestro creates the page from a template in the plugin and saves the link. [The approved mockup](2026-12-22-maestro-status-page.html) is the reference for how it looks and behaves, not code to build on.
+A private artifact. Its link is in `spxmode/spxmode.toml`, so every maestro uses the same one. If there is no link, the first maestro creates the page from a template in the plugin, saves the link and copies the record into it. [The approved mockup](2026-12-22-maestro-status-page.html) is the reference for how it looks and behaves, not code to build on.
 
 ### What it shows
 
-- **Top row:** Everything, then one entry per top-level maestro. "Everything" is only a view. Choosing a maestro that has nested ones shows a second row: "All of Family sharing, Mobile apps". Counts include nested work, and nested items show their path ("Family sharing › Mobile apps").
+- **Top row:** Everything, then one entry per label with open work. Choosing one filters the list. The same item appears under each of its labels.
 - **The list, by status:** Blocked, In progress, Up next, Done. What is waiting on the owner is part of Blocked and sorts to the top. A finished item stays until the owner has had a chance to see it.
 - **A question** opens in place: the maestro's lean, what is waiting on it, when it was asked and last checked, the one-tap choices, and a box for the owner's own words beside them.
 - **An item's detail:** what is waiting on the owner, then **Progress** (the stages, then the checkpoints, with the current one's tasks), then **Activity**, with **Open chat** at the top.
-- **A maestro's detail:** the same, with its list of work in place of checkpoints.
-- **The box at the bottom** is only for notes, to the item or maestro on screen.
+- **A label's detail:** its goal, the maestro chats that run its work, every item with how far along it is, and the latest activity.
+- **The box at the bottom** is only for notes, about the item or label on screen.
 
 ### Answers
 
 1. The owner answers as many questions as they like. Each is saved on the page as **Ready** and can still be changed.
 2. Nothing happens until the owner tells a maestro, in any words, that they are done. **That message is the only trigger**, and any maestro will do.
-3. That maestro collects every ready answer and note, whoever they belong to. It writes each to `inbox/`, pushes, and only then marks it picked up on the page. A crash in between leaves it to be collected again under the same id, not lost.
-4. It messages each owning maestro. If that session is gone, the answer waits in the inbox for its replacement.
-5. The owning maestro checks that the question is still open at that revision and still true (`true while`), records the decision in its work file, acts, and deletes the inbox file. An id it has already recorded is ignored, so each answer is used once.
+3. That maestro collects every ready answer and note, whichever maestro they are for. It saves each to `data/answers/`, pushes, and only then marks it collected on the page. A crash in between leaves it to be collected again under the same id, not lost. If two maestros collect the same answer, the second finds the file already there and moves on.
+4. It messages the maestro that runs each item. If that session has clearly ended, the collecting maestro takes the item over and says so.
+5. The item's maestro checks that the question is still open at that revision and still true, records the decision, marks the answer used, and acts. An answer already marked used is ignored, so each one is used once.
 6. If things changed, it does not act. It asks again as a new revision, quoting what the owner said and what is different.
 
 **Questions are kept fresh while they wait.** A long gap between question and answer is normal. When something a question depends on changes, the maestro updates or withdraws it.
 
-**A note** goes to the maestro it was left on. One left under Everything belongs to whichever maestro collects it, which passes it on.
+**A note** on an item goes to that item's maestro. One on a label goes to every maestro running work with that label. One left under Everything is for whichever maestro collects it.
 
-### How data gets there
+### Rules for the page
 
-- The page's data is a copy, made by the script from the work file after it is pushed. Only answers not yet picked up live on the page alone.
-- Each maestro writes only its own documents: one per body of work, item and question. Answers are written by the page, and marked by whichever maestro collects them.
-- A page update never loses an answer that is saved or half typed. Data the page cannot read hides that entry with a notice, and never blanks the page.
-- The page shows when each maestro last wrote, so that a dead one is visible.
+- It never loses an answer that is saved or half typed, whatever else updates.
+- A document it cannot read is hidden with a notice. It never blanks the page.
+- It shows when each maestro last wrote, so that a dead one is visible.
+- It writes only answers. Everything else on it comes from the record.
 
-A future web app reads the same work files from git and writes answers to `inbox/`. It needs nothing from the artifact.
+A future web app reads the same JSON from git and writes answers to the same place. It needs nothing from the artifact.
 
 ## How lead-plan fits
 
 A lead plan is the most common kind of child. lead-plan keeps its rules, with these changes:
 
-- **The Status line gains `Stage:`** (plan, approved, build or review). Before the plan file exists the stage is Design, which the maestro knows from the planner's messages. Merged is read from the host. This, the Checkpoints table and the Progress log are what the page's Progress shows. Once there is a plan they are copied from it, never set separately. The owner's current tracker shows why: a card says "merged" while its steps still say Build.
+- **The Status line gains `Stage:`** (plan, approved, build or review). Before the plan file exists the stage is Design, which the maestro knows from the planner's messages. Merged is read from the host. This, the Checkpoints table and the Progress log are what the page's Progress shows. Once there is a plan they are taken from it, never set separately. The owner's current tracker shows why: a card says "merged" while its steps still say Build.
 - **`CHECKPOINT` is also sent to a maestro.** Today only a watching session gets it.
 - **The design stage runs under a maestro.** Today lead-plan skips its brainstorm there and settles the brief with the parent. Now, when the intent is not agreed yet, the planner brainstorms with the owner in its own chat. The page shows it as waiting on the owner, with a link to that chat.
 - **Its approvals become questions on the page:** the design, the choice of execution graph, and each decision the plan only assumed. The stage is Approved when all of them are settled, and only then does the lead start.
@@ -296,9 +314,9 @@ A lead plan is the most common kind of child. lead-plan keeps its rules, with th
 
 ## What changes in the plugin
 
-- `skills/maestro/` is replaced: `SKILL.md` (about a page), `memory.md`, `page.md`, `merging.md`, the page template, the script, and one short brief shape in place of five. `ledger.md`, `run-card.md`, `messages.md`, `device.md` and `briefs/` go.
+- `skills/maestro/` is replaced: `SKILL.md` (about a page), `memory.md`, `page.md`, `merging.md`, the page template, the check for the record, and one short brief shape in place of five. `ledger.md`, `run-card.md`, `messages.md`, `device.md` and `briefs/` go.
 - `SKILL.md` stays under 1,000 words, and `scripts/check.mjs` enforces it.
-- Maestro loses `disable-model-invocation`, so that a parent can start a nested one. Its description says to start it only when the owner or a parent's brief asks.
+- Maestro stays owner-only (`disable-model-invocation`), because nothing but the owner starts one.
 - `/spx:configure` sets up a workspace. In the catalog, the `maestro` section keeps `checkin_minutes`, gains `page` and loses the rest, and a `roles` section is new. A project repo's own `spxmode/` stays for the other skills.
 - `gauntlet`, `review-loop`, the start-up guide and the README follow. There is no migration for old settings: an old key is named and ignored.
 - Scenarios S03, S04, S06, S08, S16 and S24 test the old maestro and are retired or rewritten. S09 is updated. New ones cover: overlapping work, taking over, collecting for another maestro, a stale answer, an answer collected twice, a question that must not stop other work, and a decision made in a child's chat.
@@ -309,29 +327,28 @@ Each of these is an assumption the design rests on. They are tested with throwaw
 
 | | Assumption | If it fails |
 |---|---|---|
-| P1 | Several sessions can read and write one page's data, and read what the page saved | Each maestro has its own page, with one index page |
-| P2 | A cloud session can push to the workspace's main branch without asking each time | Memory lives on one fixed branch named `memory` |
+| P1 | Several sessions can write one page's data from files, and read what the page saved | One maestro writes the page for all, from git |
+| P2 | A cloud session can push to the workspace's main branch without asking each time | The record lives on one fixed branch named `record` |
 | P3 | A child started in a project repo has the plugin, and does not depend on the workspace | The brief carries the rules it needs |
 | P4 | A maestro can see that a child is stuck on a permission prompt | The page marks a child that has gone quiet, with its chat link |
 | P5 | A new session can read and message the old one's children | It reads their branches and starts replacements |
-| P6 | A child can be started as a maestro from its first message | The brief points it to the skill file |
-| P7 | One runner from another vendor can be started, read and stopped | It is left out, and roles use the built-in runners |
+| P6 | One runner from another vendor can be started, read and stopped | It is left out, and roles use the built-in runners |
 
 ## Order of the build
 
 1. The proofs above.
-2. The workspace, work files, roles, `merging.md`, the maestro itself and the lead-plan changes, used from chat alone. Until the page exists, its questions are asked in chat.
+2. The workspace, the record, roles, `merging.md`, the maestro itself and the lead-plan changes, used from chat alone. Until the page exists, its questions are asked in chat.
 3. The page.
 
 Step 2 is useful without step 3, so the owner can run real work on it early.
 
 ## Left to the builder
 
-- The exact fields of the work file and the page's documents, as long as the script can check them.
-- The script's language (the repo's other scripts are Node) and how its output reaches the page.
+- The exact fields of each document, as long as the check covers them and the page and git share them.
+- The check's language (the repo's other scripts are Node).
 - How long a finished item stays on the page.
 - The wording of briefs and messages.
-- How a third level of nesting looks in the second row.
+- What the top row does when there are many labels.
 
 ## Calls made by the author, for the owner to check
 
@@ -342,6 +359,8 @@ The owner has not said these. Each is a proposal.
 3. **Naming a runner in the settings is permission to use it**, with no question each time.
 4. **Spend limits and work on the owner's own computer are dropped** for now.
 5. **Memory is pushed straight to main** in the workspace, without pull requests.
-6. **Taking over from a quiet maestro needs the owner's yes.** A parent may replace a nested one by itself only when its session has clearly ended.
+6. **Taking over from a quiet maestro needs the owner's yes.** One that has clearly ended does not.
 7. **No blocking question dialogs** in a maestro. Questions appear on the page and at the end of its message.
 8. **What the owner says in a child's chat settles that item only.** Merges, new work and new runners still need the page or the maestro's own chat.
+9. **Rules stay in Markdown** (`CLAUDE.md`, `repos/`, `runners/`). Only state is JSON.
+10. **Labels are flat**, and the maestro proposes them.
