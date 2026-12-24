@@ -1,46 +1,91 @@
 # The whole spxmode stack: one redesign (2026-12-24)
 
-Status: draft, a map to work from. Each part gets its own design and its own approval.
+Status: draft. Every part's design is still waiting for the owner's approval.
 
-The owner is reviewing all of spxmode as one system: "all of these component ideations are deeply related". This page holds what the parts share, so that each shared thing is decided once.
+## The goal
 
-## The parts
+From the owner, 2026-12-24. Every design is measured against this.
 
-| Part | Skills | State |
+1. **Talk to as few sessions as possible.** The owner speaks to a session at the top, a maestro or a project coordinator. Under it is a tree of agents.
+2. **See everything in one place.** One page tracks all work in flight and where it is, updated from across the tree.
+3. **Answer questions in one go.** The page has a section of open questions. The owner answers them there, in a batch, and does not scroll through chat.
+4. **Work is grouped the way the owner thinks:** a story by itself, stories in an epic, or a theme.
+5. **All work follows one sequence.** How thorough each step is depends on the repo and the size of the change.
+6. **Protect context, most of all near the top.** Delegate work and investigation ruthlessly.
+7. **A planned, well-defined piece of work goes as far towards production as it can by itself,** without giving up correctness or quality.
+8. **Write a way of working down once,** for a repo, a project, or all personal or all work projects, and have it honoured everywhere there.
+
+How agents share state and pass messages is a detail of the work. It is mostly temporary, and no part of the goal.
+
+## The sequence
+
+| Step | What does it | State |
 |---|---|---|
-| **Direct** the work | maestro | [Designed](2026-12-22-maestro-rebuild.md), waiting for approval |
-| **Shape and build** | lead-plan | [Designed](2026-12-24-lead-plan-rework.md), waiting for approval |
-| **Check** | gauntlet, review-loop, visual-check, comment-adjudicator | [Designed](2026-12-24-check-rework.md), waiting for approval |
-| **Prove** | verify, create-verification, maintain-verification, create-formal-verification, maintain-formal-verification, statechart | Not started |
-| **Understand** | how, why, blast-radius | Not started. Already small |
-| **Tune** | configure, correct | Follows from the rest |
+| **Plan** | lead-plan | [Designed](2026-12-24-lead-plan-rework.md) |
+| **Build** | lead-plan's lead and its agents. Comments are tidied here | Designed |
+| **Test** | The repo's own tests | In the [Check design](2026-12-24-check-rework.md) |
+| **Review** | review-loop | In the Check design |
+| **Verify** | verify, visual-check, formal checks | Partly in the Check design. The rest is Prove |
+| **Review and approve** | The owner, from the page | In the maestro and Check designs |
+| **Merge and deploy** | `landing.md` | Merging is in the Check design. **Nothing covers deploying** |
+| **Check production** (optional) | | **Nothing covers this** |
 
-## What they share
+- The page shows each piece of work on this line, with these names.
+- The gauntlet is Test, Review and Verify run together.
+- maestro runs work along the line. It is not a step.
+- how, why, blast-radius, configure and correct help the owner. They are not part of the autonomous run.
 
-No design is approved yet. "Owner" marks what the owner has said they want. Everything else is a proposal.
+## Rigour
 
-1. **The workspace and what wins.** Owner: how a repo's PRs are split is kept in the workspace. Proposed: one order for every setting of every skill: the owner's words, then the workspace, then the repo's files, then the default. Today no skill knows about the workspace, and a repo's file is the top saved layer.
-2. **Roles.** Owner: who does what is a simple preference, and remote agents are the default for building. Proposed: one `builder`, `reviewer` and `verifier` setting that every skill uses, so no skill picks its own.
-3. **Landing.** Three sets of rules exist:
-   - lead-plan (proposed): the owner says "land it", and the lead merges the stack.
-   - gauntlet (today): `on_go = "merge"` lets a clean verdict merge.
-   - maestro (proposed): `merge = "ask"` or `"on-go"` for each repo.
+One judgement, made once for each piece of work and used by every step:
 
-   Proposed, in the Check design: one `landing.md` and one `merge` setting that all three use, for one PR or a stack.
-4. **Depth.** Owner: the skills are too prescriptive, and the heavy ones need a light version. Owner, for review: always four lenses, with one round for small, non-risky changes. Proposed: risky means migrations, sign-in, privacy or money, for every skill.
-5. **Messages.** lead-plan and maestro share `QUESTION`, `BLOCKED`, `CHECKPOINT`, `DONE`. The gauntlet has a verdict line of its own. Proposed: a verdict travels inside a `DONE`.
+| | Small | Normal | Risky |
+|---|---|---|---|
+| What it is | One concern, easy to see whole | Everything else | Migrations, sign-in, privacy, money, or what a repo adds |
+| Plan | A few lines | A plan | A plan |
+| Review | Four lenses, one round, fixes verified | Rounds until clean | Rounds until clean |
+| Verify | What changed | What changed | Everything related |
 
-## Where the designs do not meet yet
+A repo's conventions can raise any of these.
 
-- **Nobody reviews a stack.** lead-plan lands "what was reviewed" but never says who reviews it. The gauntlet judges one PR at one commit. Proposed, in the Check and lead-plan designs: review the tested build once, *before* it is sorted into PRs.
-- **maestro expects one PR per item.** An item must be able to land as a stack.
-- **Two copies of the safety rules for merging** (gauntlet and maestro) would become three with lead-plan. See Landing.
+## Ways of working
+
+In the private workspace, from general to specific. The most specific one wins:
+
+```
+CLAUDE.md               everything
+areas/personal.md       all personal projects
+areas/work.md           all work projects
+projects/<name>.md      one project, across its repos
+repos/<owner>--<repo>.md
+```
+
+Any session that works in an area follows its pages, not only those a maestro started. **Open:** whether work conventions may live in a personal repo, or need a workspace of their own.
+
+## maestro, simpler (proposed)
+
+The owner finds both today's maestro and its new design over-complicated. The proposal, before that design is rewritten:
+
+- **The tree.** Owner → a top session → one session for each story → that session's own agents. The story's session takes it through the whole sequence and does its own delegating. The top session never sees the detail.
+- **Each story's session updates its own story on the page,** and puts its own questions there. Today's draft sends all of it through the maestro, which fills the context it is meant to protect.
+- **The page's data is the live state.** A copy is saved to the workspace as plain files, so that nothing is lost and no vendor is locked in. Two equal records with rules for when they disagree are gone.
+- **Two kinds of document,** a story and a question with its answer, in place of six.
+- **Any top session can be replaced** by opening a new one that reads the page. It owns nothing, so there is no hand-over.
+- **An agent that cannot write to the page** (another vendor's) has the session that started it do so.
+
+This removes: ownership by a maestro and taking over from one, collecting answers for another maestro, the separate records for decisions, answers and maestros, and most of the rules on who writes what.
+
+It stays: labels and the filter that shows items with all the chosen ones, answers saved on the page with the owner's message as the only trigger, work that can progress always moving, and roles as a simple setting.
+
+## Other things the parts share
+
+- **Roles:** one `builder`, `reviewer` and `verifier` setting that every skill uses.
+- **Landing:** one `landing.md` and one `merge` setting for one PR or a stack.
+- **A stack is reviewed once,** as the finished build, before it is sorted into PRs.
 
 ## Order
 
-1. **Check** is drafted. It covers landing, depth and who reviews a stack.
-2. Next is **Prove**, then a short pass over **Understand** and **Tune**.
-3. Bring the maestro and lead-plan designs in line, then the owner approves them.
-4. Build the shared pieces first (workspace, order of settings, roles, landing), then lead-plan, Check, maestro and the rest.
-
-Nothing is built until the designs that share a piece agree on it.
+1. Rewrite the maestro design as above.
+2. Design **Prove**, then **deploying and checking production**.
+3. The owner reviews the designs together.
+4. Build the shared pieces first (ways of working, roles, landing), then lead-plan, Check, maestro and the rest.

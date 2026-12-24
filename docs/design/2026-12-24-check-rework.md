@@ -56,9 +56,24 @@ The session running the loop checks each finding, and makes every fix itself, as
 | Then | Fix, then verify the fixes | Fix, then round 2 |
 | Ends | When the fixes hold | When a round leads to no fix that changes behaviour |
 
-**Verify the fixes.** One fresh agent reads only the fixes and what they touch. For each, it answers: does it solve the finding, and does it break anything? With no fixes, or only wording, this is skipped. If it finds a real bug in a fix, the change was not that small, and the review goes on as in the right-hand column.
+**Verify the fixes.** One fresh agent reads only the fixes and what they touch. Its brief carries a short form of all four lenses:
 
-**Rounds 2 and 3** run only when the last round's fixes changed how the code or its tests behave. They review those fixes and what they touch, looking for new bugs and edge cases. They use fresh agents, for each lens the fixes concern; correctness always runs. If round 3 still finds a real bug, the loop stops without fixing it, and tells the owner what it is and how it might be fixed. The approach is probably wrong, and another fix would go unreviewed.
+- **Correctness:** does the fix solve the finding when things go right, when they fail, and when two things happen at once?
+- **Adversarial:** can the same hole be reached another way, and does the fix open a new one?
+- **API design:** did a contract, a name or a caller change?
+- **Test rigor:** does a test fail without the fix?
+
+ With no fixes, or only wording, this is skipped. If it finds a real bug in a fix, the change was not that small, and the review goes on as in the right-hand column.
+
+**Rounds 2 and 3** run only when the last round's fixes changed how the code or its tests behave. They review those fixes and what they touch, looking for new bugs and edge cases. They use fresh agents, for each lens the fixes concern; correctness always runs. If round 3 still finds a real bug, it is held, not fixed, and the judge decides what happens.
+
+**The judge stays.** The owner has found it worth its cost. The session first writes a short, honest post-mortem: where each round's bugs came from, the root cause, and the way to finish. A fresh agent then judges it:
+
+- **Is the root cause right,** and is the post-mortem honest about it?
+- **Will the proposed way finish the work** in two more rounds, and not just patch it again?
+- **Is it the session's call?** A way forward that touches a risky area, changes the design or makes a trade-off for the owner is not.
+
+Three yeses grant two more rounds. Any no stops the loop, and the owner gets the post-mortem, the judge's reasons and the one question to settle. A small slip in the post-mortem's bookkeeping is corrected, and does not decide the verdict.
 
 **Wording never earns a round.** Comments, docs, names in prose and the PR text are fixed and checked by the session. The exception is wording that something runs or obeys: a message a test or program reads, or instructions an agent follows.
 
@@ -68,7 +83,7 @@ The session running the loop checks each finding, and makes every fix itself, as
 
 **It starts on a plain ask,** such as "review this". It no longer asks first whether it was meant, because it now fits itself to the change.
 
-This replaces the post-mortem, the safety check, the judge and the extension rounds.
+The post-mortem and the judge's brief become much shorter than today's. The separate safety check folds into the judge's third question.
 
 ## Comments
 
@@ -100,7 +115,7 @@ It applies to every change that alters what a person sees.
 - **Rough** means that the design leaves real choices open: a sketch, a wireframe, a mockup with placeholder content. In doubt, it is rough. A screen that a finished design does not cover is treated as having none.
 - **What the owner sees:** each changed screen before and after, at the sizes and themes that matter, and a short film where something moves. New screens have no "before". It opens with what changed and what to look at.
 - **Images go into the chat as files,** so they open on a phone. A page may be added.
-- **The comparison** keeps today's read-only checkers. The rounds follow the review-loop's rule: another round only if the last one's fixes changed a screen, and three at most.
+- **The comparison** keeps today's read-only checkers. The rounds follow the review-loop's rule: another round only if the last one's fixes changed a screen, and after three the judge decides.
 - **Where the pictures come from:** the walkthroughs, when there are any. For the "before" pictures, and for a changed screen that no walkthrough shows, visual-check launches the app and takes them itself.
 - **A clean match covers only the screens compared.** A changed screen that nobody has seen needs the owner, even when it changed through a shared theme.
 - **Under a maestro or a lead,** the pictures go into the reviewer's own chat. The merge question, in the maestro's chat or on its page, links there, and that is where the owner answers.
@@ -158,7 +173,7 @@ The finished build on the work branch goes through the gauntlet **before** it is
 
 ## Size
 
-The four skills hold about 34,000 words today, without the comment worker. **The target is under 10,000.** The review-loop alone is 19,000, mostly rounds, gates and reports that this design removes. As with lead-plan, the build starts from a list of today's rules, each marked kept, merged or dropped, and the owner sees the dropped ones.
+The four skills hold about 34,000 words today, without the comment worker. **The target is under 10,000.** The review-loop alone is 19,000, mostly rounds, gates and reports that this design removes or shortens. As with lead-plan, the build starts from a list of today's rules, each marked kept, merged or dropped, and the owner sees the dropped ones.
 
 Kept without question: reviewers are read-only and one session edits; every finding is checked before it is acted on; a new test is seen to fail without its fix; faults that were there before the change are reported, not fixed, unless the change makes them worse; a check that did not run is never reported as passed.
 
@@ -179,12 +194,11 @@ Kept without question: reviewers are read-only and one session edits; every find
 
 ## Calls made by the author, for the owner to check
 
-1. **One agent verifies the fixes** on a small change, not all four lenses.
-2. **Three rounds at most, then it stops and asks.** The judge that could grant more is gone.
-3. **A clean match to a finished design counts as the visual review.** Under `on-go`, such a change could merge without the owner looking.
-4. **Three verdicts in place of five.**
-5. **Walkthroughs that match only through a shared file are listed, not run,** unless the change is risky or the owner asks.
-6. **The gauntlet never merges by itself.**
-7. **Round 2 looks at the fixes and what they touch,** not the whole change again. Today it rereads everything.
-8. **A plain "review this" starts the review-loop** without asking first.
-9. **The reviewer's session makes the review's fixes,** as today, and does not send them back to the builder.
+1. **The judge decides on the way forward, not on bookkeeping.** Today a miscounted finding can fail an otherwise good post-mortem.
+2. **A clean match to a finished design counts as the visual review.** Under `on-go`, such a change could merge without the owner looking.
+3. **Three verdicts in place of five.**
+4. **Walkthroughs that match only through a shared file are listed, not run,** unless the change is risky or the owner asks.
+5. **The gauntlet never merges by itself.**
+6. **Round 2 looks at the fixes and what they touch,** not the whole change again. Today it rereads everything.
+7. **A plain "review this" starts the review-loop** without asking first.
+8. **The reviewer's session makes the review's fixes,** as today, and does not send them back to the builder.
