@@ -14,6 +14,7 @@ From the owner, 2026-12-24. Every design is measured against this.
 6. **Protect context, most of all near the top.** Delegate work and investigation ruthlessly.
 7. **A planned, well-defined piece of work goes as far towards production as it can by itself,** without giving up correctness or quality.
 8. **Write a way of working down once,** for a repo, a project, or all personal or all work projects, and have it honoured everywhere there.
+9. **Keep the workspace clean (a P1).** The tree of sessions is managed at every level, and finished ones are archived.
 
 How agents share state and pass messages is a detail of the work. It is mostly temporary, and no part of the goal.
 
@@ -95,6 +96,7 @@ Any session that works in an area follows its pages, not only those a maestro st
 - **Roles:** one setting for `planner`, `builder`, `reviewer` and `explorer` that every skill uses. The reviewer runs the whole gauntlet, so there is no separate verifier.
 - **Landing:** one `landing.md` and one `merge` setting for one PR or a stack.
 - **Tools:** the same three for every worker, named in every brief.
+- **Closing sessions:** whoever starts a session closes it once its result is used, with or without a maestro. The rules are in the maestro design (*Keeping the tree clean*), and every skill that starts sessions follows them.
 - **A stack is reviewed once,** as the finished build, before it is sorted into PRs.
 
 ## Order

@@ -118,6 +118,8 @@ If someone else's work has reached the base since the build was tested, the lead
 - **Chunks go to the default runner. No reason is needed.** Sub-agents are for small tasks between chunks, such as wiring, and for reviewers and diagnosis.
 - **If the runner cannot start.** When the planner's session has no such runner, the plan message says so and both graphs use sub-agents. When it fails during the build, the lead stops and asks. It never switches by itself.
 
+**Sessions are closed as the build goes.** The lead archives each chunk's agent once its work is merged, and the reviewer's once its verdict and fixes are in. It never ends with a session of its own still open, unless it says which and why. The checks before archiving are in [the maestro design](2026-12-22-maestro-rebuild.md) (*Keeping the tree clean*).
+
 **One set of run rules.** Today the template has ten rules written for sub-agents, then a block of amendments to five of them for chunks and remote agents. They become one list, written for a chunk on a remote runner. Where a sub-agent differs, the rule says so in a line.
 
 Kept, because the owner settled them: never trust a report, read the diff and rerun the checks; two agents at most for a chunk on a remote runner; a chunk's agent may write code and run its own sub-agents; the lead writes no code; break-it checks at the join; the bounded debugging sequence; the hand-over at half of usable context; no stop-and-ask is skipped.
