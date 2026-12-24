@@ -94,7 +94,7 @@ One private repo, for example `spxmode-workspace`. It holds how the owner works,
 ```
 CLAUDE.md                     ways of working, for every maestro
 spxmode/spxmode.toml          the page's link, roles, defaults
-repos/<owner>--<repo>.md      rules for one repo: how it is built, reviewed, merged
+repos/<owner>--<repo>.md      rules for one repo: how it is built, reviewed, split into PRs, merged
 runners/<name>.md             how to use one runner (only those that need setup)
 data/                         the record: the same documents the page holds
   labels/<id>.json
@@ -108,6 +108,8 @@ data/                         the record: the same documents the page holds
 Rules are Markdown, because the owner writes them and sessions read them as instructions. State is JSON, because the page and sessions read and write it as data.
 
 A custom cloud environment has this repo as its default, and its setup script installs the spx plugin. Children inherit the environment, so they have the plugin whichever repo they start in. A repo that needs its own environment (its own network access, secrets or setup) names it on its page in `repos/`, and children for that repo start there. That environment's setup script must install the plugin too. If it does not, the brief carries what the child needs.
+
+**lead-plan reads the workspace too**, with or without a maestro: how a repo's PRs are split, and which runner builds. See [the lead-plan design](2026-12-24-lead-plan-rework.md).
 
 **Repo rules reach children through the brief.** A builder in a project repo cannot see the workspace, so the maestro copies the rules that apply into its brief. The brief says they are private: never commit them or quote them in a pull request.
 

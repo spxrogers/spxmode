@@ -2,7 +2,7 @@
 
 Status: waiting for the owner's approval.
 
-This changes the plan phase of `plugins/spx/skills/lead-plan/`. The brainstorm itself stays as it is; only the pause after it changes (*Fewer stops*). This amends [the 2026-12-13 design](2026-12-13-lead-plan-remote-agents.md) where noted. It does not depend on the maestro rebuild, which is paused.
+This changes the plan phase of `plugins/spx/skills/lead-plan/`. The brainstorm itself stays as it is; only the pause after it changes (*Fewer stops*). This amends [the 2026-12-13 design](2026-12-13-lead-plan-remote-agents.md) where noted. It uses the workspace repo and the role settings from [the maestro design](2026-12-22-maestro-rebuild.md), and needs nothing else from it: both work before the maestro is rebuilt.
 
 ## Intent
 
@@ -15,14 +15,14 @@ The owner's correction shapes the design: the execution graph "is a mechanism of
 - G1. Remote agents working in chunks are the normal path, and the run rules are written for them.
 - G2. The owner picks between two execution graphs: **AFAFP** and **Less Merge Coordination**.
 - G3. A plan has a **PR sequence**, decided apart from the graph. Any graph can land as any sequence.
-- G4. The sequence follows the repo's convention. Without one, it is the safest backwards-compatible order.
+- G4. The sequence follows the owner's preference for that repo, kept in the workspace, or the repo's own convention. Without either, it is the safest backwards-compatible order.
 - G5. The skill gets shorter, and no rule is lost by accident.
 
 ## Non-goals
 
 - A one-page plan format. The normal path gets lighter instead.
 - Changes to the copied superpowers text: the brainstorm and the debugging guide.
-- Stacks under a maestro. Until the maestro is rebuilt, a plan with a maestro above it works as today: one PR, the maestro starts the lead, and its own rules on remote agents and merging hold.
+- Stacks under a maestro. Until the maestro is rebuilt, a plan with a maestro above it works as today: one PR, the maestro starts the lead, and its own rules on remote agents and merging hold. The rebuilt maestro should let an item land as a stack.
 - The maestro's side (`Stage:`, the page). That stays in the maestro design.
 
 ## Anti-goals
@@ -63,14 +63,35 @@ A new part of the plan, written with the tasks and before the plan's review. It 
 
 **How the split is chosen**
 
-1. **The repo's written convention**, from `CLAUDE.md`, `CONTRIBUTING` or `spxmode/lead-plan.md`. One repo may want all the backend API work and then the frontend. Another may want each PR to be a complete end-to-end piece. The plan quotes the rule it followed.
-2. **With none, the safest backwards-compatible order.** Add before use: new database structures, then the API that uses them, then the clients that call it. Every PR must work with what is live before and after it, because PRs merged together still do not deploy at the same moment.
-3. **Removing the old thing is usually not in the stack.** An old app stays on people's phones long after a merge. A removal lands with the stack only if nothing live or installed can still use what it removes. Otherwise the plan names it as a follow-up, with the condition for doing it.
-4. **Small work is one PR.** A stack is for work that is easier to review in parts.
+1. **The owner's preference for that repo**, from its page in the workspace, `repos/<owner>--<repo>.md` (*Where preferences live*). One repo may want all the backend API work and then the frontend. Another may want each PR to be a complete end-to-end piece.
+2. **The repo's own written convention**, from `CLAUDE.md`, `CONTRIBUTING` or `spxmode/lead-plan.md`.
+3. **With neither, the safest backwards-compatible order.** Add before use: new database structures, then the API that uses them, then the clients that call it. Every PR must work with what is live before and after it, because PRs merged together still do not deploy at the same moment.
+4. **Removing the old thing is usually not in the stack.** An old app stays on people's phones long after a merge. A removal lands with the stack only if nothing live or installed can still use what it removes. Otherwise the plan names it as a follow-up, with the condition for doing it.
+5. **Small work is one PR.** A stack is for work that is easier to review in parts.
 
 **Every task belongs to exactly one PR.** If a task would straddle two, the planner splits it. That includes shared wiring: each PR's wiring is a task of its own. The design doc and the plan file belong to the last PR, because the plan's log changes until the build ends.
 
 This is the main place where the sequence affects the build, and it does not limit how much runs side by side. The other is a file that two PRs both change. The planner avoids it where it can, or has those tasks built in PR order. Where neither fits, see step 2 below.
+
+### Where preferences live
+
+The workspace is the owner's private repo of ways of working. Each project repo has a page there, and that page gains a section on PRs:
+
+```markdown
+<!-- repos/acme--shop.md -->
+## PRs
+All backend API work first, then the frontend.
+
+<!-- repos/acme--studio.md -->
+## PRs
+Each PR is one complete piece, from the database to the screen.
+```
+
+- **What wins:** the owner's words in the conversation, then the workspace page, then the repo's own files, then the default order. A repo's required checks and sign-offs always hold.
+- **Finding it.** If the workspace is not attached to the planner's session, lead-plan looks for it once and attaches it. If there is none, it goes on with the repo's own files and says so. It works without a maestro.
+- **It stays private.** The plan is committed to the project repo, so it records the sequence itself, with the technical reason each PR is safe. It never quotes the workspace or names it as the source. The planner tells the owner, in chat, which preference it followed. A convention from the repo's own files is quoted in the plan as usual.
+- **The lead does not need the workspace.** By the time it starts, everything the preference decided is in the plan.
+- **Saving a new one.** When the owner corrects a plan's sequence, the planner offers to save that as the repo's preference.
 
 ### From the build to the stack
 
@@ -80,7 +101,7 @@ This is the main place where the sequence affects the build, and it does not lim
 4. **It confirms that the top branch is identical to the tested work branch.** Any difference stops the landing.
 5. It opens the whole stack at once. Each PR targets the one below it, gives its place in the stack, and says what it does. The top PR carries the final report.
 
-If a PR fails on its own, the sequence is wrong, not the build. The lead may move whole tasks between PRs if the order stays safe and the repo's convention still holds. It records the move in the plan. Anything more is a question for the owner.
+If a PR fails on its own, the sequence is wrong, not the build. The lead may move whole tasks between PRs if the order stays safe and the preference or convention it follows still holds. It records the move in the plan. Anything more is a question for the owner.
 
 **The work branch stays the source.** A review fix is made there by an agent, checked there, and sorted into its PR and those above it. It arrives as a new commit on each of those branches, never by a force-push, so review comments keep their place.
 
@@ -92,7 +113,7 @@ If someone else's work has reached the base since the build was tested, the lead
 
 ## Remote agents as the normal path
 
-- **A setting names the default runner:** `runner` under `[lead-plan]`, `cloud-session` unless the repo or the owner says otherwise. Any runner the owner can start can be named.
+- **A setting names the default runner:** `builder` under `[roles]`, the same setting the maestro design uses, so there is one place to change it. It is `cloud-session` unless changed. The owner sets it in the workspace for every repo, and a repo's page there can set a different one. Any runner the owner can start can be named.
 - **Approving the plan is the agreement to its runner.** The approval message names the runner, how many agents it would start, and whether the brief goes to an outside service. There is no separate question. A different remote runner, such as a fallback, still needs the owner's yes.
 - **Chunks go to the default runner. No reason is needed.** Sub-agents are for small tasks between chunks, such as wiring, and for reviewers and diagnosis.
 - **If the runner cannot start.** When the planner's session has no such runner, the plan message says so and both graphs use sub-agents. When it fails during the build, the lead stops and asks. It never switches by itself.
@@ -126,10 +147,11 @@ To lose nothing by accident, the build starts with a list of every rule in today
 
 - `SKILL.md` and `plan-template.md`: rewritten as above, with the new part *How it lands*.
 - `execution-graph-brief.md`: two graphs, the default runner, and drawings that end at the tested build.
-- `reviewer-brief.md`: does any task straddle two PRs; does each PR work with only those below it and with what is live; is the repo's convention quoted and followed.
-- `configure/settings.md`: a `lead-plan` section with `runner`.
+- `reviewer-brief.md`: does any task straddle two PRs; does each PR work with only those below it and with what is live; does the sequence follow the preference or convention the planner names in the review request; does the plan give away anything from the workspace.
+- `configure/settings.md`: a `roles` section, starting with `builder`. The maestro rebuild adds the other roles.
+- `/spx:configure` can create the workspace and a repo's page in it.
 - `hooks/using-spxmode.md` and the plugin's README, where they describe lead-plan.
-- **Scenarios.** S45, S46 and S51 test what this replaces and are rewritten. S47 to S50 cut their fixtures out of the template's current wording, so their setup changes, but their pass criteria do not. The brainstorm's scenarios must still pass. New ones cover: a repo convention that sets the split; no convention; a parallel build that lands as a stack; a sorted top that differs from the tested build; a PR that fails on its own; a removal that old clients still depend on; and "land it" with a failure partway.
+- **Scenarios.** S45, S46 and S51 test what this replaces and are rewritten. S47 to S50 cut their fixtures out of the template's current wording, so their setup changes, but their pass criteria do not. The brainstorm's scenarios must still pass. New ones cover: a workspace preference that sets the split and is not quoted in the plan; a repo convention with no workspace; neither; a parallel build that lands as a stack; a sorted top that differs from the tested build; a PR that fails on its own; a removal that old clients still depend on; and "land it" with a failure partway.
 - Plans already written keep working, because each carries its own rules.
 
 ## Left to the builder
@@ -147,4 +169,5 @@ To lose nothing by accident, the build starts with a list of every rule in today
 5. **The size target,** and that `check.mjs` enforces it.
 6. **The full check runs on every PR in the stack,** which takes longer on big stacks.
 7. **Removals wait for a follow-up** unless nothing live or installed can still use the old thing.
-8. **"Land it" survives unrelated changes to the base,** and is asked again only when they touch the stack's files.
+8. **The workspace page wins over the repo's own files** on how PRs are split, but never over required checks or sign-offs.
+9. **"Land it" survives unrelated changes to the base,** and is asked again only when they touch the stack's files.
