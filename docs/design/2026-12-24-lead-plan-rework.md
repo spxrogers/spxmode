@@ -22,8 +22,8 @@ The owner's correction shapes the design: the execution graph "is a mechanism of
 
 - A one-page plan format. The normal path gets lighter instead.
 - Changes to the copied superpowers text: the brainstorm and the debugging guide.
-- Stacks under a maestro. Until the maestro is rebuilt, a plan with a maestro above it works as today: one PR, the maestro starts the lead, and its own rules on remote agents and merging hold. The rebuilt maestro should let an item land as a stack.
-- The maestro's side (`Stage:`, the page). That stays in the maestro design.
+- Stacks under a maestro. Until the maestro is rebuilt, a plan with a maestro above it works as today: one PR, the maestro starts the lead, and its own rules on remote agents and merging hold. Under the rebuilt one, the lead is the story's session, and its stack lands as *Landing* says.
+- The maestro's side (its updates, the state, the page). That stays in the maestro design.
 
 ## Anti-goals
 
