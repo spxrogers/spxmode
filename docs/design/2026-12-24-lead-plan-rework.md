@@ -1,6 +1,6 @@
 # lead-plan, reworked: remote agents by default, two execution graphs, and a PR sequence of its own (2026-12-24)
 
-Approved by the owner, 2026-12-24.
+Status: waiting for the owner's approval.
 
 This changes the plan phase of `plugins/spx/skills/lead-plan/`. The brainstorm itself stays as it is; only the pause after it changes (*Fewer stops*). This amends [the 2026-12-13 design](2026-12-13-lead-plan-remote-agents.md) where noted. It uses the workspace repo and the role settings from [the maestro design](2026-12-22-maestro-rebuild.md), and needs nothing else from it: both work before the maestro is rebuilt.
 

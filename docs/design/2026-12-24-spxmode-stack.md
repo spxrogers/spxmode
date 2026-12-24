@@ -9,7 +9,7 @@ The owner is reviewing all of spxmode as one system: "all of these component ide
 | Part | Skills | State |
 |---|---|---|
 | **Direct** the work | maestro | [Designed](2026-12-22-maestro-rebuild.md), waiting for approval |
-| **Shape and build** | lead-plan | [Approved](2026-12-24-lead-plan-rework.md), not built |
+| **Shape and build** | lead-plan | [Designed](2026-12-24-lead-plan-rework.md), waiting for approval |
 | **Check** | gauntlet, review-loop, visual-check, comment-adjudicator | Not started |
 | **Prove** | verify, create-verification, maintain-verification, create-formal-verification, maintain-formal-verification, statechart | Not started |
 | **Understand** | how, why, blast-radius | Not started. Already small |
@@ -17,17 +17,17 @@ The owner is reviewing all of spxmode as one system: "all of these component ide
 
 ## What they share
 
-"Settled" means it is in an approved design. "Proposed" means the owner has not decided it.
+No design is approved yet. "Owner" marks what the owner has said they want. Everything else is a proposal.
 
-1. **The workspace and what wins.** Settled for lead-plan's PR split and default runner: the owner's words, then the workspace, then the repo's files, then the default. Proposed: the same order for every setting of every skill. Today no skill knows about the workspace, and a repo's file is the top saved layer.
-2. **Roles.** `builder` is settled. Proposed: `reviewer` and `verifier` from the maestro design are used by the Check and Prove skills too, so no skill picks its own.
+1. **The workspace and what wins.** Owner: how a repo's PRs are split is kept in the workspace. Proposed: one order for every setting of every skill: the owner's words, then the workspace, then the repo's files, then the default. Today no skill knows about the workspace, and a repo's file is the top saved layer.
+2. **Roles.** Owner: who does what is a simple preference, and remote agents are the default for building. Proposed: one `builder`, `reviewer` and `verifier` setting that every skill uses, so no skill picks its own.
 3. **Landing.** Three sets of rules exist:
-   - lead-plan (settled): the owner says "land it", and the lead merges the stack.
+   - lead-plan (proposed): the owner says "land it", and the lead merges the stack.
    - gauntlet (today): `on_go = "merge"` lets a clean verdict merge.
    - maestro (proposed): `merge = "ask"` or `"on-go"` for each repo.
 
    Proposed: one landing rule and one setting that all three use, able to land one PR or a stack.
-4. **Depth.** The owner finds the skills too prescriptive and asked for a light version of the heavy ones. Proposed: light is the default everywhere, and heavy is for when the owner asks or the change is risky (migrations, sign-in, privacy, money).
+4. **Depth.** Owner: the skills are too prescriptive, and the heavy ones need a light version. Proposed: light is the default everywhere, and heavy is for when the owner asks or the change is risky (migrations, sign-in, privacy, money).
 5. **Messages.** lead-plan and maestro share `QUESTION`, `BLOCKED`, `CHECKPOINT`, `DONE`. The gauntlet has a verdict line of its own. Proposed: a verdict travels inside a `DONE`.
 
 ## Where the designs do not meet yet
@@ -40,7 +40,7 @@ The owner is reviewing all of spxmode as one system: "all of these component ide
 
 1. Design **Check** next. lead-plan and maestro both hand their work to it, and it settles landing, depth and who reviews a stack.
 2. Then **Prove**, then a short pass over **Understand** and **Tune**.
-3. Bring the maestro design in line and approve it.
+3. Bring the maestro and lead-plan designs in line, then the owner approves them.
 4. Build the shared pieces first (workspace, order of settings, roles, landing), then lead-plan, Check, maestro and the rest.
 
 Nothing is built until the designs that share a piece agree on it.
