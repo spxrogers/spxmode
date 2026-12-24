@@ -118,16 +118,13 @@ maestro needs a workspace, and offers to set one up.
 
 ## The page
 
-[The mockup](2026-12-22-maestro-status-page.html) still sets the look: counts at the top, a round filter button beside them, the label chooser as a sheet from the bottom, items that open for detail. **Two things change from it:**
+[The mockup](2026-12-22-maestro-status-page.html) sets the look: counts at the top, a round filter button beside them, the label chooser as a sheet from the bottom, items that open for detail.
 
 - **A section of open questions comes first.** Every question waiting for the owner is there, whichever story it is from: the recommendation, what is waiting on it, the choices, and a box for the owner's own words beside them.
-- **Progress uses the owner's sequence:** plan, build, test, review, verify, approve, merge and deploy, production.
-
-The rest:
-
-- **Stories by status:** Blocked, In progress, Up next, Done. A switch groups them by label instead. A story sits under its first label.
+- **Progress uses the owner's sequence:** plan, build, test, review, verify, approve, merge and deploy, check production. Each story shows where it is on that line. A repo that deploys nothing ends at merge, and work that is not a change to code can have steps of its own.
+- **Stories by status:** Blocked, In progress, Up next, Done. A switch groups them by label instead. A story sits under its first label. By status, a story that waits only on the owner is shown as its question, not twice.
 - **The filter** takes any number of labels and shows the stories that have all of them.
-- **A story's detail:** its open questions, its progress with checkpoints, its latest activity, and a link to its chat.
+- **A story's detail:** its open questions, its progress with checkpoints, its latest activity, how many of its sessions are open, and a link to its chat.
 - It never loses an answer that is saved or half typed, and shows when it was last updated.
 
 ### Answering

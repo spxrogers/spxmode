@@ -102,6 +102,5 @@ Any session that works in an area follows its pages, not only those a maestro st
 
 ## Order
 
-1. Update the page's mockup with the open questions section and the sequence.
-2. The owner reviews the designs together.
-3. Build the shared pieces first (ways of working, roles, `land`), then lead-plan, Check, maestro and the rest.
+1. The owner reviews the designs together, with [the page's mockup](2026-12-22-maestro-status-page.html).
+2. Build the shared pieces first (ways of working, roles, `land`), then lead-plan, Check, maestro and the rest.
