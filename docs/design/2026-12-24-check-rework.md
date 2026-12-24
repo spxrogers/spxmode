@@ -27,7 +27,7 @@ Excerpts from about 30 past gauntlet runs, not a full count, showed the same thi
 ## Non-goals
 
 - Changing what the four lenses look for.
-- The walkthroughs' format, and how they are created. That is the Prove design.
+- The walkthroughs' format, and how they are created. That is in [the verification design](2026-12-24-verify-and-land.md).
 - Formal verification, beyond running what covers the change.
 
 ## Anti-goals
@@ -160,7 +160,7 @@ This replaces the two `PARTIAL` verdicts. A walkthrough left out as above is lis
 
 The gauntlet gives a verdict. It never merges. Its `on_go` setting goes.
 
-One short file, `landing.md`, holds the rules for every skill that merges: a lead, a maestro, or a plain session told to merge.
+One skill, `/spx:land`, holds these rules for whoever merges: a lead, a maestro, or a plain session told to merge. It also follows the deploy and checks production ([its design](2026-12-24-verify-and-land.md)).
 
 - **What must be true first:** a review that ended clean, by agents who did not build it; the full tests green; and the visual review, if anything visible changed. A gauntlet's `GO` proves all three. A small change can prove them without one. A risky change needs the gauntlet.
 
@@ -181,10 +181,10 @@ Kept without question: reviewers are read-only and one session edits; every find
 
 ## What changes elsewhere
 
-- **lead-plan:** the review step above, `landing.md`, and the comment rule in its chunk and sub-agent briefs. Its design is updated to match.
-- **maestro:** it merges by `landing.md`. Its design is updated to match.
+- **lead-plan:** the review step above, `land`, and the comment rule in its chunk and sub-agent briefs. Its design is updated to match.
+- **maestro:** it merges by `land`. Its design is updated to match.
 - **The start-up guide:** `review-loop` and `visual-check` are no longer guarded. The gauntlet and the full comment pass still start only when asked.
-- **verify and maintain-verification:** the single drive. The Prove design decides whether they become one skill.
+- **verify and maintain-verification:** the single drive. They become one skill ([design](2026-12-24-verify-and-land.md)).
 - **Settings:** `gauntlet.on_go` and both `rounds` settings go; `merge` arrives. An old key is named and ignored.
 - **Scenarios:** S01, S07, S10, S17 to S22 and S40 to S44 test what this replaces and are rewritten or dropped, and `select-scenarios.mjs` gets the new list of steps. New ones cover: a small change that ends after verified fixes; a fix that brings a new bug; wording that earns no round; a risky change that looks small; a visual change with no design under `on-go`; a rough design; a walkthrough corrected in the same drive; a changed screen that nobody saw; a bug found by a walkthrough and fixed; a failure that does not hide later results; a comment tidied before a commit.
 

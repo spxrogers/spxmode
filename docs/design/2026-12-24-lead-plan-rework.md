@@ -107,7 +107,7 @@ If a PR fails on its own, the sequence is wrong, not the build. The lead may mov
 
 ### Landing
 
-The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*). By default the lead waits for the owner to say "land it". It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
+The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*), and is followed through to production ([design](2026-12-24-verify-and-land.md)). By default the lead waits for the owner to say "land it" (under a maestro, the yes goes to the main chat, which does the merging). It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
 
 If someone else's work has reached the base since the build was tested, the lead first brings it into the work branch, runs the full check and updates the stack. The owner's "land it" still holds if that work touched none of the stack's files. If it did, the lead shows what changed and asks again.
 

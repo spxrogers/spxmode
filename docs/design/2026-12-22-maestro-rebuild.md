@@ -94,6 +94,7 @@ decided: <the owner's words, when they settled something here>
 - **Each update gives the story's whole position,** not only what changed. A lost or late one does no harm: the next one corrects it, and an older one is ignored.
 - A few lines at most. Detail goes in the plan or the pull request, and the update links to it.
 - No progress chatter. The main chat checks on a session only when it has been quiet for `checkin_minutes`.
+- **A session that has died is replaced.** If it does not answer and is not working, the main chat starts a new one from the story's file, plan and branch. If the change is already merged, the new one starts at following the deploy.
 
 **What the main chat does with one:** writes the file, copies it to the page, and moves on. It tells the owner only when something needs them, something finished, or the plan changed. When the owner asks how things are going, it reads the files, not its memory.
 
@@ -104,16 +105,16 @@ In the owner's private workspace repo, next to the ways of working ([the stack m
 ```
 state/stories/<id>.json
 state/questions/<id>.json
-state/labels.json
+state/labels/<id>.json
 ```
 
-- **A story:** title, labels, step, what is happening now, checkpoints, links (chat, plan, pull request), who holds it, every session still open under it, a short log, and the time of its last update.
-- **A question:** its story, the choices, what the session recommends, what is waiting on it, and later the answer in the owner's words. An answered question is the record of that decision.
-- **Labels:** each name, with a one-line goal.
+- **A story:** title, labels, step, what is happening now, checkpoints, links (chat, plan, pull request), who holds it, every session still open under it, the merged commit, whether it has the repo's turn, when a second look is due, a short log, and the time of its last update.
+- **A question:** its story, the choices, what the session recommends, what is waiting on it, the chat that the owner must open to answer it (if any), and later the answer in the owner's words. An answered question is the record of that decision.
+- **A label:** its name and a one-line goal.
 
 **Only the main chat writes these.** It saves the file, pushes it, and copies the same file to the page. If the page and the files ever differ, the page is written again. The page writes one thing of its own: the owner's answers and notes, which the main chat reads and then saves here.
 
-Without a workspace, it offers to set one up. If the owner declines, it keeps the state on the page only, and says so.
+maestro needs a workspace, and offers to set one up.
 
 ## The page
 
@@ -141,9 +142,10 @@ Each answer is used once. A question is updated or withdrawn when the facts behi
 ## Approvals and merging
 
 - **What the owner says in a story's chat settles that story's own matters.** Approving a merge, starting new work or using a runner that is not in the settings needs the main chat or the page.
-- **Merging follows `landing.md`** in [the Check design](2026-12-24-check-rework.md). Where a repo asks first, the main chat merges once the owner says yes, because the yes was given there. Where a repo is set to `on-go`, the story session merges by itself and reports it.
+- **Merging follows the `land` skill** ([rules](2026-12-24-check-rework.md), [deploying and production](2026-12-24-verify-and-land.md)). Where a repo asks first, the main chat merges once the owner says yes, because the yes was given there. One yes covers a whole stack: the main chat merges it from the bottom up, and the story session prepares each PR and says when it is ready. Where a repo is set to `on-go`, the story session merges by itself and reports it.
 - **What a session reports is a claim.** Before a merge, the main chat checks the short facts itself: the commit, its checks and the verdict.
-- **After the main chat merges,** it tells the story session at once, with the commit. If anything is left (more of a stack, deploying, production checks), the story session carries on. If not, the story is closed (*Keeping the tree clean*).
+- **After the main chat merges,** it tells the story session at once, with the commit. If anything is left (deploying, production checks), the story session carries on. If not, the story is closed (*Keeping the tree clean*).
+- **Merges take turns.** Every story session asks the main chat for its turn before merging, `on-go` included. One story at a time has a repo's turn, until its merge is live, or checked if it was risky. This needs nothing from the owner.
 - A refused permission is shown to the owner with a link to that chat, never worked around.
 
 ## Keeping the tree clean
@@ -160,11 +162,13 @@ Each answer is used once. A question is updated or withdrawn when the facts behi
 
 **Closing a story.** The story session closes everything under it and sends `DONE`. The main chat then checks that nothing is left under it, and archives from the bottom up, the story session last. Archiving a session does not archive the ones it started, so each level is checked.
 
+**Without a maestro,** the chat where the owner planned is theirs, and is never archived for them. The lead reports to it when everything is done, and that chat then archives the lead.
+
 **Before a session is archived:** it is not working, everything it made is pushed, and no open question points to its chat. When that holds, it is archived without asking. An archived session can be opened again; work that was never pushed cannot be got back.
 
 **The sweep** catches what was missed: a crash, a session that never reported, a child whose parent is already gone. It runs when maestro is turned on, when the last open story closes, and once a day while the main chat has work.
 
-- It looks for sessions whose story is closed, or whose parent is archived, and archives those that pass the checks above.
+- It looks for sessions whose story is closed, or that no open story lists, and archives those that pass the checks above. **A session listed under an open story is never swept,** even when the one that started it is gone.
 - One that cannot be archived safely becomes an open question, with the reason and a recommendation. It never just stays there.
 - Sessions the owner opened themselves are never archived without asking. Those idle for a week are offered together, as one question.
 - **A short-lived agent does the listing** and returns only what needs attention. Listing about 75 sessions takes a large share of a chat's context, which is what the main chat has to protect.
@@ -191,7 +195,7 @@ A sub-agent is for short work whose result comes straight back. Anything longer 
 
 The owner opens a new session and turns maestro on. It reads the files, looks at each open story's session and branch, corrects what is out of date, tells each session to report to it from now on, and runs the sweep. The same steps serve after a crash, a clear, or a chat that has grown too long. If the old main chat still seems to be alive, it asks the owner first.
 
-**More than one main chat** is possible, such as a coordinator for one project. Each story names the one main chat that writes it, so they still never write the same file. The page shows them all. Whichever one the owner tells "done" reads all the answers, and passes on those for another's stories.
+**More than one main chat** is possible, such as a coordinator for one project. Each story names the one main chat that writes it, so they still never write the same file. All the open stories in one repo belong to the same main chat, because it gives out that repo's turns. The page shows them all. Whichever one the owner tells "done" reads all the answers, and passes on those for another's stories.
 
 ## What changes in the plugin
 
@@ -199,7 +203,7 @@ The owner opens a new session and turns maestro on. It reads the files, looks at
 - maestro stays something only the owner starts.
 - `/spx:configure` sets up the workspace. The `maestro` settings keep `checkin_minutes`, gain `page`, and lose the rest. `roles` is shared by every skill.
 - lead-plan: under a maestro, the planner brainstorms with the owner in its own chat, and approvals become questions on the page. `UPDATE` takes the place of `CHECKPOINT`.
-- Scenarios S03, S04, S06, S08, S16 and S24 test the old maestro and are retired or rewritten, and S09 is updated. New ones cover: a late update that is ignored, a batch of answers, a stale question, a question that does not stop other work, a decision made in a story's chat, a new main chat taking over, a story three levels deep that is closed completely, a session with unpushed work that is not archived, and a stray whose parent is gone.
+- Scenarios S03, S04, S06, S08, S16 and S24 test the old maestro and are retired or rewritten, and S09 is updated. New ones cover: a late update that is ignored, a batch of answers, a stale question, a question that does not stop other work, a decision made in a story's chat, a new main chat taking over, a story three levels deep that is closed completely, a session with unpushed work that is not archived, a stray whose parent is gone, two stories ready to merge at once, and a story session that dies after its merge.
 
 ## Prove first
 

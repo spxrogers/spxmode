@@ -26,10 +26,10 @@ How agents share state and pass messages is a detail of the work. It is mostly t
 | **Build** | lead-plan's lead and its agents. Comments are tidied here | Designed |
 | **Test** | The repo's own tests | In the [Check design](2026-12-24-check-rework.md) |
 | **Review** | review-loop | In the Check design |
-| **Verify** | verify, visual-check, formal checks | Partly in the Check design. The rest is Prove |
+| **Verify** | verify, visual-check, formal checks | Partly in the Check design. The rest is in the [verify and land design](2026-12-24-verify-and-land.md) |
 | **Review and approve** | The owner, from the page | In the maestro and Check designs |
-| **Merge and deploy** | `landing.md` | Merging is in the Check design. **Nothing covers deploying** |
-| **Check production** (optional) | | **Nothing covers this** |
+| **Merge and deploy** | `land`, a new skill | In the verify and land design |
+| **Check production** (optional) | `land` | In the verify and land design |
 
 - The page shows each piece of work on this line, with these names.
 - The gauntlet is Test, Review and Verify run together.
@@ -46,6 +46,7 @@ One judgement, made once for each piece of work and used by every step:
 | Plan | A few lines | A plan | A plan |
 | Review | Four lenses, one round, fixes verified | Rounds until clean | Rounds until clean |
 | Verify | What changed | What changed | Everything related |
+| Check production | It is live | Plus errors and the changed path | Plus metrics, data and a second look |
 
 A repo's conventions can raise any of these.
 
@@ -94,14 +95,13 @@ Any session that works in an area follows its pages, not only those a maestro st
 ## Other things the parts share
 
 - **Roles:** one setting for `planner`, `builder`, `reviewer` and `explorer` that every skill uses. The reviewer runs the whole gauntlet, so there is no separate verifier.
-- **Landing:** one `landing.md` and one `merge` setting for one PR or a stack.
+- **Landing:** one `land` skill and one `merge` setting for one PR or a stack, through to production.
 - **Tools:** the same three for every worker, named in every brief.
 - **Closing sessions:** whoever starts a session closes it once its result is used, with or without a maestro. The rules are in the maestro design (*Keeping the tree clean*), and every skill that starts sessions follows them.
 - **A stack is reviewed once,** as the finished build, before it is sorted into PRs.
 
 ## Order
 
-1. Design **Prove**, then **deploying and checking production**.
-2. Update the page's mockup with the open questions section and the sequence.
-3. The owner reviews the designs together.
-4. Build the shared pieces first (ways of working, roles, landing), then lead-plan, Check, maestro and the rest.
+1. Update the page's mockup with the open questions section and the sequence.
+2. The owner reviews the designs together.
+3. Build the shared pieces first (ways of working, roles, `land`), then lead-plan, Check, maestro and the rest.
