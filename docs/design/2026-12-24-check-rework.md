@@ -48,6 +48,8 @@ Excerpts from about 30 past gauntlet runs, not a full count, showed the same thi
 
 **Round 1 is always the four lenses,** correctness, adversarial, API design and test rigor. Each is a fresh, read-only agent that does not see the others' reports. When several lenses raise the same thing, the report says so. A finding from one lens still counts.
 
+A lens may use `how`, `why` or `blast-radius` when it helps, and its brief says so. The adversarial lens gets the most from `blast-radius`. It proves its safety fact in a throwaway clone, because a reviewer is read-only.
+
 The session running the loop checks each finding, and makes every fix itself, as today.
 
 | | **Small and not risky** | **Everything else** |

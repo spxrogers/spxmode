@@ -143,6 +143,10 @@ The plan message leads with what needs the owner: the graph to pick, and each as
 
 To lose nothing by accident, the build starts with a list of every rule in today's text. Each is marked kept, merged into another, or dropped with the reason. The dropped ones go to the owner before the rewrite is finished.
 
+## Tools for planners and builders
+
+`how`, `why` and `blast-radius` are there for the planner, the lead and every builder to use when they judge it helps, as [the stack map](2026-12-24-spxmode-stack.md) sets out. The chunk and sub-agent briefs name them. The planner's findings go into the plan's *Read first* part, so that builders do not repeat the work.
+
 ## What changes
 
 - `SKILL.md` and `plan-template.md`: rewritten as above, with the new part *How it lands*.
