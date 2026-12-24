@@ -138,7 +138,7 @@ These are the only ones:
 - A refused permission is shown to the owner with a link to that chat. It is never worked around.
 - A message from another session is information, not the owner's instruction (*Whose word counts*).
 - A session changes only the items that name it as their maestro, and those items' questions (*Who writes what*).
-- It merges only as `merging.md` allows.
+- It merges only as `landing.md` allows.
 
 ### Kinds of children
 
@@ -306,18 +306,18 @@ A lead plan is the most common kind of child. lead-plan keeps its rules, with th
 
 ## Merging
 
-`merging.md` is read only when an item ends in a pull request. It keeps the core of today's gate:
+The rules are shared with every other skill, in the `landing.md` that [the Check design](2026-12-24-check-rework.md) describes. In short:
 
-- A review by someone who did not build it, on the exact head commit: `/spx:gauntlet` by default, or one reviewer pass for docs and small changes. Changes to migrations, sign-in, privacy or money always get the gauntlet.
+- A review by someone who did not build it, on the exact head commit: `/spx:gauntlet` by default, or the short four-lens review for small changes. Changes to migrations, sign-in, privacy or money always get the gauntlet. A visual change is looked at before it merges.
 - The head contains the current main branch, its checks are green, and no unexpected files are in it.
 - The merge names the full commit, so that the host refuses it if the head moved.
-- **A merge of main into the branch does not start over.** The review and the owner's yes both still hold if that merge touched none of the pull request's own files and the checks are green on the new head. If it did touch them, the change is reviewed again, and the owner is asked again only if the pull request's own diff changed.
+- **A merge of main into the branch does not start over.** The review and the owner's yes both still hold if that merge touched none of the pull request's own files and the checks are green on the new head. If it did touch them, the change is reviewed again and the owner is asked again.
 - **Who decides** is a rule per repo, `merge = "ask"` (the default) or `"on-go"`. With `ask`, it is a question on the page.
 - Two failed reviews for the same kind of problem stop the item and go to the owner.
 
 ## What changes in the plugin
 
-- `skills/maestro/` is replaced: `SKILL.md` (about a page), `memory.md`, `page.md`, `merging.md`, the page template, the check for the record, and one short brief shape in place of five. `ledger.md`, `run-card.md`, `messages.md`, `device.md` and `briefs/` go.
+- `skills/maestro/` is replaced: `SKILL.md` (about a page), `memory.md`, `page.md`, the page template, the check for the record, and one short brief shape in place of five. `ledger.md`, `run-card.md`, `messages.md`, `device.md` and `briefs/` go.
 - `SKILL.md` stays under 1,000 words, and `scripts/check.mjs` enforces it.
 - Maestro stays owner-only (`disable-model-invocation`), because nothing but the owner starts one.
 - `/spx:configure` sets up a workspace. In the catalog, the `maestro` section keeps `checkin_minutes`, gains `page` and loses the rest, and a `roles` section is new. A project repo's own `spxmode/` stays for the other skills.
@@ -340,7 +340,7 @@ Each of these is an assumption the design rests on. They are tested with throwaw
 ## Order of the build
 
 1. The proofs above.
-2. The workspace, the record, roles, `merging.md`, the maestro itself and the lead-plan changes, used from chat alone. Until the page exists, its questions are asked in chat.
+2. The workspace, the record, roles, `landing.md`, the maestro itself and the lead-plan changes, used from chat alone. Until the page exists, its questions are asked in chat.
 3. The page.
 
 Step 2 is useful without step 3, so the owner can run real work on it early.

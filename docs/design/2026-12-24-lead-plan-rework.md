@@ -96,7 +96,7 @@ Each PR is one complete piece, from the database to the screen.
 ### From the build to the stack
 
 1. The graph runs, and the lead merges and proves the work on the work branch as it does today. Each task gets its own commit, which names it.
-2. When the whole build has passed, the lead sorts it: PR 1's branch is the base plus PR 1's tasks, PR 2's is PR 1's plus its own, and so on. If two PRs change one file and were built the other way round, an agent, not the lead, writes the lower PR's version of that file. Steps 3 and 4 prove it.
+2. The finished build is reviewed there, once, by a separate reviewer session, as [the Check design](2026-12-24-check-rework.md) says. When that has passed, the lead sorts it: PR 1's branch is the base plus PR 1's tasks, PR 2's is PR 1's plus its own, and so on. If two PRs change one file and were built the other way round, an agent, not the lead, writes the lower PR's version of that file. Steps 3 and 4 prove it.
 3. It runs the full check on each PR's branch. These states did not exist during the build, so an earlier green check does not cover them.
 4. **It confirms that the top branch is identical to the tested work branch.** Any difference stops the landing.
 5. It opens the whole stack at once. Each PR targets the one below it, gives its place in the stack, and says what it does. The top PR carries the final report.
@@ -107,7 +107,7 @@ If a PR fails on its own, the sequence is wrong, not the build. The lead may mov
 
 ### Landing
 
-The stack lands together. The lead never merges on its own judgement. When the owner says to land it, the lead merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
+The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*). By default the lead waits for the owner to say "land it". It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
 
 If someone else's work has reached the base since the build was tested, the lead first brings it into the work branch, runs the full check and updates the stack. The owner's "land it" still holds if that work touched none of the stack's files. If it did, the lead shows what changed and asks again.
 
@@ -162,7 +162,7 @@ To lose nothing by accident, the build starts with a list of every rule in today
 
 ## Calls made by the author, for the owner to check
 
-1. **The lead merges the stack when the owner says "land it".** Today a hard rule says it never merges. The owner's word is still needed for every landing.
+1. **The lead merges the stack when the owner says "land it".** Today a hard rule says it never merges. The owner's word is needed for every landing, unless they have set that repo to merge on a clean verdict.
 2. **Approving the plan covers its remote agents.** Today they need their own recorded agreement. With the shipped default, every plan proposes cloud sessions unless told otherwise.
 3. **The lead starts by itself** once the plan is approved.
 4. **Design approval and "keep going?" share one message.** The choice to stop is still always offered.

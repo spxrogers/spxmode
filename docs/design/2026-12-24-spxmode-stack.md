@@ -10,7 +10,7 @@ The owner is reviewing all of spxmode as one system: "all of these component ide
 |---|---|---|
 | **Direct** the work | maestro | [Designed](2026-12-22-maestro-rebuild.md), waiting for approval |
 | **Shape and build** | lead-plan | [Designed](2026-12-24-lead-plan-rework.md), waiting for approval |
-| **Check** | gauntlet, review-loop, visual-check, comment-adjudicator | Not started |
+| **Check** | gauntlet, review-loop, visual-check, comment-adjudicator | [Designed](2026-12-24-check-rework.md), waiting for approval |
 | **Prove** | verify, create-verification, maintain-verification, create-formal-verification, maintain-formal-verification, statechart | Not started |
 | **Understand** | how, why, blast-radius | Not started. Already small |
 | **Tune** | configure, correct | Follows from the rest |
@@ -26,20 +26,20 @@ No design is approved yet. "Owner" marks what the owner has said they want. Ever
    - gauntlet (today): `on_go = "merge"` lets a clean verdict merge.
    - maestro (proposed): `merge = "ask"` or `"on-go"` for each repo.
 
-   Proposed: one landing rule and one setting that all three use, able to land one PR or a stack.
-4. **Depth.** Owner: the skills are too prescriptive, and the heavy ones need a light version. Proposed: light is the default everywhere, and heavy is for when the owner asks or the change is risky (migrations, sign-in, privacy, money).
+   Proposed, in the Check design: one `landing.md` and one `merge` setting that all three use, for one PR or a stack.
+4. **Depth.** Owner: the skills are too prescriptive, and the heavy ones need a light version. Owner, for review: always four lenses, with one round for small, non-risky changes. Proposed: risky means migrations, sign-in, privacy or money, for every skill.
 5. **Messages.** lead-plan and maestro share `QUESTION`, `BLOCKED`, `CHECKPOINT`, `DONE`. The gauntlet has a verdict line of its own. Proposed: a verdict travels inside a `DONE`.
 
 ## Where the designs do not meet yet
 
-- **Nobody reviews a stack.** lead-plan lands "what was reviewed" but never says who reviews it. The gauntlet judges one PR at one commit. Proposed: review the tested build once, *before* it is sorted into PRs, so that fixes do not have to be carried up through a stack.
+- **Nobody reviews a stack.** lead-plan lands "what was reviewed" but never says who reviews it. The gauntlet judges one PR at one commit. Proposed, in the Check and lead-plan designs: review the tested build once, *before* it is sorted into PRs.
 - **maestro expects one PR per item.** An item must be able to land as a stack.
 - **Two copies of the safety rules for merging** (gauntlet and maestro) would become three with lead-plan. See Landing.
 
 ## Order
 
-1. Design **Check** next. lead-plan and maestro both hand their work to it, and it settles landing, depth and who reviews a stack.
-2. Then **Prove**, then a short pass over **Understand** and **Tune**.
+1. **Check** is drafted. It covers landing, depth and who reviews a stack.
+2. Next is **Prove**, then a short pass over **Understand** and **Tune**.
 3. Bring the maestro and lead-plan designs in line, then the owner approves them.
 4. Build the shared pieces first (workspace, order of settings, roles, landing), then lead-plan, Check, maestro and the rest.
 
