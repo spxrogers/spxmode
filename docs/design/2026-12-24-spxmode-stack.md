@@ -26,10 +26,10 @@ How agents share state and pass messages is a detail of the work. It is mostly t
 | **Build** | lead-plan's lead and its agents. Comments are tidied here | Designed |
 | **Test** | The repo's own tests | In the [Check design](2026-12-24-check-rework.md) |
 | **Review** | review-loop | In the Check design |
-| **Verify** | verify, visual-check, formal checks | Partly in the Check design. The rest is in the [verify and land design](2026-12-24-verify-and-land.md) |
+| **Verify** | verify, visual-check, formal checks | Partly in the Check design. The rest is in the [verify and release design](2026-12-24-verify-and-release.md) |
 | **Review and approve** | The owner, from the page | In the maestro and Check designs |
-| **Merge and deploy** | `land`, a new skill | In the verify and land design |
-| **Check production** (optional) | `land` | In the verify and land design |
+| **Merge and deploy** | `release-and-check`, a new skill | In the verify and release design |
+| **Check production** (optional) | `release-and-check` | In the verify and release design |
 
 - The page shows each piece of work on this line, with these names.
 - The gauntlet is Test, Review and Verify run together.
@@ -95,7 +95,7 @@ Any session that works in an area follows its pages, not only those a maestro st
 ## Other things the parts share
 
 - **Roles:** one setting for `planner`, `builder`, `reviewer` and `explorer` that every skill uses. The reviewer runs the whole gauntlet, so there is no separate verifier.
-- **Landing:** one `land` skill and one `merge` setting for one PR or a stack, through to production.
+- **Merging and releasing:** one `release-and-check` skill and one `merge` setting for one PR or a stack, through to production.
 - **Tools:** the same three for every worker, named in every brief.
 - **Closing sessions:** whoever starts a session closes it once its result is used, with or without a maestro. The rules are in the maestro design (*Keeping the tree clean*), and every skill that starts sessions follows them.
 - **A stack is reviewed once,** as the finished build, before it is sorted into PRs.
@@ -103,4 +103,4 @@ Any session that works in an area follows its pages, not only those a maestro st
 ## Order
 
 1. The owner reviews the designs together, with [the page's mockup](2026-12-22-maestro-status-page.html).
-2. Build the shared pieces first (ways of working, roles, `land`), then lead-plan, Check, maestro and the rest.
+2. Build the shared pieces first (ways of working, roles, `release-and-check`), then lead-plan, Check, maestro and the rest.

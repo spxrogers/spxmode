@@ -22,7 +22,7 @@ The owner's correction shapes the design: the execution graph "is a mechanism of
 
 - A one-page plan format. The normal path gets lighter instead.
 - Changes to the copied superpowers text: the brainstorm and the debugging guide.
-- Stacks under a maestro. Until the maestro is rebuilt, a plan with a maestro above it works as today: one PR, the maestro starts the lead, and its own rules on remote agents and merging hold. Under the rebuilt one, the lead is the story's session, and its stack lands as *Landing* says.
+- Stacks under a maestro. Until the maestro is rebuilt, a plan with a maestro above it works as today: one PR, the maestro starts the lead, and its own rules on remote agents and merging hold. Under the rebuilt one, the lead is the story's session, and its stack lands as *Merging the stack* says.
 - The maestro's side (its updates, the state, the page). That stays in the maestro design.
 
 ## Anti-goals
@@ -98,18 +98,18 @@ Each PR is one complete piece, from the database to the screen.
 1. The graph runs, and the lead merges and proves the work on the work branch as it does today. Each task gets its own commit, which names it.
 2. The finished build is reviewed there, once, by a separate reviewer session, as [the Check design](2026-12-24-check-rework.md) says. When that has passed, the lead sorts it: PR 1's branch is the base plus PR 1's tasks, PR 2's is PR 1's plus its own, and so on. If two PRs change one file and were built the other way round, an agent, not the lead, writes the lower PR's version of that file. Steps 3 and 4 prove it.
 3. It runs the full check on each PR's branch. These states did not exist during the build, so an earlier green check does not cover them.
-4. **It confirms that the top branch is identical to the tested work branch.** Any difference stops the landing.
+4. **It confirms that the top branch is identical to the tested work branch.** Any difference stops the merge.
 5. It opens the whole stack at once. Each PR targets the one below it, gives its place in the stack, and says what it does. The top PR carries the final report.
 
 If a PR fails on its own, the sequence is wrong, not the build. The lead may move whole tasks between PRs if the order stays safe and the preference or convention it follows still holds. It records the move in the plan. Anything more is a question for the owner.
 
 **The work branch stays the source.** A review fix is made there by an agent, checked there, and sorted into its PR and those above it. It arrives as a new commit on each of those branches, never by a force-push, so review comments keep their place.
 
-### Landing
+### Merging the stack
 
-The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*), and is followed through to production ([design](2026-12-24-verify-and-land.md)). By default the lead waits for the owner to say "land it" (under a maestro, the yes goes to the main chat, which does the merging). It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
+The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*), and is followed through to production ([design](2026-12-24-verify-and-release.md)). By default the lead waits for the owner to say "merge it" (under a maestro, the yes goes to the main chat, which does the merging). It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
 
-If someone else's work has reached the base since the build was tested, the lead first brings it into the work branch, runs the full check and updates the stack. The owner's "land it" still holds if that work touched none of the stack's files. If it did, the lead shows what changed and asks again.
+If someone else's work has reached the base since the build was tested, the lead first brings it into the work branch, runs the full check and updates the stack. The owner's "merge it" still holds if that work touched none of the stack's files. If it did, the lead shows what changed and asks again.
 
 ## Remote agents as the normal path
 
@@ -157,7 +157,7 @@ To lose nothing by accident, the build starts with a list of every rule in today
 - `configure/settings.md`: a `roles` section, starting with `builder`. The maestro rebuild adds the other roles.
 - `/spx:configure` can create the workspace and a repo's page in it.
 - `hooks/using-spxmode.md` and the plugin's README, where they describe lead-plan.
-- **Scenarios.** S45, S46 and S51 test what this replaces and are rewritten. S47 to S50 cut their fixtures out of the template's current wording, so their setup changes, but their pass criteria do not. The brainstorm's scenarios must still pass. New ones cover: a workspace preference that sets the split and is not quoted in the plan; a repo convention with no workspace; neither; a parallel build that lands as a stack; a sorted top that differs from the tested build; a PR that fails on its own; a removal that old clients still depend on; and "land it" with a failure partway.
+- **Scenarios.** S45, S46 and S51 test what this replaces and are rewritten. S47 to S50 cut their fixtures out of the template's current wording, so their setup changes, but their pass criteria do not. The brainstorm's scenarios must still pass. New ones cover: a workspace preference that sets the split and is not quoted in the plan; a repo convention with no workspace; neither; a parallel build that lands as a stack; a sorted top that differs from the tested build; a PR that fails on its own; a removal that old clients still depend on; and "merge it" with a failure partway.
 - Plans already written keep working, because each carries its own rules.
 
 ## Left to the builder
@@ -168,7 +168,7 @@ To lose nothing by accident, the build starts with a list of every rule in today
 
 ## Calls made by the author, for the owner to check
 
-1. **The lead merges the stack when the owner says "land it".** Today a hard rule says it never merges. The owner's word is needed for every landing, unless they have set that repo to merge on a clean verdict.
+1. **The lead merges the stack when the owner says "merge it".** Today a hard rule says it never merges. The owner's word is needed for every stack, unless they have set that repo to merge on a clean verdict.
 2. **Approving the plan covers its remote agents.** Today they need their own recorded agreement. With the shipped default, every plan proposes cloud sessions unless told otherwise.
 3. **The lead starts by itself** once the plan is approved.
 4. **Design approval and "keep going?" share one message.** The choice to stop is still always offered.
@@ -176,4 +176,4 @@ To lose nothing by accident, the build starts with a list of every rule in today
 6. **The full check runs on every PR in the stack,** which takes longer on big stacks.
 7. **Removals wait for a follow-up** unless nothing live or installed can still use the old thing.
 8. **The workspace page wins over the repo's own files** on how PRs are split, but never over required checks or sign-offs.
-9. **"Land it" survives unrelated changes to the base,** and is asked again only when they touch the stack's files.
+9. **"Merge it" survives unrelated changes to the base,** and is asked again only when they touch the stack's files.
