@@ -12,6 +12,8 @@ Past sessions show what happens without a rule. Many did follow the deploy and l
 
 The six verification skills have the opposite problem. They hold about 17,000 words, and most of that is the same idea told twice: create and maintain, for walkthroughs and again for formal checks.
 
+The owner has since decided three things: the formal kinds of verification stay, going back to an earlier version always asks, and pictures and videos stay out of source control.
+
 ## Goals
 
 - G1. Every merge is followed until it is live, and someone knows whether it worked, without the owner asking.
@@ -35,10 +37,17 @@ The six verification skills have the opposite problem. They hold about 17,000 wo
 | **create-verification** | Writes a new one, and proves it once. It picks the kind: a walkthrough for what a person does, a formal check for a promise about order, timing or every possible input | `create-verification`, `create-formal-verification` |
 | **statechart** | Draws a model and shows how it breaks, by itself or for a formal check | Stays |
 
-- **The files stay as they are:** the format, the folder and the index. Nothing already written has to change.
+- **The format, the folder and the index stay as they are.** Only where a walkthrough saves its pictures may have to change (below).
 - **One drive,** as the Check design says: running and correcting are one pass.
 - **When a walkthrough and the app disagree,** the change either meant it (correct the walkthrough) or did not (a bug). It is never loosened until it passes. The report lists every correction.
 - **Kept without question:** a formal check must be seen to fail on broken code; a step that did not run is never a pass; clean-up never removes the evidence; no instance is driven that the run did not start.
+
+**Pictures and videos never go into source control** (the owner's rule), in a project repo or the workspace. A walkthrough is a text file of steps, with any small scripts it needs. Only that is committed.
+
+- What a run captures is saved outside the checkout, so it cannot be committed by accident. Today the format lets each walkthrough choose, and its own example saves inside the repo.
+- What the owner should see is sent into the chat as files before the session ends, because a cloud session's disk does not last. The rest goes with the session.
+- An older walkthrough that saves inside the repo is corrected the next time it runs. Media already committed is reported to the owner, not deleted.
+- This is about evidence. Images that the product uses, or that a repo's own tests compare against, are the repo's business.
 
 **Walkthroughs grow with the work.** Today they are written only when the owner asks, so new areas stay uncovered.
 
@@ -68,7 +77,7 @@ way back:    redeploy the previous version. Not enough after a migration
 
 - **No secrets.** It says where things are, not how to sign in.
 - **If the section is missing,** the session works it out from the repo and its host, uses that, and proposes the lines to the owner once. A repo that deploys nothing says so, and its work ends at the merge.
-- Without a workspace, the same section can sit in the repo's own instructions file.
+- The same section can sit in the repo's own `spxmode/` folder instead, when it is for everyone who works there.
 
 ### 1. Before the merge
 
@@ -134,13 +143,12 @@ About 17,000 words of verification today, of which statechart is 3,200. The targ
 - **Check and lead-plan:** `landing.md` becomes the `release-and-check` skill. Walkthroughs are written while building.
 - **maestro:** it gives out the turns to merge, and keeps the reminder for a second look in the story's file.
 - **The start-up guide:** `release-and-check` starts on "merge it", "ship it" or "release it". `create-verification` may start when an approved plan names it.
-- **Scenarios:** S11, S12, S14 and S19 are rewritten. New ones: a deploy that fails with the old version still up; a site that answers with the old version; "no errors" with no logs arriving; a production problem after a migration; a merge that waits its turn; a bad change that is reverted as well as rolled back; a problem found by the second look; a repo with no *After merging* section; a repo that deploys nothing; a live check with an unmarked step.
+- **Scenarios:** S11, S12, S14 and S19 are rewritten. New ones: a deploy that fails with the old version still up; a site that answers with the old version; "no errors" with no logs arriving; a production problem after a migration; a merge that waits its turn; a bad change that is reverted as well as rolled back; a problem found by the second look; a repo with no *After merging* section; a repo that deploys nothing; a live check with an unmarked step; a run whose pictures must not reach a commit.
 
 ## Calls made by the author, for the owner to check
 
 1. **Six verification skills become three.**
 2. **Agents write walkthroughs as part of building,** without a separate ask, in repos that already have them.
 3. **Merging, deploying and checking are one skill,** `release-and-check`.
-4. **Going back always asks,** with everything ready to run.
-5. **A second look comes an hour later, for risky changes only.**
-6. **Store releases are the owner's,** as a story of their own.
+4. **A second look comes an hour later, for risky changes only.**
+5. **Store releases are the owner's,** as a story of their own.

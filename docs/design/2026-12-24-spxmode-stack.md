@@ -80,7 +80,15 @@ repos/<owner>--<repo>.md
 state/                  the stories and questions the page shows
 ```
 
-Any session that works in an area follows its pages, not only those a maestro started. **Open:** whether work conventions may live in a personal repo, or need a workspace of their own.
+Any session that works in an area follows its pages, not only those a maestro started. Work conventions are likely to live here too, says the owner, in `areas/work.md` and the work repos' pages. They stay private: never quoted or named in a commit, a PR or a public repo.
+
+**Some settings stay in the project repo,** in its `spxmode/` folder, as today:
+
+| In the project repo | In the workspace |
+|---|---|
+| What anyone's agents there need: the test commands, the walkthroughs, the paths that need a sign-off | How the owner likes to work: roles, when to merge, how PRs are split, conventions for an area |
+
+**What wins:** the owner's words in the conversation, then the workspace, then the repo's own files, then the defaults. A repo's required checks and sign-offs always hold.
 
 ## maestro, simpler
 

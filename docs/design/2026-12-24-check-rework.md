@@ -116,7 +116,7 @@ It applies to every change that alters what a person sees.
 
 - **Rough** means that the design leaves real choices open: a sketch, a wireframe, a mockup with placeholder content. In doubt, it is rough. A screen that a finished design does not cover is treated as having none.
 - **What the owner sees:** each changed screen before and after, at the sizes and themes that matter, and a short film where something moves. New screens have no "before". It opens with what changed and what to look at.
-- **Images go into the chat as files,** so they open on a phone. A page may be added.
+- **Images go into the chat as files,** so they open on a phone. A page may be added. They are never committed.
 - **The comparison** keeps today's read-only checkers. The rounds follow the review-loop's rule: another round only if the last one's fixes changed a screen, and after three the judge decides.
 - **Where the pictures come from:** the walkthroughs, when there are any. For the "before" pictures, and for a changed screen that no walkthrough shows, visual-check launches the app and takes them itself.
 - **A clean match covers only the screens compared.** A changed screen that nobody has seen needs the owner, even when it changed through a shared theme.
