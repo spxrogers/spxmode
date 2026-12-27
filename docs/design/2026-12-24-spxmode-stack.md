@@ -46,7 +46,7 @@ One judgement, made once for each piece of work and used by every step:
 | Plan | A few lines | A plan | A plan |
 | Review | Four lenses, one round, fixes verified | Rounds until clean | Rounds until clean |
 | Verify | What changed | What changed | Everything related |
-| Check production | It is live | Plus errors and the changed path | Plus metrics, data and a second look |
+| Check production | It is live | Plus errors and the changed path | Plus metrics and migrated data |
 
 A repo's conventions can raise any of these.
 
@@ -54,13 +54,9 @@ A repo's conventions can raise any of these.
 
 The owner: having these "at the disposal of the workers (planners and builders especially) could be hugely valuable." Today it is ruled out. The start-up guide tells an agent under a plan or a parent to use only the skills its brief names and "start no others", and no brief names these.
 
-| | **Planner** | **Builder** | **Reviewer** |
-|---|---|---|---|
-| **how** | Before designing in an area it does not know | Before changing code it has not read | |
-| **why** | Before planning to change something that looks odd | Before removing or undoing something | When a change reverses an earlier decision |
-| **blast-radius** | On the riskiest part of the plan | Before finishing a change to something shared | On a small diff that reaches far |
+`how`, `why` and `blast-radius` are on offer to every planner, builder and reviewer.
 
-- **A worker chooses when.** They are on offer, not steps to tick off.
+- **A worker chooses when.** They are not steps to tick off.
 - **They protect context.** Each does its digging in an agent of its own and returns a short answer. A sub-agent that cannot start another follows the same instructions itself.
 - **What is learned is passed on.** A planner puts the findings that matter into the plan, so that builders do not look again.
 - **Every brief names them,** because a sub-agent does not see the start-up guide. The guide's "start no others" becomes: these three and `verify` are always allowed.

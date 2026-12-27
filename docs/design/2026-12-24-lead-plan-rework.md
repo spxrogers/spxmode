@@ -71,7 +71,7 @@ A new part of the plan, written with the tasks and before the plan's review. It 
 
 **Every task belongs to exactly one PR.** If a task would straddle two, the planner splits it. That includes shared wiring: each PR's wiring is a task of its own. The design doc and the plan file belong to the last PR, because the plan's log changes until the build ends.
 
-This is the main place where the sequence affects the build, and it does not limit how much runs side by side. The other is a file that two PRs both change. The planner avoids it where it can, or has those tasks built in PR order. Where neither fits, see step 2 below.
+A file that two PRs both change is avoided where it can be.
 
 ### Where preferences live
 
@@ -90,30 +90,29 @@ Each PR is one complete piece, from the database to the screen.
 - **What wins:** the owner's words in the conversation, then the workspace page, then the repo's own files, then the default order. A repo's required checks and sign-offs always hold.
 - **Finding it.** If the workspace is not attached to the planner's session, lead-plan looks for it once and attaches it. If there is none, it goes on with the repo's own files and says so. It works without a maestro.
 - **It stays private.** The plan is committed to the project repo, so it records the sequence itself, with the technical reason each PR is safe. It never quotes the workspace or names it as the source. The planner tells the owner, in chat, which preference it followed. A convention from the repo's own files is quoted in the plan as usual.
-- **The lead does not need the workspace.** By the time it starts, everything the preference decided is in the plan.
 - **Saving a new one.** When the owner corrects a plan's sequence, the planner offers to save that as the repo's preference.
 
 ### From the build to the stack
 
 1. The graph runs, and the lead merges and proves the work on the work branch as it does today. Each task gets its own commit, which names it.
-2. The finished build is reviewed there, once, by a separate reviewer session, as [the Check design](2026-12-24-check-rework.md) says. When that has passed, the lead sorts it: PR 1's branch is the base plus PR 1's tasks, PR 2's is PR 1's plus its own, and so on. If two PRs change one file and were built the other way round, an agent, not the lead, writes the lower PR's version of that file. Steps 3 and 4 prove it.
+2. The finished build is reviewed there, once, by a separate reviewer session, as [the Check design](2026-12-24-check-rework.md) says. When that has passed, the lead sorts it: PR 1's branch is the base plus PR 1's tasks, PR 2's is PR 1's plus its own, and so on.
 3. It runs the full check on each PR's branch. These states did not exist during the build, so an earlier green check does not cover them.
 4. **It confirms that the top branch is identical to the tested work branch.** Any difference stops the merge.
 5. It opens the whole stack at once. Each PR targets the one below it, gives its place in the stack, and says what it does. The top PR carries the final report.
 
-If a PR fails on its own, the sequence is wrong, not the build. The lead may move whole tasks between PRs if the order stays safe and the preference or convention it follows still holds. It records the move in the plan. Anything more is a question for the owner.
+If a PR fails on its own, the lead moves whole tasks between PRs. If that does not solve it, it asks.
 
 **The work branch stays the source.** A review fix is made there by an agent, checked there, and sorted into its PR and those above it. It arrives as a new commit on each of those branches, never by a force-push, so review comments keep their place.
 
 ### Merging the stack
 
-The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*), and is followed through to production ([design](2026-12-24-verify-and-release.md)). By default the lead waits for the owner to say "merge it" (under a maestro, the yes goes to the main chat, which does the merging). It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not. Hosts often do not run checks on a PR that targets another branch: where one did not run, the lead's own full check on that commit stands in, and the lead says so.
+The stack lands together, by the shared rules in [the Check design](2026-12-24-check-rework.md) (*Merging*), and is followed through to production ([design](2026-12-24-verify-and-release.md)). By default the lead waits for the owner to say "merge it" (under a maestro, the yes goes to the main chat, which does the merging). It then merges from the bottom up. Before each merge it confirms that the PR's checks are green and that its content is still what was reviewed. It stops at the first problem and says which PRs are in and which are not.
 
-If someone else's work has reached the base since the build was tested, the lead first brings it into the work branch, runs the full check and updates the stack. The owner's "merge it" still holds if that work touched none of the stack's files. If it did, the lead shows what changed and asks again.
+If the base has moved, the shared rules say when to ask again.
 
 ## Remote agents as the normal path
 
-- **A setting names the default runner:** `builder` under `[roles]`, the same setting the maestro design uses, so there is one place to change it. It is `cloud-session` unless changed. The owner sets it in the workspace for every repo, and a repo's page there can set a different one. Any runner the owner can start can be named.
+- **A setting names the default runner:** `builder` under `[roles]`, the same setting the maestro design uses, so there is one place to change it. It is `cloud-session` unless changed. The owner sets it in the workspace for every repo, and a repo's page there can set a different one.
 - **Approving the plan is the agreement to its runner.** The approval message names the runner, how many agents it would start, and whether the brief goes to an outside service. There is no separate question. A different remote runner, such as a fallback, still needs the owner's yes.
 - **Chunks go to the default runner. No reason is needed.** Sub-agents are for small tasks between chunks, such as wiring, and for reviewers and diagnosis.
 - **If the runner cannot start.** When the planner's session has no such runner, the plan message says so and both graphs use sub-agents. When it fails during the build, the lead stops and asks. It never switches by itself.
@@ -157,13 +156,12 @@ To lose nothing by accident, the build starts with a list of every rule in today
 - `configure/settings.md`: a `roles` section, starting with `builder`. The maestro rebuild adds the other roles.
 - `/spx:configure` can create the workspace and a repo's page in it.
 - `hooks/using-spxmode.md` and the plugin's README, where they describe lead-plan.
-- **Scenarios.** S45, S46 and S51 test what this replaces and are rewritten. S47 to S50 cut their fixtures out of the template's current wording, so their setup changes, but their pass criteria do not. The brainstorm's scenarios must still pass. New ones cover: a workspace preference that sets the split and is not quoted in the plan; a repo convention with no workspace; neither; a parallel build that lands as a stack; a sorted top that differs from the tested build; a PR that fails on its own; a removal that old clients still depend on; and "merge it" with a failure partway.
+- **Scenarios.** S45, S46 and S51 test what this replaces and are rewritten. S47 to S50 cut their fixtures out of the template's current wording, so their setup changes, but their pass criteria do not. The brainstorm's scenarios must still pass. New ones cover: a workspace preference that sets the split and is not quoted in the plan; no preference at all; a parallel build that lands as a stack; a sorted top that differs from the tested build; a removal that old clients still depend on; and "merge it" with a failure partway.
 - Plans already written keep working, because each carries its own rules.
 
 ## Left to the builder
 
 - How the sorting is done in git, and how a branch is brought up to date after the PR below it is squash-merged, as long as the content is confirmed identical.
-- Whether the full checks on the stack run one at a time or side by side.
 - The wording and layout of the rules.
 
 ## Calls made by the author, for the owner to check
@@ -176,4 +174,3 @@ To lose nothing by accident, the build starts with a list of every rule in today
 6. **The full check runs on every PR in the stack,** which takes longer on big stacks.
 7. **Removals wait for a follow-up** unless nothing live or installed can still use the old thing.
 8. **The workspace page wins over the repo's own files** on how PRs are split, but never over required checks or sign-offs.
-9. **"Merge it" survives unrelated changes to the base,** and is asked again only when they touch the stack's files.

@@ -51,34 +51,27 @@ The owner has since decided three things: the formal kinds of verification stay,
 
 ### What a repo writes down
 
-One section on the repo's page in the workspace, *After merging*:
+A few lines on the repo's page in the workspace: how it deploys, where to see that, where the logs are, and how to go back. For example:
 
 ```markdown
 ## After merging
-deploys:     on merge to main, about 6 minutes: the web app and the API
-see it:      <where the deploy's status is shown>
-live at:     <address>, and how to read the running version
-test site:   <address>. Previews run migrations on its shared database
-check:       the logs (where, and which query), the error rate, the home page
-test account: <which one, and what it may do>
-way back:    redeploy the previous version. Not enough after a migration
+Merging to main deploys the web app and the API, in about 6 minutes.
+Errors are in <where, and which query>.
+To go back, redeploy the previous version. That is not enough after a migration.
 ```
 
-- **No secrets.** It says where things are, not how to sign in.
-- **If the section is missing,** the session works it out from the repo and its host, uses that, and proposes the lines to the owner once. A repo that deploys nothing says so, and its work ends at the merge.
-- The same section can sit in the repo's own `spxmode/` folder instead, when it is for everyone who works there.
+If it is missing, the session works it out and proposes the lines to the owner. No secrets go in it. A repo that deploys nothing ends at the merge.
 
 ### 1. Before the merge
 
 - **A risky change says what its deploy will do:** what stops working and for how long, and the way back. The owner reads this with the merge question.
-- **It looks at the repo's last deploy.** If that failed, or is still being checked after a risky change, nothing else merges there except its fix.
-- **Under a maestro, merges take turns.** The main chat gives one story at a time the turn for a repo, until its merge is live, or has had its first check if it was risky. The second look does not hold anyone up.
+- **If the repo's last deploy failed,** only its fix merges.
+- **Under a maestro, merges take turns** for each repo, as [its design](2026-12-22-maestro-rebuild.md) says.
 
 ### 2. Follow the deploy
 
 - It ends when **the running version contains the merged commit,** in every part that deploys. A site that answers may still be the old version.
-- **Waiting is not watching.** The session sets itself a reminder for when the deploy should be done. After twice the usual time, it counts as stuck.
-- **A failed build** normally leaves the old version running, so it is not an emergency. The session confirms that, reads the log, and retries once if the cause was outside the change. Otherwise the fix goes through the normal sequence, sized by the usual rule, ahead of other work.
+- **A failed build** normally leaves the old version running, so it is not an emergency. The session confirms that, then gets it fixed.
 
 ### 3. Check production
 
@@ -88,29 +81,23 @@ way back:    redeploy the previous version. Not enough after a migration
 | New errors in the logs, against the hour before | | ✓ | ✓ |
 | The changed path, tried on the live site | | ✓ | ✓ |
 | Metrics, and the data a migration touched | | | ✓ |
-| A second look | | | After an hour |
 
-- **It is optional.** A repo leaves out what it does not have. What was left out is said once, not flagged each time.
+- **It is optional.** A repo leaves out what it does not have.
 - **"No errors" counts only if logs are arriving.** The check first finds a line that the new version wrote.
-- **Read only.** Nothing is created, changed or sent in production, except with the test account, and only what the repo's page allows.
-- **The live path comes from the walkthroughs.** A walkthrough may mark the steps that are safe on the live site. Unmarked steps are not run there.
+- **Read only.** Nothing is created, changed or sent in production, except with a test account the owner has named.
 - **A short-lived agent does the reading,** and returns a few lines. Logs never land in the story session's context.
 - **No access to the logs or the host** means "not checked", with what is missing. It is never a pass.
 
 ### 4. When something is wrong
 
-- **People are affected:** the owner is told at once, as the first open question on the page and as a notification: what is broken, since when, and the way back, ready to run. No other merge goes to that repo.
+- **People are affected:** the owner is told at once, as the first open question on the page and as a notification: what is broken, since when, and the way back, ready to run. Nothing else merges there meanwhile.
 - **Going back always asks the owner.** It is finished only when the change is also reverted on main. Otherwise the next merge would ship it again. One yes covers both, and the revert needs only green tests. If anything else has deployed since, the change is reverted without redeploying the old version, which would undo that work too.
-- **Not sure:** the numbers and both explanations go to the owner as an ordinary question.
-- After going back, the story returns to Build, with what was found.
-- **If a second look finds it,** the story is already closed. The agent that looked only reports. The main chat tells the owner, reopens the story, holds the repo, and starts a new story session with the findings.
 
 ### 5. Done
 
 A story is `DONE` when it is live and checked, or merged where nothing deploys. Its report says which checks ran and what they showed, in a few lines. Then its sessions are closed.
 
-- **The second look does not keep a session open.** The main chat holds the reminder, and a short-lived agent does it. Without a maestro, the session itself holds it.
-- **Apps that go through a store** are done when merged. The store release is its own story, not part of this skill, started by the owner, and it lists what it contains.
+- **Apps that go through a store** are done when merged. A store release is not part of this skill.
 - **Where the main chat did the merge,** the story session still does the rest: it follows the deploy, checks, and reports.
 - **A stack** is checked in production once, after its last merge. If the repo deploys on each merge, each deploy must succeed before the next merge.
 
@@ -124,19 +111,16 @@ About 17,000 words of verification today, of which statechart is 3,200. The targ
 |---|---|---|
 | P1 | A session that an agent started can use the owner's connected tools for the host and the logs | The main chat starts the short-lived agent that reads them |
 | P2 | A cloud session can open the live site from its network | The repo's page names the address to allow |
-| P3 | A session can set itself a reminder and be woken by it | The main chat holds it |
 
 ## What changes elsewhere
 
 - **The sequence:** all eight steps are covered.
 - **Check and lead-plan:** `landing.md` becomes the `release-and-check` skill.
-- **maestro:** it gives out the turns to merge, and keeps the reminder for a second look in the story's file.
+- **maestro:** it gives out the turns to merge.
 - **The start-up guide:** `release-and-check` starts on "merge it", "ship it" or "release it".
-- **Scenarios:** S11, S12, S14 and S19 are rewritten. New ones: a deploy that fails with the old version still up; a site that answers with the old version; "no errors" with no logs arriving; a production problem after a migration; a merge that waits its turn; a bad change that is reverted as well as rolled back; a problem found by the second look; a repo with no *After merging* section; a repo that deploys nothing; a live check with an unmarked step; a run whose pictures must not reach a commit.
+- **Scenarios:** S11, S12, S14 and S19 are rewritten. New ones: a failed deploy with the old version still up; a site that answers with the old version; "no errors" with no logs arriving; a bad change that is reverted as well as rolled back; a repo that deploys nothing.
 
 ## Calls made by the author, for the owner to check
 
 1. **Six verification skills become three.**
 2. **Merging, deploying and checking are one skill,** `release-and-check`.
-3. **A second look comes an hour later, for risky changes only.**
-4. **Store releases are the owner's,** as a story of their own.

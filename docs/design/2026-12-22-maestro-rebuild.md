@@ -108,7 +108,7 @@ state/questions/<id>.json
 state/labels/<id>.json
 ```
 
-- **A story:** title, labels, step, what is happening now, checkpoints, links (chat, plan, pull request), who holds it, every session still open under it, the merged commit, whether it has the repo's turn, when a second look is due, a short log, and the time of its last update.
+- **A story:** title, labels, step, what is happening now, checkpoints, links (chat, plan, pull request), who holds it, every session still open under it, the merged commit, whether it has the repo's turn, a short log, and the time of its last update.
 - **A question:** its story, the choices, what the session recommends, what is waiting on it, the chat that the owner must open to answer it (if any), and later the answer in the owner's words. An answered question is the record of that decision.
 - **A label:** its name and a one-line goal.
 
@@ -163,12 +163,12 @@ Each answer is used once. A question is updated or withdrawn when the facts behi
 
 **Before a session is archived:** it is not working, everything it made is pushed, and no open question points to its chat. When that holds, it is archived without asking. An archived session can be opened again; work that was never pushed cannot be got back.
 
-**The sweep** catches what was missed: a crash, a session that never reported, a child whose parent is already gone. It runs when maestro is turned on, when the last open story closes, and once a day while the main chat has work.
+**The sweep** catches what was missed: a crash, a session that never reported, a child whose parent is already gone. It runs when maestro is turned on, and once a day while the main chat has work.
 
 - It looks for sessions whose story is closed, or that no open story lists, and archives those that pass the checks above. **A session listed under an open story is never swept,** even when the one that started it is gone.
-- One that cannot be archived safely becomes an open question, with the reason and a recommendation. It never just stays there.
+- One that cannot be archived safely becomes an open question, with the reason and a recommendation.
 - Sessions the owner opened themselves are never archived without asking. Those idle for a week are offered together, as one question.
-- **A short-lived agent does the listing** and returns only what needs attention. Listing about 75 sessions takes a large share of a chat's context, which is what the main chat has to protect.
+- **A short-lived agent does the listing** and returns only what needs attention. The full list is far too long for the main chat.
 
 Every session is named and tagged with its story, such as `family-db · review`, so that a stray can be traced even when its parent is gone. For another vendor's agents, the runner's page says how to stop and close one.
 
@@ -192,7 +192,7 @@ A sub-agent is for short work whose result comes straight back. Anything longer 
 
 The owner opens a new session and turns maestro on. It reads the files, looks at each open story's session and branch, corrects what is out of date, tells each session to report to it from now on, and runs the sweep. The same steps serve after a crash, a clear, or a chat that has grown too long. If the old main chat still seems to be alive, it asks the owner first.
 
-**More than one main chat** is possible, such as a coordinator for one project. Each story names the one main chat that writes it, so they still never write the same file. All the open stories in one repo belong to the same main chat, because it gives out that repo's turns. The page shows them all. Whichever one the owner tells "done" reads all the answers, and passes on those for another's stories.
+**More than one main chat** is possible, such as a coordinator for one project. Each story names the one main chat that writes it, so they still never write the same file. All the open stories in one repo belong to the same main chat, because it gives out that repo's turns. The page shows them all.
 
 ## What changes in the plugin
 
@@ -200,7 +200,7 @@ The owner opens a new session and turns maestro on. It reads the files, looks at
 - maestro stays something only the owner starts.
 - `/spx:configure` sets up the workspace. The `maestro` settings keep `checkin_minutes`, gain `page`, and lose the rest. `roles` is shared by every skill.
 - lead-plan: under a maestro, the planner brainstorms with the owner in its own chat, and approvals become questions on the page. `UPDATE` takes the place of `CHECKPOINT`.
-- Scenarios S03, S04, S06, S08, S16 and S24 test the old maestro and are retired or rewritten, and S09 is updated. New ones cover: a late update that is ignored, a batch of answers, a stale question, a question that does not stop other work, a decision made in a story's chat, a new main chat taking over, a story three levels deep that is closed completely, a session with unpushed work that is not archived, a stray whose parent is gone, two stories ready to merge at once, and a story session that dies after its merge.
+- Scenarios S03, S04, S06, S08, S16 and S24 test the old maestro and are retired or rewritten, and S09 is updated. New ones cover: a batch of answers, a stale question, a question that does not stop other work, a new main chat taking over, a story three levels deep that is closed completely, a session with unpushed work that is not archived, two stories ready to merge at once, and a story session that dies.
 
 ## Prove first
 
@@ -212,7 +212,6 @@ The owner opens a new session and turns maestro on. It reads the files, looks at
 | P4 | A story session can start the next one, and that one can message the main chat | The main chat starts every session |
 | P5 | A new main chat can read and message the old one's sessions | It reads their branches and starts replacements |
 | P6 | A session can list and archive sessions that its children started | Each story session has to close its own, and strays become a question |
-| P7 | It can be seen that a session is stuck on a permission prompt | The page marks it as quiet, with a link |
 
 Then the build: the state and the main chat first, used from chat alone, then the page.
 

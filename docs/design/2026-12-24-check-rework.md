@@ -102,8 +102,6 @@ What stays is true, in the present tense, and short. No history, and no retellin
 - The gauntlet's comment stage goes. The lenses still report a comment that is false.
 - **`/spx:comment-adjudicator` stays as it is for a package or a set of files,** with its worker, proof and independent review. Its `scope: diff` mode goes.
 
-If scenario runs show that the habit is often forgotten, the next step is a hook on commit. It is not built now.
-
 ## visual-check
 
 It applies to every change that alters what a person sees.
@@ -114,12 +112,11 @@ It applies to every change that alters what a person sees.
 | Check | Compares the real screens with it, and fixes until they match | Looks for plain faults: broken layout, cut-off text, missing states, low contrast |
 | Owner | Shown the result with the merge question. A clean match counts as the visual review | **Must look before it merges,** whatever the merge setting |
 
-- **Rough** means that the design leaves real choices open: a sketch, a wireframe, a mockup with placeholder content. In doubt, it is rough. A screen that a finished design does not cover is treated as having none.
+- **Rough** means that the design leaves real choices open: a sketch, a wireframe, a mockup with placeholder content. In doubt, it is rough.
 - **What the owner sees:** each changed screen before and after, at the sizes and themes that matter, and a short film where something moves. New screens have no "before". It opens with what changed and what to look at.
 - **Images go into the chat as files,** so they open on a phone. A page may be added. They are never committed.
 - **The comparison** keeps today's read-only checkers. The rounds follow the review-loop's rule: another round only if the last one's fixes changed a screen, and after three the judge decides.
-- **Where the pictures come from:** the walkthroughs, when there are any. For the "before" pictures, and for a changed screen that no walkthrough shows, visual-check launches the app and takes them itself.
-- **A clean match covers only the screens compared.** A changed screen that nobody has seen needs the owner, even when it changed through a shared theme.
+- **A clean match covers only the screens compared.** A changed screen that nobody has seen needs the owner.
 - **Under a maestro or a lead,** the pictures go into the reviewer's own chat. The merge question, in the maestro's chat or on its page, links there, and that is where the owner answers.
 - **If the app cannot be launched,** the owner is told that nobody has seen the change. It is never passed as "not applicable".
 
@@ -134,15 +131,11 @@ It applies to every change that alters what a person sees.
 5. **Full tests:** once, on the final commit.
 6. **Report.**
 
-**A bug found in steps 3 to 5** is fixed by the session running the gauntlet when it is inside the change. The fix gets *verify the fixes*, and the step that failed runs again. After two tries at the same failure, or when the fix would change the design, it stops trying and the verdict is `NO-GO`.
+**A bug found in steps 3 to 5** is fixed by the session running the gauntlet when it is inside the change. The fix gets *verify the fixes*, and the step that failed runs again. If it cannot be fixed there, the verdict is `NO-GO`.
 
-**The target** is a PR or a pushed branch. A branch is new under a parent session, and a stack needs it.
+**One drive.** Today one skill drives the walkthroughs to update them, and another drives them again to verify. Now a single drive does both. Where the app and the walkthrough disagree, either the change meant it, and the walkthrough is corrected in the same run, or it did not, and that is a bug. Any corrected step is run again, so that nothing is recorded as passing unseen. The deeper upkeep (reading the source for each feature, repairing the whole index) stays with `verify upkeep`, run by itself. Formal checks work the same way: one run, corrected if the change meant it.
 
-**One drive.** Today one skill drives the walkthroughs to update them, and another drives them again to verify. Now a single drive does both. Where the app and the walkthrough disagree, either the change meant it, and the walkthrough is corrected in the same run, or it did not, and that is a bug. Any corrected step is run again, so that nothing is recorded as passing unseen. A walkthrough is marked confirmed only when all of it was driven. The deeper upkeep (reading the source for each feature, repairing the whole index) stays with `/spx:maintain-verification`, run by itself. Formal checks work the same way: one run, corrected if the change meant it.
-
-**Which walkthroughs.** Those that show a screen or path the change affects. Some match only through a shared file, such as a copy catalogue or a theme. For those, the session drives the ones that show what changed and lists the rest as not run, with the reason. "All of them" is there for the asking, and risky changes always get it.
-
-**One failure does not hide the rest.** The later steps still run wherever they can, so the owner gets the full picture in one go.
+**Which walkthroughs.** Those that show something the change affects. The rest are listed as not run. A risky change gets everything related.
 
 **The verdict** is one of three, with the full commit, on the last line:
 
@@ -152,7 +145,7 @@ It applies to every change that alters what a person sees.
 | `HOLD` | Nothing failed, but it needs the owner: to look at a visual change, or to accept something that could not be checked. The report says which |
 | `NO-GO` | Something failed and could not be fixed here |
 
-This replaces the two `PARTIAL` verdicts. A walkthrough left out as above is listed, and does not make a `HOLD`. A repo can still list paths that always need the owner.
+This replaces the two `PARTIAL` verdicts. A repo can still list paths that always need the owner.
 
 **Without a gauntlet,** each skill works alone. A plain "review this" is the review-loop, and a visual change is shown to the owner before it merges either way.
 
@@ -186,7 +179,7 @@ Kept without question: reviewers are read-only and one session edits; every find
 - **The start-up guide:** `review-loop` and `visual-check` are no longer guarded. The gauntlet and the full comment pass still start only when asked.
 - **verify and maintain-verification:** the single drive. They become one skill ([design](2026-12-24-verify-and-release.md)).
 - **Settings:** `gauntlet.on_go` and both `rounds` settings go; `merge` arrives. An old key is named and ignored.
-- **Scenarios:** S01, S07, S10, S17 to S22 and S40 to S44 test what this replaces and are rewritten or dropped, and `select-scenarios.mjs` gets the new list of steps. New ones cover: a small change that ends after verified fixes; a fix that brings a new bug; wording that earns no round; a risky change that looks small; a visual change with no design under `on-go`; a rough design; a walkthrough corrected in the same drive; a changed screen that nobody saw; a bug found by a walkthrough and fixed; a failure that does not hide later results; a comment tidied before a commit.
+- **Scenarios:** S01, S07, S10, S17 to S22 and S40 to S44 test what this replaces and are rewritten or dropped, and `select-scenarios.mjs` gets the new list of steps. New ones cover: a small change that ends after verified fixes; a fix that brings a new bug; wording that earns no round; a risky change that looks small; a visual change with no design under `on-go`; a walkthrough corrected in the same drive; a comment tidied before a commit.
 
 ## Left to the builder
 
@@ -199,8 +192,7 @@ Kept without question: reviewers are read-only and one session edits; every find
 1. **The judge decides on the way forward, not on bookkeeping.** Today a miscounted finding can fail an otherwise good post-mortem.
 2. **A clean match to a finished design counts as the visual review.** Under `on-go`, such a change could merge without the owner looking.
 3. **Three verdicts in place of five.**
-4. **Walkthroughs that match only through a shared file are listed, not run,** unless the change is risky or the owner asks.
-5. **The gauntlet never merges by itself.**
-6. **Round 2 looks at the fixes and what they touch,** not the whole change again. Today it rereads everything.
-7. **A plain "review this" starts the review-loop** without asking first.
-8. **The reviewer's session makes the review's fixes,** as today, and does not send them back to the builder.
+4. **The gauntlet never merges by itself.**
+5. **Round 2 looks at the fixes and what they touch,** not the whole change again. Today it rereads everything.
+6. **A plain "review this" starts the review-loop** without asking first.
+7. **The reviewer's session makes the review's fixes,** as today, and does not send them back to the builder.
